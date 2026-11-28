@@ -17,6 +17,8 @@ their variants:
   ``qr_plate``
 - ``"vineyard_cluster"``: the ``Varietal``, ``vineyard_cluster`` (Rules v3)
 - ``"bodega_token"``: no variant, ``bodega_token`` (Rules v3)
+- ``"action_die_net"``: the part, ``"inlay"``, ``"inlays"``, ``"debossed"``
+  or ``"prototype"``, ``acequias.cad.fold_die.action_die_net``
 - ``"roulette_base"``, ``"roulette_pin"``: no variant (Rules v3 roulette)
 - ``"roulette_wedge"``: the ``Varietal``, ``roulette_wedge``
 - ``"roulette_pointer"``: the style, ``"cluster"``, ``"bottle"`` or ``"arrow"``
@@ -36,6 +38,7 @@ from typing import Any
 from build123d import Axis, Solid
 
 from acequias.cad.channel import canal_piece, floodgate, owner_token
+from acequias.cad.fold_die import action_die_net
 from acequias.cad.hex_tile import hex_tile
 from acequias.cad.markers import bodega_token, vineyard_cluster
 from acequias.cad.qr_plate import qr_plate
@@ -89,6 +92,7 @@ GENERATORS: dict[str, tuple[Callable[..., Solid], bool]] = {
     "qr_plate": (qr_plate, True),
     "vineyard_cluster": (vineyard_cluster, True),
     "bodega_token": (bodega_token, False),
+    "action_die_net": (action_die_net, True),
     "roulette_base": (roulette_base, False),
     "roulette_wedge": (roulette_wedge, True),
     "roulette_pointer": (roulette_pointer, True),

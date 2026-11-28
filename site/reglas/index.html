@@ -101,7 +101,7 @@ a{color:var(--accent)}
   <div style="display:grid;gap:.8rem">
     <div class="muted" style="font-family:var(--mono);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">Un juego de agua y viñas de Mendoza</div>
     <h1>Acequias</h1>
-    <p style="font-size:1.1rem">Llevá el agua del río por tus acequias, plantá viñas en sus esquinas, armá tus cortes y construí tu bodega antes de que se acaben las viñas. Pero cuidado: una compuerta bien puesta puede dejar seca media finca.</p>
+    <p style="font-size:1.1rem">Llevá el agua del río por tus acequias, plantá viñas en sus esquinas, armá tus cortes y construí tu bodega antes de que se acaben las viñas. Cuidado: una compuerta bien puesta puede dejar seca media finca.</p>
   </div>
   <div class="scroll"><svg id="coverStrip" role="img" aria-label="Tira de río con acequias y viñas"></svg></div>
   <div class="cols">
@@ -112,7 +112,6 @@ a{color:var(--accent)}
     </div>
     <p class="warn"><b>⚠ Atención:</b> contiene piezas pequeñas. No apto para menores de 3 años.</p>
   </div>
-  <p class="legal">© 2026 Cristian García. Reglamento bajo licencia <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es">CC BY-NC-SA 4.0</a>.</p>
 </section>
 
 <!-- 2 · Componentes -->
@@ -126,7 +125,7 @@ a{color:var(--accent)}
   </div>
   <div class="box">
     <h3>Piezas de acequia (neutras)</h3>
-    <p>Seis formas, que salen de la bolsa: 16 piezas por jugador. La bolsa lleva aproximadamente 44% rectas, 22% curvas suaves, 17% curvas cerradas, 6% Y, 6% T y 5% garras.</p>
+    <p>Seis formas, que salen de la bolsa: 16 piezas por jugador. Cantidad de cada forma según la cantidad de jugadores:</p><table id="bag-table"><thead><tr><th>Forma · jugadores</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">5</th></tr></thead><tbody><tr><td>Rectas</td><td class="n">14</td><td class="n">21</td><td class="n">28</td><td class="n">35</td></tr><tr><td>Curvas suaves</td><td class="n">7</td><td class="n">11</td><td class="n">14</td><td class="n">18</td></tr><tr><td>Curvas cerradas</td><td class="n">5</td><td class="n">8</td><td class="n">11</td><td class="n">13</td></tr><tr><td>Y</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td></tr><tr><td>T</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td></tr><tr><td>Garras</td><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">4</td></tr><tr><td><b>Total</b></td><td class="n"><b>32</b></td><td class="n"><b>48</b></td><td class="n"><b>64</b></td><td class="n"><b>80</b></td></tr></tbody></table><p class="muted" style="font-size:.8rem">La bolsa incluye las piezas del mercado. Flash usa la misma bolsa para 2 y 3 jugadores.</p>
     <div class="grid" id="canals"></div>
   </div>
   <div class="grid" id="tokens"></div>
@@ -248,26 +247,18 @@ a{color:var(--accent)}
 <section class="sheet" id="die">
   <div class="folio"><span>Acequias</span><span>El dado y su historia</span></div>
   <h2 id="die-history">Por qué el dado tiene estas caras</h2>
-  <p>Mendoza es un desierto: casi toda el agua que usa viene del deshielo de la nieve y los glaciares de los Andes<sup>1</sup>. El agua se reparte por canales y acequias. Cada <i>Inspección de Cauce</i> arma un <i>cuadro de turno</i> que dice a cada regante cuándo le llega el agua, con un tiempo proporcional a su tierra<sup>2</sup>. Según la Ley de Aguas, el inspector de cauce controla las compuertas y tomas, y el <i>tomero repartidor</i> entrega el agua según ese turno<sup>3</sup>. Cada regante debe tener su toma y su compuerta, y respetar su turno<sup>4</sup>.</p>
+  <p>Mendoza es un desierto: casi toda el agua que usa viene del deshielo de la nieve y los glaciares de los Andes. El agua se reparte por canales y acequias. Cada <i>Inspección de Cauce</i> arma un <i>cuadro de turno</i> que dice a cada regante cuándo le llega el agua, con un tiempo proporcional a su tierra. Según la Ley de Aguas, el inspector de cauce controla las compuertas y tomas, y el <i>tomero repartidor</i> entrega el agua según ese turno. Cada regante debe tener su toma y su compuerta, y respetar su turno.</p>
   <div style="display:grid;gap:.9rem" id="lore"></div>
-  <ol class="src" style="gap:.15rem">
-    <li>Departamento General de Irrigación, Aquabook, <i>Los ríos mendocinos</i>. <a href="https://aquabook.irrigacion.gov.ar/388_0">aquabook.irrigacion.gov.ar/388_0</a></li>
-    <li>Gobierno de Mendoza, <i>Irrigación impulsará nuevas maneras de repartir el agua de riego con las Inspecciones de Cauce</i>. <a href="https://www.mendoza.gov.ar/prensa/irrigacion-impulsara-nuevas-maneras-de-repartir-el-agua-de-riego-con-las-inspecciones-de-cauce/">mendoza.gov.ar</a></li>
-    <li>Gobierno de Mendoza, <i>Ley de Aguas</i>, arts. 189 bis y 225. <a href="https://www.mendoza.gov.ar/wp-content/uploads/sites/15/2021/04/LEY-DE-AGUAS.pdf">mendoza.gov.ar (PDF)</a></li>
-    <li>Gobierno de Mendoza, <i>Irrigación recuerda derechos y obligaciones para un mejor uso del agua</i>. <a href="https://www.mendoza.gov.ar/prensa/irrigacion-recuerda-derechos-y-obligaciones-para-un-mejor-uso-del-agua/">mendoza.gov.ar</a></li>
-    <li>Universidad Nacional de Cuyo, <i>Probabilidades de daño por viento Zonda en la floración de frutales, vid y olivos</i>. <a href="https://bdigital.uncuyo.edu.ar/82">bdigital.uncuyo.edu.ar/82</a></li>
-    <li>Gobierno de Mendoza, <i>Recomendaciones por el viento Zonda</i>. <a href="https://www.mendoza.gov.ar/prensa/recomendaciones-por-el-viento-zonda/">mendoza.gov.ar</a></li>
-  </ol>
-</section>
+  </section>
 
 <!-- 8 · Varietales -->
 <section class="sheet" id="varietals">
   <div class="folio"><span>Acequias</span><span>Los varietales</span></div>
   <h2 id="varietals-list">Los ocho varietales</h2>
-  <div class="cols" style="grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:center">
+  <div style="display:grid;gap:.9rem;justify-items:center"><div style="width:min(100%,260px)">
     <svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="Ruleta de 14 sectores"></svg>
-    <p>La ruleta tiene 14 sectores iguales. Bonarda y Cabernet Franc tienen un sector cada una y valen 9; las demás tienen dos y valen 6. Los racimos se imprimen en tres colores: <b>violeta</b>, <b>rojo</b> y <b>verde flúor</b> para las blancas. La sigla en el costado del racimo dice qué varietal es. Las superficies son hectáreas de viña al 31 de diciembre de 2025, según el INV.</p>
-  </div>
+  </div></div>
+  <p>La ruleta tiene 14 sectores iguales. Bonarda y Cabernet Franc tienen un sector cada una y valen 9; las demás tienen dos y valen 6. Los racimos se imprimen en tres colores: <b>violeta</b>, <b>rojo</b> y <b>verde flúor</b> para las blancas. La sigla en el costado del racimo dice qué varietal es. Las superficies son hectáreas de viña al 31 de diciembre de 2025, según el INV.</p>
   <div class="cols" id="varietals" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))"></div>
 </section>
 
@@ -381,9 +372,9 @@ const FACES=[
  {k:"move",n:"Traslado",cost:"Gratis",rule:"<b>Si querés</b>, mudás una viña <b>tuya</b> (con tu pincito) a otra esquina donde podrías plantar. Conserva su varietal.",
   lore:"El productor que deja una parcela y vuelve a empezar donde hay mejor agua: la viña se muda a una esquina junto a una acequia tuya con agua."},
  {k:"season",n:"Buena temporada",cost:"Gratis",rule:"Este turno hacés <b>2 acciones</b>: plantar y plantar, o acequia y plantar, en cualquier orden. Nunca 2 acequias.",
-  lore:"Un buen invierno de nieve en los Andes trae un buen deshielo: ríos y canales llenos, y tiempo para hacer más. Los ríos de Mendoza se alimentan casi solo de nieve y glaciares<sup>1</sup>."},
+  lore:"Un buen invierno de nieve en los Andes trae un buen deshielo: ríos y canales llenos, y tiempo para hacer más. Los ríos de Mendoza se alimentan casi solo de nieve y glaciares."},
  {k:"drought",n:"Sequía",cost:"Gratis",rule:"Perdés tu acción este turno. Solo te afecta a vos.",
-  lore:"Un año seco, o un día de Zonda: un viento caliente y seco<sup>6</sup> que daña las fincas. En un estudio largo, casi la mitad de los días de Zonda cayeron en agosto y principios de septiembre, cuando florecen los frutales y la vid<sup>5</sup>. No se puede hacer nada: perdés la acción."}
+  lore:"Un año seco, o un día de Zonda: un viento caliente y seco que daña las fincas. En un estudio largo, casi la mitad de los días de Zonda cayeron en agosto y principios de septiembre, cuando florecen los frutales y la vid. No se puede hacer nada: perdés la acción."}
 ];
 function dieFace(parent,k,size=56){const s=el(parent,"svg",{viewBox:"-36 -36 72 72",width:size,height:size,role:"img","aria-label":k});
   el(s,"rect",{x:-34,y:-34,width:68,height:68,rx:12,fill:v("paper"),stroke:v("fg"),"stroke-width":2.5});

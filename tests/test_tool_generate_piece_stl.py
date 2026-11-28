@@ -33,6 +33,7 @@ TOOL = "generate_piece_stl"
 TYPES = [
     "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate",
     "vineyard_cluster", "bodega_token",
+    "action_die_net",
     "roulette_base", "roulette_wedge", "roulette_pointer", "roulette_pin",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
@@ -52,6 +53,7 @@ EVERY_PIECE = (
         {"type": "vineyard_cluster", "varietal": "cabernet_sauvignon"},
         {"type": "vineyard_cluster", "varietal": "torrontes", "base_diameter": 15, "height": 14},
         {"type": "bodega_token"},
+        {"type": "action_die_net", "part": "prototype"},
         {"type": "roulette_base"},
         {"type": "roulette_wedge", "varietal": "bonarda"},
         {"type": "roulette_pointer", "style": "cluster"},
@@ -63,8 +65,10 @@ EVERY_PIECE = (
 LENGTHS = {"side", "height", "groove_width", "groove_depth", "thickness", "fin_thickness",
            "cap_diameter",
            "cap_height", "base_diameter", "diameter", "size", "base_height", "module_height",
-           "label_band", "pointer_thickness"}
-FITS = {"clearance", "tolerance", "pin_fit", "hub_clearance", "end_play"}
+           "label_band", "wall", "edge_radius", "bridge_thickness", "ball_diameter", "boss_gap",
+           "inlay_depth", "deboss_depth", "pointer_thickness"}
+FITS = {"clearance", "tolerance", "fold_gap", "snap_clearance", "pin_fit", "hub_clearance",
+        "end_play"}
 LARGE = {"wheel_diameter": (120, 240), "length": (120, 200)}
 """The roulette's sizes over 100 mm, with their own limits."""
 
@@ -154,7 +158,8 @@ async def test_every_field_has_a_description_and_every_size_a_default_in_mm():
                 assert "mm" in field["description"], (piece_type, name)
                 assert (field["minimum"], field["maximum"]) == LARGE[name], (piece_type, name)
             else:
-                assert name in {"type", "terrain", "kind", "value", "language", "varietal", "style"}, (
+                assert name in {"type", "terrain", "kind", "value", "language", "varietal", "part",
+                                "style"}, (
                     piece_type, name
                 )
     assert shapes["terrain"]["properties"]["terrain"]["enum"] == TERRAINS

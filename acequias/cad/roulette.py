@@ -4,8 +4,8 @@
   with one pocket per sector (``SECTOR_COUNT``), separated by raised ridges inside a raised rim, and a
   central boss with a hole for the pin
 - ``roulette_wedge(varietal)``: one colored wedge that fits a pocket (with
-  ``clearance`` on every side), the varietal's initials raised on top, read
-  from outside the wheel. Printed one plate per color and glued in
+  ``clearance`` on every side), the varietal's initials raised on top,
+  standing radially (bottoms toward the center), read from outside the rim. Printed one plate per color and glued in
 - ``roulette_pointer(style)``: a flat pointer, ``"cluster"``, ``"bottle"`` or
   ``"arrow"`` (``POINTER_STYLES``), with its hub ring at the computed center
   of mass, so it spins without favouring a side
@@ -63,6 +63,7 @@ from acequias.cad.roulette_dims import (
     PIN_DIAMETER,
     PIN_HOLE_FLOOR,
     POCKET_DEPTH,
+    POINTER_LENGTH_SHARE,
     POINTER_STYLES,
     RIDGE_WIDTH,
     SECTOR_ANGLE,
@@ -168,8 +169,9 @@ def _wedge_on_axis(varietal: Varietal, diameter: float, clearance: float, thickn
     half = math.radians(SECTOR_ANGLE / 2)
     width = 2 * (radius * math.tan(half) - offset / math.cos(half))
     faces = text_faces(VARIETAL_INITIALS[varietal], _FONT_SHARE * width)
-    # Letters read from outside the wheel: their tops point to the center.
-    placed = [Pos(0, radius, thickness) * Rot(0, 0, 180) * face for face in faces]
+    # Letters stand radially: bottoms toward the center, tops toward the rim,
+    # read from outside the rim. Only moved, never turned or mirrored.
+    placed = [Pos(0, radius, thickness) * face for face in faces]
     letters = extrude(placed, WEDGE_INITIALS_HEIGHT)
     return _single_solid(plate.fuse(letters).clean(), "roulette_wedge")
 
@@ -184,7 +186,8 @@ def roulette_wedge(
 
     The pocket's outline shrunk by ``clearance`` on every side,
     ``thickness`` thick, with the varietal's initials (``VARIETAL_INITIALS``,
-    the bundled font) raised ``WEDGE_INITIALS_HEIGHT`` on top. Its axis runs
+    the bundled font) raised ``WEDGE_INITIALS_HEIGHT`` on top, their tops toward
+    the wide end (the rim), never mirrored. Its axis runs
     along ``y``, the wide end at ``+y``; the bounding box is ``wedge_box``.
 
     Raises ``ValueError`` naming the parameter for a varietal that is not a
@@ -280,7 +283,7 @@ def _pointer_at_hub(style: str, length: float, thickness: float, hub_clearance: 
     included: since the hub is round, moving it to the center of mass of the
     plate built around it converges in a few steps.
     """
-    profile = _PROFILES[style](length)
+    profile = _PROFILES[style](POINTER_LENGTH_SHARE[style] * length)
     hub_x = _centroid(profile).X
     for _ in range(30):
         plate = profile + Pos(hub_x, 0) * Circle(HUB_DIAMETER / 2)
@@ -301,8 +304,10 @@ def roulette_pointer(
 ) -> Solid:
     """The pointer in ``style`` (``POINTER_STYLES``), as printed, sizes in mm.
 
-    A flat plate ``thickness`` thick, ``length`` long along ``x`` (tip at
-    ``+x``) and ``POINTER_WIDTH_RATIO[style] * length`` wide, with a hub ring
+    A flat plate ``thickness`` thick, ``POINTER_LENGTH_SHARE[style] * length``
+    long along ``x`` (tip at ``+x``; the bottle is shorter, so with its hub at
+    the center of mass no part passes the rim) and ``POINTER_WIDTH_RATIO[style]``
+    times that wide, with a hub ring
     ``HUB_DIAMETER`` across around a hole ``PIN_DIAMETER + hub_clearance``
     across, placed at the plate's center of mass. Centered by its bounding
     box; ``pointer_hub_offset`` gives where the hub ends up.

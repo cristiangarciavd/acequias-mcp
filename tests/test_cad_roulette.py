@@ -16,6 +16,7 @@ from acequias.cad.roulette_dims import (
     PIN_CAP_DIAMETER,
     PIN_DIAMETER,
     POCKET_DEPTH,
+    POINTER_LENGTH_SHARE,
     POINTER_STYLES,
     SECTOR_COUNT,
     SECTOR_LAYOUT,
@@ -104,7 +105,7 @@ def test_footprints():
     assert piece_footprint("roulette_pin") == CircleFootprint(PIN_CAP_DIAMETER)
     pointer = piece_footprint("roulette_pointer", "bottle", length=150.0)
     assert isinstance(pointer, RectFootprint)
-    assert (pointer.width, pointer.depth) == (150.0, pytest.approx(22.0))
+    assert (pointer.width, pointer.depth) == (pytest.approx(135.0), pytest.approx(19.8))
     with pytest.raises(ValueError, match="style"):
         piece_footprint("roulette_pointer", "spoon", length=150.0)
 
@@ -188,6 +189,28 @@ def test_wedge_initials_stay_inside_the_wedge(varietal):
 
 
 @cad
+@pytest.mark.parametrize("varietal", [Varietal.TORRONTES, Varietal.MALBEC])
+def test_initials_stand_radially_and_are_not_mirrored(varietal):
+    """On sector 0 (``+y``) the letters must read left to right along ``+x``
+    with their tops toward the rim (``+y``): the capital comes first (left),
+    is taller than the lowercase "o", and shares its baseline (bottom)."""
+    from acequias.cad.roulette import _wedge_on_axis
+
+    wedge = _wedge_on_axis(varietal, DEFAULT_ROULETTE_DIAMETER, 0.2, 1.6)
+    top = 1.6 + WEDGE_INITIALS_HEIGHT
+    letters = sorted(
+        (f.bounding_box() for f in wedge.faces() if abs(f.center().Z - top) < 1e-6),
+        key=lambda box: box.min.X,
+    )
+    assert len(letters) == 2
+    capital, small = letters
+    assert capital.max.X <= small.min.X + 0.5  # capital on the left: not mirrored
+    assert capital.max.Y > small.max.Y + 0.5  # capital taller, tops toward the rim
+    if varietal is Varietal.TORRONTES:  # "T" and "o" share the baseline
+        assert capital.min.Y == pytest.approx(small.min.Y, abs=0.3)
+
+
+@cad
 @pytest.mark.parametrize("style", POINTER_STYLES)
 def test_pointer_hub_is_at_its_center_of_mass(style):
     from build123d import CenterOf, Vector
@@ -199,13 +222,15 @@ def test_pointer_hub_is_at_its_center_of_mass(style):
     com = pointer.center(CenterOf.MASS)
     assert math.hypot(com.X - hub, com.Y) < 0.5
     box = pointer.bounding_box()
-    assert box.size.X == pytest.approx(150.0)
-    assert 0.85 * DEFAULT_ROULETTE_DIAMETER < box.size.X < DEFAULT_ROULETTE_DIAMETER
-    # The tip reaches the wedges, and no end sticks out far past the rim.
+    assert box.size.X == pytest.approx(150.0 * POINTER_LENGTH_SHARE[style])
+    assert 0.8 * DEFAULT_ROULETTE_DIAMETER < box.size.X < DEFAULT_ROULETTE_DIAMETER
+    # The tip reaches the wedges, and no part passes the rim (80 mm).
     tip, tail = box.max.X - hub, hub - box.min.X
     radius = DEFAULT_ROULETTE_DIAMETER / 2
-    assert radius - 10 < tip < radius + 3
+    assert radius - 10 < tip < radius
     assert tail < radius
+    if style == "bottle":
+        assert max(tip, tail) <= 76.0
     # The hub's hole is free around the pin.
     assert not pointer.is_inside(Vector(hub + PIN_DIAMETER / 2 + 0.1, 0, 1.5))
     assert pointer.is_inside(Vector(hub + 5, 0, 1.5))

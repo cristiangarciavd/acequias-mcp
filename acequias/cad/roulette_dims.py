@@ -111,8 +111,13 @@ POINTER_STYLES = ("cluster", "bottle", "arrow")
 """The pointer variants: (a) grape cluster tip and vine leaf tail, (b) slim wine
 bottle with the neck pointing, (c) plain arrow with a leaf tail."""
 
+POINTER_LENGTH_SHARE: dict[str, float] = {"cluster": 1.0, "bottle": 0.9, "arrow": 1.0}
+"""Each variant's length over the pointer ``length``: the bottle's center of mass
+sits toward its body, so it is shorter to keep its neck inside the rim
+(reach 74 mm at the default length)."""
+
 POINTER_WIDTH_RATIO: dict[str, float] = {"cluster": 37 / 150, "bottle": 22 / 150, "arrow": 20 / 150}
-"""Width of each pointer variant over its length (its widest part: the cluster's
+"""Width of each pointer variant over its own length (its widest part: the cluster's
 top row, the bottle's body, the arrow head)."""
 
 VARIETAL_COLOR: dict[Varietal, str] = {
