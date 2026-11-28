@@ -158,8 +158,37 @@ def test_cover_intro_has_no_pero():
     assert "Llevá el agua del río por tus acequias, plantá viñas en sus esquinas, armá tus cortes y construí tu bodega antes de que se acaben las viñas. Cuidado: una compuerta" in _page("reglas")
 
 
-def test_rulebooks_use_the_2025_areas():
-    for name in PAGES:
-        html = _page(name)
-        assert "INV 2024" not in html
-        assert '"INV 2025"' in html and "anuario_superficie_2025.pdf" in html
+def _var_block(html):
+    return html[html.index("const VAR=["):html.index("const VBY")]
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_sources_are_condensed_to_one_inv_entry(name):
+    html = _page(name)
+    assert _fact_tags(html) == {"INV", "UNCuyo", "Agüero et al. 2003"}
+    listed = html[html.index('id="sources-list"'):html.index("</ul>", html.index('id="sources-list"'))]
+    inv = next(li for li in listed.split("<li>") if li.startswith("<b>INV</b>:"))
+    card = (SITE.parent / "_docs" / "varietals.md").read_text(encoding="utf-8")
+    card = card[card.index("### Fact card sources"):card.index("## Research notes")]
+    urls = set(re.findall(r"^- INV, .*?: (https://\S+)$", card, re.M))
+    assert len(urls) == 16
+    assert urls == set(re.findall(r'href="([^"]+)"', inv))
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_varietal_facts_are_durable(name):
+    html = _page(name)
+    facts = _var_block(html)
+    assert not re.search(r"\b20(1[2-9]|2\d)\b", facts)
+    assert not re.search(r"\d[.,]\d{3}", facts)
+    text = html[html.index('id="varietals-list"'):html.index('id="sources-list"')]
+    assert len(re.findall(r"[^.]*\b2025\b[^.]*\.", text)) == 1
+    assert "INV 2025" not in html and "INV 2024" not in html
+
+
+def test_merlot_is_rare_and_bonarda_common():
+    for name, rare, common in (("reglas", "Es rara", "Es una uva común"), ("rules", "Rare in", "A common grape")):
+        facts = _var_block(_page(name))
+        merlot = facts[facts.index('{n:"Merlot"'):facts.index('{n:"Cabernet Franc"')]
+        bonarda = facts[facts.index('{n:"Bonarda"'):facts.index('{n:"Cabernet Sauvignon"')]
+        assert rare in merlot and common in bonarda
