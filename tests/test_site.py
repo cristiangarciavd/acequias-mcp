@@ -192,3 +192,15 @@ def test_merlot_is_rare_and_bonarda_common():
         merlot = facts[facts.index('{n:"Merlot"'):facts.index('{n:"Cabernet Franc"')]
         bonarda = facts[facts.index('{n:"Bonarda"'):facts.index('{n:"Cabernet Sauvignon"')]
         assert rare in merlot and common in bonarda
+
+
+def test_end_lists_the_safety_net_round_cap():
+    for name, words in (("reglas", ("20 con 2 jugadores, 30 con 3, 24 con 4 y 20 con 5", "en Flash, 12")),
+                        ("rules", ("20 rounds with 2 players, 30 with 3, 24 with 4 and 20 with 5", "in Flash, 12"))):
+        html = _page(name)
+        end = html[html.index('id="end"'):html.index('id="example"')]
+        assert all(w in end for w in words)
+    for mode in (Mode.NORMAL, Mode.FLASH):
+        p = preset(mode)
+        assert {n: 2 * r for n, r in p.rounds.items()} == (
+            {2: 20, 3: 30, 4: 24, 5: 20} if mode is Mode.NORMAL else {2: 12, 3: 12})
