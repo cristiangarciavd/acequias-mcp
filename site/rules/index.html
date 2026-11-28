@@ -101,7 +101,7 @@ a{color:var(--accent)}
   <div style="display:grid;gap:.8rem">
     <div class="muted" style="font-family:var(--mono);font-size:.8rem;letter-spacing:.1em;text-transform:uppercase">A game of water and vineyards from Mendoza</div>
     <h1>Acequias</h1>
-    <p style="font-size:1.1rem">Bring the river's water through your canals, plant vineyards on their corners, put together your cortes and build your bodega before the vineyards run out. But watch out: a well-placed floodgate can leave half a farm dry.</p>
+    <p style="font-size:1.1rem">Bring the river's water through your canals, plant vineyards on their corners, put together your cortes and build your bodega before the vineyards run out. Watch out: a well-placed floodgate can leave half a farm dry.</p>
   </div>
   <div class="scroll"><svg id="coverStrip" role="img" aria-label="River strip with canals and vineyards"></svg></div>
   <div class="cols">
@@ -112,7 +112,6 @@ a{color:var(--accent)}
     </div>
     <p class="warn"><b>⚠ Warning:</b> contains small parts. Not suitable for children under 3.</p>
   </div>
-  <p class="legal">© 2026 Cristian García. Rulebook licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>.</p>
 </section>
 
 <!-- 2 · Components -->
@@ -126,7 +125,7 @@ a{color:var(--accent)}
   </div>
   <div class="box">
     <h3>Canal pieces (neutral)</h3>
-    <p>Six shapes, drawn from the bag: 16 pieces per player. The bag holds about 44% straights, 22% gentle curves, 17% sharp curves, 6% Y, 6% T and 5% claws.</p>
+    <p>Six shapes, drawn from the bag: 16 pieces per player. How many of each shape, by number of players:</p><table id="bag-table"><thead><tr><th>Shape · players</th><th class="n">2</th><th class="n">3</th><th class="n">4</th><th class="n">5</th></tr></thead><tbody><tr><td>Straights</td><td class="n">14</td><td class="n">21</td><td class="n">28</td><td class="n">35</td></tr><tr><td>Gentle curves</td><td class="n">7</td><td class="n">11</td><td class="n">14</td><td class="n">18</td></tr><tr><td>Sharp curves</td><td class="n">5</td><td class="n">8</td><td class="n">11</td><td class="n">13</td></tr><tr><td>Y</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td></tr><tr><td>T</td><td class="n">2</td><td class="n">3</td><td class="n">4</td><td class="n">5</td></tr><tr><td>Claws</td><td class="n">2</td><td class="n">2</td><td class="n">3</td><td class="n">4</td></tr><tr><td><b>Total</b></td><td class="n"><b>32</b></td><td class="n"><b>48</b></td><td class="n"><b>64</b></td><td class="n"><b>80</b></td></tr></tbody></table><p class="muted" style="font-size:.8rem">The bag includes the market pieces. Flash uses the same bag for 2 and 3 players.</p>
     <div class="grid" id="canals"></div>
   </div>
   <div class="grid" id="tokens"></div>
@@ -248,26 +247,18 @@ a{color:var(--accent)}
 <section class="sheet" id="die">
   <div class="folio"><span>Acequias</span><span>The die and its history</span></div>
   <h2 id="die-history">Why the die has these faces</h2>
-  <p>Mendoza is a desert: almost all the water it uses comes from melting snow and glaciers in the Andes<sup>1</sup>. The water is shared out through canals and <i>acequias</i>. Each <i>Inspección de Cauce</i> draws up a <i>cuadro de turno</i> (turn schedule) that tells each irrigator when their water arrives, for a time in proportion to their land<sup>2</sup>. Under the Ley de Aguas (Water Law), the canal inspector controls the floodgates and intakes, and the <i>tomero repartidor</i> delivers the water by that schedule<sup>3</sup>. Each irrigator must have their own intake and floodgate, and respect their turn<sup>4</sup>.</p>
+  <p>Mendoza is a desert: almost all the water it uses comes from melting snow and glaciers in the Andes. The water is shared out through canals and <i>acequias</i>. Each <i>Inspección de Cauce</i> draws up a <i>cuadro de turno</i> (turn schedule) that tells each irrigator when their water arrives, for a time in proportion to their land. Under the Ley de Aguas (Water Law), the canal inspector controls the floodgates and intakes, and the <i>tomero repartidor</i> delivers the water by that schedule. Each irrigator must have their own intake and floodgate, and respect their turn.</p>
   <div style="display:grid;gap:.9rem" id="lore"></div>
-  <ol class="src" style="gap:.15rem">
-    <li>Departamento General de Irrigación, Aquabook, <i>Los ríos mendocinos</i>. <a href="https://aquabook.irrigacion.gov.ar/388_0">aquabook.irrigacion.gov.ar/388_0</a></li>
-    <li>Gobierno de Mendoza, <i>Irrigación impulsará nuevas maneras de repartir el agua de riego con las Inspecciones de Cauce</i>. <a href="https://www.mendoza.gov.ar/prensa/irrigacion-impulsara-nuevas-maneras-de-repartir-el-agua-de-riego-con-las-inspecciones-de-cauce/">mendoza.gov.ar</a></li>
-    <li>Gobierno de Mendoza, <i>Ley de Aguas</i>, arts. 189 bis and 225. <a href="https://www.mendoza.gov.ar/wp-content/uploads/sites/15/2021/04/LEY-DE-AGUAS.pdf">mendoza.gov.ar (PDF)</a></li>
-    <li>Gobierno de Mendoza, <i>Irrigación recuerda derechos y obligaciones para un mejor uso del agua</i>. <a href="https://www.mendoza.gov.ar/prensa/irrigacion-recuerda-derechos-y-obligaciones-para-un-mejor-uso-del-agua/">mendoza.gov.ar</a></li>
-    <li>Universidad Nacional de Cuyo, <i>Probabilidades de daño por viento Zonda en la floración de frutales, vid y olivos</i>. <a href="https://bdigital.uncuyo.edu.ar/82">bdigital.uncuyo.edu.ar/82</a></li>
-    <li>Gobierno de Mendoza, <i>Recomendaciones por el viento Zonda</i>. <a href="https://www.mendoza.gov.ar/prensa/recomendaciones-por-el-viento-zonda/">mendoza.gov.ar</a></li>
-  </ol>
-</section>
+  </section>
 
 <!-- 8 · Varietals -->
 <section class="sheet" id="varietals">
   <div class="folio"><span>Acequias</span><span>The varietals</span></div>
   <h2 id="varietals-list">The eight varietals</h2>
-  <div class="cols" style="grid-template-columns:minmax(0,220px) minmax(0,1fr);align-items:center">
+  <div style="display:grid;gap:.9rem;justify-items:center"><div style="width:min(100%,260px)">
     <svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="Roulette with 14 sectors"></svg>
-    <p>The roulette has 14 equal sectors. Bonarda and Cabernet Franc have one sector each and are worth 9; the others have two and are worth 6. The clusters are printed in three colors: <b>violet</b>, <b>red</b> and <b>fluorescent green</b> for the whites. The abbreviation on the side of the cluster tells you which varietal it is. Areas are hectares of vineyard at 31 December 2025, according to the INV.</p>
-  </div>
+  </div></div>
+  <p>The roulette has 14 equal sectors. Bonarda and Cabernet Franc have one sector each and are worth 9; the others have two and are worth 6. The clusters are printed in three colors: <b>violet</b>, <b>red</b> and <b>fluorescent green</b> for the whites. The abbreviation on the side of the cluster tells you which varietal it is. Areas are hectares of vineyard at 31 December 2025, according to the INV.</p>
   <div class="cols" id="varietals" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))"></div>
 </section>
 
@@ -381,9 +372,9 @@ const FACES=[
  {k:"move",n:"Move",cost:"Free",rule:"<b>If you want</b>, you move one of <b>your</b> vineyards (with your peg) to another corner where you could plant. It keeps its varietal.",
   lore:"The grower who leaves a plot and starts again where the water is better: the vineyard moves to a corner next to one of your canals with water."},
  {k:"season",n:"Good season",cost:"Free",rule:"This turn you take <b>2 actions</b>: plant and plant, or canal and plant, in either order. Never 2 canals.",
-  lore:"A good snowy winter in the Andes brings a good thaw: full rivers and canals, and time to do more. Mendoza's rivers are fed almost only by snow and glaciers<sup>1</sup>."},
+  lore:"A good snowy winter in the Andes brings a good thaw: full rivers and canals, and time to do more. Mendoza's rivers are fed almost only by snow and glaciers."},
  {k:"drought",n:"Drought",cost:"Free",rule:"You lose your action this turn. It affects only you.",
-  lore:"A dry year, or a day of Zonda: a hot, dry wind<sup>6</sup> that damages farms. In a long study, almost half of the Zonda days fell in August and early September, when fruit trees and vines flower<sup>5</sup>. There is nothing to be done: you lose the action."}
+  lore:"A dry year, or a day of Zonda: a hot, dry wind that damages farms. In a long study, almost half of the Zonda days fell in August and early September, when fruit trees and vines flower. There is nothing to be done: you lose the action."}
 ];
 function dieFace(parent,k,size=56){const s=el(parent,"svg",{viewBox:"-36 -36 72 72",width:size,height:size,role:"img","aria-label":k});
   el(s,"rect",{x:-34,y:-34,width:68,height:68,rx:12,fill:v("paper"),stroke:v("fg"),"stroke-width":2.5});
