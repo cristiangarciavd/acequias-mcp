@@ -140,7 +140,7 @@ a{color:var(--accent)}
   <ol>
     <li><b>River.</b> Build the river strip from the base segment and one more segment for each player after the second. All water comes from the river.</li>
     <li><b>Bag.</b> Put 16 canals per player in the bag and shuffle them. The bag holds no floodgates.</li>
-    <li><b>Cluster supply.</b> Build the shared supply: 2 clusters of each varietal with two sectors on the roulette and 1 Merlot and 1 Cabernet Franc (14 in all). In Normal with 4 or 5 players use 3 of each and 1 Merlot and Cabernet Franc (20 in all).</li>
+    <li><b>Cluster supply.</b> Build the shared supply: 2 clusters of each varietal with two sectors on the roulette and 1 Merlot and 1 Cabernet Franc (14 in all). In Normal with 4 or 5 players use 3 of each, and 1 Merlot and 1 Cabernet Franc (20 in all).</li>
     <li><b>Market.</b> Draw 4 pieces and lay them face up next to the river: this is the market.</li>
     <li><b>Players.</b> Each player takes their owner pegs and their bodega token. The floodgates, the debt tokens, the roulette and the die go in the middle.</li>
     <li><b>Start player.</b> Choose who starts. Each round the next player starts, like the <i>turnos de riego</i> (watering turns) of Mendoza's <i>acequias</i>.</li>
@@ -347,7 +347,7 @@ const ICONS={
   drought:g=>[-10,0,10].forEach((y,i)=>el(g,"path",{d:`M -18 ${y} q 6 -6 12 0 t 12 0 ${i===1?"t 8 0":""}`,fill:"none",stroke:"currentColor","stroke-width":3.5,"stroke-linecap":"round"}))
 };
 const FACES=[
- {k:"floodgate",n:"Floodgate",cost:"Bribe: 2 debt (Flash: 1), only if you place it",rule:"<b>If you want</b>, you place a floodgate on an open opening of any canal.",
+ {k:"floodgate",n:"Floodgate",cost:"Bribe: 2 debt (Flash: 1), only if you place it",rule:"<b>If you want</b>, you place a floodgate on an open canal opening, anyone's.",
   lore:"A floodgate lets water into a canal or cuts it off. Whoever works the floodgate decides who gets water: a tomero or a neighbour who closes it at the right moment can leave a farm dry for a whole turn. In the game it costs a bribe: you pay to have the floodgate closed where it hurts a rival, or where it protects you."},
  {k:"release",n:"Release",cost:"Bribe: 2 debt (Flash: 1), only if you remove it",rule:"<b>If you want</b>, you remove a floodgate from the table, anyone's. It leaves the game.",
   lore:"The opposite deal: you pay to have a closed floodgate opened and taken away, and the water runs down the canal again to the vineyards that depend on it."},
