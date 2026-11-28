@@ -31,7 +31,8 @@ needs_cad = pytest.mark.skipif(not HAS_CAD, reason=CAD_REASON)
 
 TOOL = "build_plate"
 TYPES = [
-    "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate"
+    "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate",
+    "action_die_net",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
 KINDS = ["straight", "gentle_curve", "sharp_curve", "symmetric_y", "t_branch", "claw"]
@@ -49,6 +50,7 @@ EVERY_PIECE = (
         {"type": "debt_token", "value": 5},
         {"type": "qr_plate", "language": "reglas"},
         {"type": "qr_plate", "language": "rules"},
+        {"type": "action_die_net", "part": "prototype"},
     ]
 )
 

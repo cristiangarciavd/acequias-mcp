@@ -67,7 +67,7 @@ back into `int`, `PieceKind`, and `Varietal`, the names into `VarietalRules`,
 The piece shape, read by `generate_piece_stl` (and `build_plate`): `PieceJSON`,
 one object per printable piece, told apart by `type` (`"terrain"`,
 `"canal"`, `"floodgate"`, `"owner_token"`, `"grape_cluster"`,
-`"debt_token"`, `"qr_plate"`), with the sizes of its `acequias.cad` generator in mm.
+`"debt_token"`, `"qr_plate"`, `"action_die_net"`), with the sizes of its `acequias.cad` generator in mm.
 `piece_variant` and `piece_params` split one into the arguments of
 `acequias.cad.pieces.build_piece`. `build_plate` reads a list of
 `PlateEntryJSON`: `{"piece": PieceJSON, "count": int, "color": str}`.
@@ -1247,6 +1247,34 @@ class QrPlatePieceJSON(BaseModel):
     label_band: float = _length(6.0, "Depth of the label band under the code (at least 6)")
 
 
+DieNetPart = Literal["inlay", "inlays", "debossed", "prototype"]
+
+
+class ActionDieNetPieceJSON(BaseModel):
+    """The foldable action die: one cross net of 6 tiles that folds into a snap-fit cube."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["action_die_net"] = Field(description='Piece type: "action_die_net".')
+    part: DieNetPart = Field(
+        description=(
+            '"inlay" (the net with icon pockets), "inlays" (the icon bodies for a second '
+            'color, same frame), "debossed" (single-color net) or "prototype" (2 tiles and '
+            "one fold bridge, to tune the fit)."
+        )
+    )
+    size: float = _length(21.0, "Edge of the folded cube (16 to 30)")
+    wall: float = _length(2.0, "Thickness of each tile (1.2 to 3)")
+    edge_radius: float = _length(2.0, "Radius of the cube's rounded edges (1 to 3)")
+    bridge_thickness: float = _length(0.4, "Thickness of the fold bridges (0.2 to 0.8)")
+    fold_gap: float = _fit(0.3, "Gap between the tiles' 45 degree edges when folded (0.1 to 1)")
+    snap_clearance: float = _fit(0.15, "How much wider each socket is than its ball (0.05 to 0.3)")
+    ball_diameter: float = _length(1.4, "Diameter of the edge snap balls (0.8 to 1.8)")
+    boss_gap: float = _length(1.6, "Distance from the cube's center to each inner boss tip")
+    inlay_depth: float = _length(0.6, "Depth of the icon pockets and inlays")
+    deboss_depth: float = _length(0.8, "Depth of the icons on the debossed net")
+
+
 PieceJSON = Annotated[
     TerrainPieceJSON
     | CanalPieceJSON
@@ -1254,7 +1282,8 @@ PieceJSON = Annotated[
     | OwnerTokenPieceJSON
     | GrapeClusterPieceJSON
     | DebtTokenPieceJSON
-    | QrPlatePieceJSON,
+    | QrPlatePieceJSON
+    | ActionDieNetPieceJSON,
     Field(discriminator="type"),
 ]
 """One printable piece, by `type`."""
@@ -1267,6 +1296,7 @@ PIECE_MODELS: dict[str, type[BaseModel]] = {
     "grape_cluster": GrapeClusterPieceJSON,
     "debt_token": DebtTokenPieceJSON,
     "qr_plate": QrPlatePieceJSON,
+    "action_die_net": ActionDieNetPieceJSON,
 }
 """Each piece type and its shape, in the order of `acequias.cad.pieces.PIECE_TYPES`."""
 
@@ -1275,6 +1305,7 @@ PIECE_VARIANT_FIELDS: dict[str, str] = {
     "canal": "kind",
     "debt_token": "value",
     "qr_plate": "language",
+    "action_die_net": "part",
 }
 """The field that holds the variant, for the piece types that have one."""
 
@@ -1294,8 +1325,8 @@ class PlateEntryJSON(BaseModel):
     piece: PieceJSON = Field(
         description=(
             'The piece to print, chosen by its "type": "terrain", "canal", "floodgate", '
-            '"owner_token", "grape_cluster", "debt_token", or "qr_plate". Sizes are in mm; any left '
-            "out take their default."
+            '"owner_token", "grape_cluster", "debt_token", "qr_plate", or '
+            '"action_die_net". Sizes are in mm; any left out take their default.'
         )
     )
     count: int = Field(

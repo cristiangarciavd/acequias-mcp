@@ -31,7 +31,8 @@ needs_cad = pytest.mark.skipif(not HAS_CAD, reason=CAD_REASON)
 
 TOOL = "generate_piece_stl"
 TYPES = [
-    "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate"
+    "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate",
+    "action_die_net",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
 KINDS = ["straight", "gentle_curve", "sharp_curve", "symmetric_y", "t_branch", "claw"]
@@ -47,13 +48,15 @@ EVERY_PIECE = (
         {"type": "debt_token", "value": 5},
         {"type": "qr_plate", "language": "reglas"},
         {"type": "qr_plate", "language": "rules"},
+        {"type": "action_die_net", "part": "prototype"},
     ]
 )
 LENGTHS = {"side", "height", "groove_width", "groove_depth", "thickness", "fin_thickness",
            "cap_diameter",
            "cap_height", "base_diameter", "diameter", "size", "base_height", "module_height",
-           "label_band"}
-FITS = {"clearance", "tolerance"}
+           "label_band", "wall", "edge_radius", "bridge_thickness", "ball_diameter", "boss_gap",
+           "inlay_depth", "deboss_depth"}
+FITS = {"clearance", "tolerance", "fold_gap", "snap_clearance"}
 
 
 @pytest.fixture
@@ -138,7 +141,7 @@ async def test_every_field_has_a_description_and_every_size_a_default_in_mm():
                 else:
                     assert field["minimum"] == 0
             else:
-                assert name in {"type", "terrain", "kind", "value", "language"}, (piece_type, name)
+                assert name in {"type", "terrain", "kind", "value", "language", "part"}, (piece_type, name)
     assert shapes["terrain"]["properties"]["terrain"]["enum"] == TERRAINS
     assert shapes["canal"]["properties"]["kind"]["enum"] == KINDS
     assert shapes["debt_token"]["properties"]["value"]["enum"] == [1, 5]

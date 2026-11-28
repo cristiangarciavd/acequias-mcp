@@ -12,6 +12,8 @@ covers on the print plate, for ``acequias.plate.layout_plates``:
 - ``"grape_cluster"``: ``CircleFootprint(base_diameter)``
 - ``"debt_token"``: ``CircleFootprint(diameter)``
 - ``"qr_plate"``: ``RectFootprint(size, size + label_band)``
+- ``"action_die_net"``: the cross net's bounding rectangle (``"prototype"``:
+  its 2 tiles), see ``_die_footprint``
 
 Unlike ``acequias.cad.pieces`` this module imports neither build123d nor
 trimesh, so the layout needs no CAD. It reads only the sizes that set the
@@ -21,6 +23,7 @@ each footprint against the built solid's bounding box).
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from acequias.hex import SQRT3
@@ -54,7 +57,34 @@ def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> F
     if piece_type == "qr_plate":
         size = _size(piece_type, params, "size")
         return RectFootprint(size, size + _size(piece_type, params, "label_band"))
+    if piece_type == "action_die_net":
+        return _die_footprint(piece_type, variant, params)
     raise ValueError(f"no footprint for piece type {piece_type!r}")
+
+
+def _die_footprint(piece_type: str, variant: object, params: dict[str, Any]) -> RectFootprint:
+    """The rectangle of the die net (``acequias.cad.fold_die``), from its sizes.
+
+    Tile centers in the net are ``2 * e`` apart, ``e`` the fold line's
+    distance from the cube's center along each face; each tile reaches
+    ``m`` from its center, the farther of its edge balls and its outer
+    corner on the 45 degree edge.
+    """
+    size = _size(piece_type, params, "size")
+    radius = _size(piece_type, params, "edge_radius")
+    half_gap = _size(piece_type, params, "fold_gap") / 2
+    wall = _size(piece_type, params, "wall")
+    ball = _size(piece_type, params, "ball_diameter") / 2
+    h = size / 2
+    e = h - radius + radius / math.sqrt(2)
+    outer = h - radius + radius * math.cos(math.pi / 4 + math.asin(half_gap / radius))
+    # The edge balls (fold_die._ball_offsets, BALL_INSET = 0.1 mm).
+    u = (half_gap + 0.1) / math.sqrt(2)
+    k = 2 * radius - wall - u
+    m = max(outer, h - radius - k + math.sqrt(2 * k * k - 2 * u * u) - u + ball)
+    if variant == "prototype":
+        return RectFootprint(2 * e + 2 * m, 2 * m)
+    return RectFootprint(6 * e + 2 * m, 4 * e + 2 * m)
 
 
 def _size(piece_type: str, params: dict[str, Any], name: str) -> Any:
