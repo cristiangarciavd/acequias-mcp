@@ -67,7 +67,8 @@ back into `int`, `PieceKind`, and `Varietal`, the names into `VarietalRules`,
 The piece shape, read by `generate_piece_stl` (and `build_plate`): `PieceJSON`,
 one object per printable piece, told apart by `type` (`"terrain"`,
 `"canal"`, `"floodgate"`, `"owner_token"`, `"grape_cluster"`,
-`"debt_token"`, `"qr_plate"`, `"vineyard_cluster"`, `"bodega_token"`), with the sizes of its `acequias.cad` generator in mm.
+`"debt_token"`, `"qr_plate"`, `"vineyard_cluster"`, `"bodega_token"`, `"roulette_base"`,
+`"roulette_wedge"`, `"roulette_pointer"`, `"roulette_pin"`), with the sizes of its `acequias.cad` generator in mm.
 `piece_variant` and `piece_params` split one into the arguments of
 `acequias.cad.pieces.build_piece`. `build_plate` reads a list of
 `PlateEntryJSON`: `{"piece": PieceJSON, "count": int, "color": str}`.
@@ -1268,6 +1269,68 @@ class BodegaTokenPieceJSON(BaseModel):
     height: float = _length(12.0, "Height, base to the top of the vault")
 
 
+RoulettePointerStyle = Literal["cluster", "bottle", "arrow"]
+
+
+def _wheel_diameter() -> Any:
+    return Field(
+        160.0, ge=120, le=240,
+        description="Diameter of the roulette base, in mm, 120 to 240 (wedges must match the base).",
+    )
+
+
+class RouletteBasePieceJSON(BaseModel):
+    """The roulette's black base: pockets between raised ridges, a boss with the pin hole."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["roulette_base"] = Field(description='Piece type: "roulette_base".')
+    wheel_diameter: float = _wheel_diameter()
+    pin_fit: float = _fit(0.1, "How much wider the boss hole is than the pin (snug; glue if loose)")
+
+
+class RouletteWedgePieceJSON(BaseModel):
+    """One colored roulette wedge with the varietal's initials, glued into a pocket of the base."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["roulette_wedge"] = Field(description='Piece type: "roulette_wedge".')
+    varietal: VarietalName = Field(description="The varietal whose initials it shows (lowercase ASCII).")
+    wheel_diameter: float = _wheel_diameter()
+    clearance: float = _fit(0.2, "Gap on every side between the wedge and its pocket")
+    thickness: float = _length(1.6, "Thickness of the wedge under its initials (0.8 to 2)")
+
+
+class RoulettePointerPieceJSON(BaseModel):
+    """The roulette's pointer, its hub at its center of mass."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["roulette_pointer"] = Field(description='Piece type: "roulette_pointer".')
+    style: RoulettePointerStyle = Field(
+        description=(
+            '"cluster" (grape cluster tip, vine leaf tail), "bottle" (slim wine bottle, neck '
+            'pointing), or "arrow" (plain arrow, leaf tail).'
+        )
+    )
+    length: float = Field(
+        150.0, ge=120, le=200,
+        description="Length of the pointer, tail to tip, in mm, 120 to 200 (a little less than the base).",
+    )
+    thickness: float = _length(3.0, "Thickness of the flat pointer (2 to 6)")
+    hub_clearance: float = _fit(0.4, "How much wider the hub hole is than the pin (spins freely)")
+
+
+class RoulettePinPieceJSON(BaseModel):
+    """The roulette's capped pivot pin: through the pointer's hub into the boss."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["roulette_pin"] = Field(description='Piece type: "roulette_pin".')
+    pointer_thickness: float = _length(3.0, "Thickness of the pointer it holds (2 to 6)")
+    end_play: float = _fit(0.5, "Room between the cap and the pointer, so it spins freely")
+
+
 PieceJSON = Annotated[
     TerrainPieceJSON
     | CanalPieceJSON
@@ -1277,7 +1340,11 @@ PieceJSON = Annotated[
     | DebtTokenPieceJSON
     | QrPlatePieceJSON
     | VineyardClusterPieceJSON
-    | BodegaTokenPieceJSON,
+    | BodegaTokenPieceJSON
+    | RouletteBasePieceJSON
+    | RouletteWedgePieceJSON
+    | RoulettePointerPieceJSON
+    | RoulettePinPieceJSON,
     Field(discriminator="type"),
 ]
 """One printable piece, by `type`."""
@@ -1292,6 +1359,10 @@ PIECE_MODELS: dict[str, type[BaseModel]] = {
     "qr_plate": QrPlatePieceJSON,
     "vineyard_cluster": VineyardClusterPieceJSON,
     "bodega_token": BodegaTokenPieceJSON,
+    "roulette_base": RouletteBasePieceJSON,
+    "roulette_wedge": RouletteWedgePieceJSON,
+    "roulette_pointer": RoulettePointerPieceJSON,
+    "roulette_pin": RoulettePinPieceJSON,
 }
 """Each piece type and its shape, in the order of `acequias.cad.pieces.PIECE_TYPES`."""
 
@@ -1301,6 +1372,8 @@ PIECE_VARIANT_FIELDS: dict[str, str] = {
     "debt_token": "value",
     "qr_plate": "language",
     "vineyard_cluster": "varietal",
+    "roulette_wedge": "varietal",
+    "roulette_pointer": "style",
 }
 """The field that holds the variant, for the piece types that have one."""
 
@@ -1320,8 +1393,9 @@ class PlateEntryJSON(BaseModel):
     piece: PieceJSON = Field(
         description=(
             'The piece to print, chosen by its "type": "terrain", "canal", "floodgate", '
-            '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", or '
-            '"bodega_token". Sizes are in mm; any left '
+            '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", '
+            '"bodega_token", "roulette_base", "roulette_wedge", "roulette_pointer", or '
+            '"roulette_pin". Sizes are in mm; any left '
             "out take their default."
         )
     )
@@ -1347,7 +1421,8 @@ def piece_variant(piece: BaseModel) -> Terrain | PieceKind | Varietal | int | st
 
     A `Terrain` for a terrain, a canal `PieceKind` for a canal, the value for
     a debt token, the language for a QR plate, a `Varietal` for a vineyard
-    cluster, and None for the other types.
+    cluster or a roulette wedge, the style for a roulette pointer, and None
+    for the other types.
     """
     field = PIECE_VARIANT_FIELDS.get(piece.type)  # type: ignore[attr-defined]
     if field is None:

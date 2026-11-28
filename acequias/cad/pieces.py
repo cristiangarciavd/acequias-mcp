@@ -17,6 +17,9 @@ their variants:
   ``qr_plate``
 - ``"vineyard_cluster"``: the ``Varietal``, ``vineyard_cluster`` (Rules v3)
 - ``"bodega_token"``: no variant, ``bodega_token`` (Rules v3)
+- ``"roulette_base"``, ``"roulette_pin"``: no variant (Rules v3 roulette)
+- ``"roulette_wedge"``: the ``Varietal``, ``roulette_wedge``
+- ``"roulette_pointer"``: the style, ``"cluster"``, ``"bottle"`` or ``"arrow"``
 
 ``params`` are the generator's keyword arguments; any left out keep the
 generator's default. The generators check every value and raise
@@ -36,6 +39,7 @@ from acequias.cad.channel import canal_piece, floodgate, owner_token
 from acequias.cad.hex_tile import hex_tile
 from acequias.cad.markers import bodega_token, vineyard_cluster
 from acequias.cad.qr_plate import qr_plate
+from acequias.cad.roulette import roulette_base, roulette_pin, roulette_pointer, roulette_wedge
 from acequias.cad.tokens import debt_token, grape_cluster
 from acequias.model import PieceKind, Terrain
 
@@ -85,6 +89,10 @@ GENERATORS: dict[str, tuple[Callable[..., Solid], bool]] = {
     "qr_plate": (qr_plate, True),
     "vineyard_cluster": (vineyard_cluster, True),
     "bodega_token": (bodega_token, False),
+    "roulette_base": (roulette_base, False),
+    "roulette_wedge": (roulette_wedge, True),
+    "roulette_pointer": (roulette_pointer, True),
+    "roulette_pin": (roulette_pin, False),
 }
 
 PIECE_TYPES: tuple[str, ...] = tuple(GENERATORS)

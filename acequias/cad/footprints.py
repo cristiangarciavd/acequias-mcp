@@ -15,6 +15,10 @@ covers on the print plate, for ``acequias.plate.layout_plates``:
 - ``"vineyard_cluster"``: ``RectFootprint(base_diameter, 0.75 * base_diameter)``,
   the round cluster cut by its two flat sides (``CLUSTER_FLAT_RATIO``)
 - ``"bodega_token"``: ``CircleFootprint(base_diameter)``
+- ``"roulette_base"``: ``CircleFootprint(wheel_diameter)``; ``"roulette_pin"``:
+  ``CircleFootprint(PIN_CAP_DIAMETER)``
+- ``"roulette_wedge"``: ``RectFootprint(*wedge_box(wheel_diameter, clearance))``
+- ``"roulette_pointer"``: ``RectFootprint(length, POINTER_WIDTH_RATIO[style] * length)``
 
 Unlike ``acequias.cad.pieces`` this module imports neither build123d nor
 trimesh, so the layout needs no CAD. It reads only the sizes that set the
@@ -27,6 +31,7 @@ from __future__ import annotations
 from typing import Any
 
 from acequias.hex import SQRT3
+from acequias.cad.roulette_dims import PIN_CAP_DIAMETER, POINTER_WIDTH_RATIO, wedge_box
 from acequias.plate import CircleFootprint, Footprint, HexFootprint, RectFootprint
 
 CLUSTER_FLAT_RATIO = 0.75
@@ -36,8 +41,8 @@ CLUSTER_FLAT_RATIO = 0.75
 def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> Footprint:
     """The plate footprint of one piece of ``piece_type`` with sizes ``params`` (mm).
 
-    ``variant`` is accepted so the call matches ``build_piece``; no variant
-    changes a footprint. ``params`` may hold sizes the footprint does not use.
+    ``variant`` is accepted so the call matches ``build_piece``; only a
+    roulette pointer's style changes its footprint. ``params`` may hold sizes the footprint does not use.
 
     Raises ``ValueError`` for an unknown type, a missing size, or a
     footprint that is not positive (for example a clearance that eats the
@@ -65,6 +70,18 @@ def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> F
         return RectFootprint(base, CLUSTER_FLAT_RATIO * base)
     if piece_type == "bodega_token":
         return CircleFootprint(_size(piece_type, params, "base_diameter"))
+    if piece_type == "roulette_base":
+        return CircleFootprint(_size(piece_type, params, "wheel_diameter"))
+    if piece_type == "roulette_pin":
+        return CircleFootprint(PIN_CAP_DIAMETER)
+    if piece_type == "roulette_wedge":
+        diameter = _size(piece_type, params, "wheel_diameter")
+        return RectFootprint(*wedge_box(diameter, _size(piece_type, params, "clearance")))
+    if piece_type == "roulette_pointer":
+        length = _size(piece_type, params, "length")
+        if variant not in POINTER_WIDTH_RATIO:
+            raise ValueError(f"the footprint of a roulette_pointer needs its style, got {variant!r}")
+        return RectFootprint(length, POINTER_WIDTH_RATIO[variant] * length)
     raise ValueError(f"no footprint for piece type {piece_type!r}")
 
 

@@ -97,8 +97,9 @@ def generate_piece_stl(
         Field(
             description=(
                 'The piece to print, chosen by its "type": "terrain", "canal", "floodgate", '
-                '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", or '
-                '"bodega_token". Sizes are in mm; any left '
+                '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", '
+                '"bodega_token", "roulette_base", "roulette_wedge", "roulette_pointer", or '
+                '"roulette_pin". Sizes are in mm; any left '
                 "out take their default."
             )
         ),
@@ -111,7 +112,9 @@ def generate_piece_stl(
     "grape_cluster", "debt_token" (needs "value", 1 or 5), "qr_plate"
     (a QR code to the rulebook; needs "language", "reglas" or "rules"), and
     the Rules v3 markers "vineyard_cluster" (needs "varietal") and
-    "bodega_token". Every size is
+    "bodega_token", and the roulette: "roulette_base", "roulette_wedge"
+    (needs "varietal"), "roulette_pointer" (needs "style": "cluster",
+    "bottle", or "arrow"), and "roulette_pin". Every size is
     in mm and optional, with the defaults of the game's geometry profile.
 
     The file goes into the output folder (the ACEQUIAS_OUTPUT_DIR

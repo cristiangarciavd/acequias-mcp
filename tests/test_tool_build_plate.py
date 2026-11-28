@@ -33,6 +33,7 @@ TOOL = "build_plate"
 TYPES = [
     "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate",
     "vineyard_cluster", "bodega_token",
+    "roulette_base", "roulette_wedge", "roulette_pointer", "roulette_pin",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
 KINDS = ["straight", "gentle_curve", "sharp_curve", "symmetric_y", "t_branch", "claw"]
@@ -53,6 +54,12 @@ EVERY_PIECE = (
         {"type": "vineyard_cluster", "varietal": "cabernet_sauvignon"},
         {"type": "vineyard_cluster", "varietal": "torrontes", "base_diameter": 15, "height": 14},
         {"type": "bodega_token"},
+        {"type": "roulette_base"},
+        {"type": "roulette_wedge", "varietal": "cabernet_sauvignon", "clearance": 0.3},
+        {"type": "roulette_pointer", "style": "cluster"},
+        {"type": "roulette_pointer", "style": "bottle", "length": 140},
+        {"type": "roulette_pointer", "style": "arrow"},
+        {"type": "roulette_pin"},
     ]
 )
 
