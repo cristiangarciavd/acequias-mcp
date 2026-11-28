@@ -33,6 +33,7 @@ TOOL = "generate_piece_stl"
 TYPES = [
     "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate",
     "vineyard_cluster", "bodega_token",
+    "action_die_net",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
 KINDS = ["straight", "gentle_curve", "sharp_curve", "symmetric_y", "t_branch", "claw"]
@@ -51,13 +52,15 @@ EVERY_PIECE = (
         {"type": "vineyard_cluster", "varietal": "cabernet_sauvignon"},
         {"type": "vineyard_cluster", "varietal": "torrontes", "base_diameter": 15, "height": 14},
         {"type": "bodega_token"},
+        {"type": "action_die_net", "part": "prototype"},
     ]
 )
 LENGTHS = {"side", "height", "groove_width", "groove_depth", "thickness", "fin_thickness",
            "cap_diameter",
            "cap_height", "base_diameter", "diameter", "size", "base_height", "module_height",
-           "label_band"}
-FITS = {"clearance", "tolerance"}
+           "label_band", "wall", "edge_radius", "bridge_thickness", "ball_diameter", "boss_gap",
+           "inlay_depth", "deboss_depth"}
+FITS = {"clearance", "tolerance", "fold_gap", "snap_clearance"}
 
 
 @pytest.fixture
@@ -142,7 +145,7 @@ async def test_every_field_has_a_description_and_every_size_a_default_in_mm():
                 else:
                     assert field["minimum"] == 0
             else:
-                assert name in {"type", "terrain", "kind", "value", "language", "varietal"}, (
+                assert name in {"type", "terrain", "kind", "value", "language", "varietal", "part"}, (
                     piece_type, name
                 )
     assert shapes["terrain"]["properties"]["terrain"]["enum"] == TERRAINS

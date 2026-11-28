@@ -17,6 +17,8 @@ their variants:
   ``qr_plate``
 - ``"vineyard_cluster"``: the ``Varietal``, ``vineyard_cluster`` (Rules v3)
 - ``"bodega_token"``: no variant, ``bodega_token`` (Rules v3)
+- ``"action_die_net"``: the part, ``"inlay"``, ``"inlays"``, ``"debossed"``
+  or ``"prototype"``, ``acequias.cad.fold_die.action_die_net``
 
 ``params`` are the generator's keyword arguments; any left out keep the
 generator's default. The generators check every value and raise
@@ -33,6 +35,7 @@ from typing import Any
 from build123d import Axis, Solid
 
 from acequias.cad.channel import canal_piece, floodgate, owner_token
+from acequias.cad.fold_die import action_die_net
 from acequias.cad.hex_tile import hex_tile
 from acequias.cad.markers import bodega_token, vineyard_cluster
 from acequias.cad.qr_plate import qr_plate
@@ -85,6 +88,7 @@ GENERATORS: dict[str, tuple[Callable[..., Solid], bool]] = {
     "qr_plate": (qr_plate, True),
     "vineyard_cluster": (vineyard_cluster, True),
     "bodega_token": (bodega_token, False),
+    "action_die_net": (action_die_net, True),
 }
 
 PIECE_TYPES: tuple[str, ...] = tuple(GENERATORS)
