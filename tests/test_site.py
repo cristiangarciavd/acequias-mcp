@@ -5,6 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from acequias.config import Mode, PieceKind, preset
+from acequias.setup import bag_counts
+
 SITE = Path(__file__).resolve().parent.parent / "site"
 PAGES = {
     "reglas": ("es", "acequias-reglas.pdf"),
@@ -107,13 +110,52 @@ def test_varietal_source_tags_match_the_sources_list(name):
 
 
 @pytest.mark.parametrize("name", PAGES)
-def test_die_history_notes_match_its_sources(name):
+def test_die_page_has_no_notes_or_source_list(name):
     html = _page(name)
     start = html.index('id="die"')
     page = html[start:html.index("</section>", start)]
-    entries = re.findall(r"<li>", page[page.index('<ol class="src"'):])
-    cited = {int(n) for n in re.findall(r"<sup>(\d+)</sup>", html)}
-    assert cited == set(range(1, len(entries) + 1))
+    assert "<sup>" not in html
+    assert "<ol" not in page and 'class="src"' not in page
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_license_line_is_only_at_the_end(name):
+    html = _page(name)
+    assert html.count("CC BY-NC-SA 4.0") == 1
+    assert html.index("CC BY-NC-SA 4.0") > html.index('id="sources"')
+    assert html.index('id="sources"') > html.index('id="cover"')
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_varietals_wheel_sits_alone_above_the_text(name):
+    html = _page(name)
+    start = html.index('id="varietals-list"')
+    head = html[start:html.index('id="varietals"', start)]
+    assert head.index('id="wheel"') < head.index("<p>")
+    assert "minmax(0,220px)" not in head
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_bag_table_matches_the_engine(name):
+    html = _page(name)
+    table = html[html.index('id="bag-table"'):]
+    table = table[:table.index("</table>")]
+    rows = [[int(n) for n in re.findall(r'<td class="n">(?:<b>)?(\d+)', r)]
+            for r in table.split("<tr>")[2:]]
+    for mode in (Mode.NORMAL, Mode.FLASH):
+        p = preset(mode)
+        for col, players in enumerate((2, 3, 4, 5)):
+            if players not in p.player_counts:
+                continue
+            counts = bag_counts(p.bag_size[players], p)
+            kinds = [PieceKind.STRAIGHT, PieceKind.GENTLE_CURVE, PieceKind.SHARP_CURVE,
+                     PieceKind.SYMMETRIC_Y, PieceKind.T_BRANCH, PieceKind.CLAW]
+            assert [r[col] for r in rows[:-1]] == [counts[k] for k in kinds]
+            assert rows[-1][col] == p.bag_size[players]
+
+
+def test_cover_intro_has_no_pero():
+    assert "Llevá el agua del río por tus acequias, plantá viñas en sus esquinas, armá tus cortes y construí tu bodega antes de que se acaben las viñas. Cuidado: una compuerta" in _page("reglas")
 
 
 def test_rulebooks_use_the_2025_areas():
