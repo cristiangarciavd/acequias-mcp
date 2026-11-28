@@ -1,7 +1,7 @@
 """How many of the Rules v3 markers a set holds, and in which color.
 
-- 20 vineyard clusters: 3 of each common varietal, 1 Bonarda and 1 Cabernet
-  Franc, printed in the color of their roulette sector
+- 20 vineyard clusters: 3 of each common varietal, 1 Merlot and 1 Cabernet
+  Franc (the rare ones, #208), printed in the color of their roulette sector
   (``CLUSTER_COLORS``: violet, red, fluorescent green)
 - per player, in the player's color: ``OWNER_PEGS_PER_PLAYER`` owner pegs
   (``owner_token``, spares included) and ``BODEGAS_PER_PLAYER`` bodega
@@ -28,9 +28,9 @@ CLUSTER_COLORS: dict[str, tuple[Varietal, ...]] = {
 CLUSTERS_PER_VARIETAL: dict[Varietal, int] = {
     Varietal.MALBEC: 3,
     Varietal.SYRAH: 3,
-    Varietal.BONARDA: 1,
+    Varietal.BONARDA: 3,
     Varietal.CABERNET_SAUVIGNON: 3,
-    Varietal.MERLOT: 3,
+    Varietal.MERLOT: 1,
     Varietal.CABERNET_FRANC: 1,
     Varietal.TORRONTES: 3,
     Varietal.CHARDONNAY: 3,

@@ -140,7 +140,7 @@ a{color:var(--accent)}
   <ol>
     <li><b>Río.</b> Armá la tira de río con el tramo base y un tramo más por cada jugador después del segundo. Toda el agua sale del río.</li>
     <li><b>Bolsa.</b> Poné en la bolsa 16 acequias por jugador y mezclalas. En la bolsa no hay compuertas.</li>
-    <li><b>Reserva de racimos.</b> Armá la reserva compartida: 2 racimos de cada varietal que tiene dos sectores en la ruleta y 1 de Bonarda y 1 de Cabernet Franc (14 en total). En Normal con 4 o 5 jugadores van 3 de cada uno y 1 de Bonarda y Cabernet Franc (20 en total).</li>
+    <li><b>Reserva de racimos.</b> Armá la reserva compartida: 2 racimos de cada varietal que tiene dos sectores en la ruleta y 1 de Merlot y 1 de Cabernet Franc (14 en total). En Normal con 4 o 5 jugadores van 3 de cada uno y 1 de Merlot y Cabernet Franc (20 en total).</li>
     <li><b>Mercado.</b> Sacá 4 piezas y dejalas boca arriba al lado del río: es el mercado.</li>
     <li><b>Jugadores.</b> Cada uno toma sus pincitos de dueño y su ficha de bodega. Las compuertas, las fichas de deuda, la ruleta y el dado van al centro.</li>
     <li><b>Primer jugador.</b> Elijan quién empieza. En cada ronda empieza el siguiente jugador, como los <i>turnos de riego</i> de las acequias de Mendoza.</li>
@@ -197,7 +197,7 @@ a{color:var(--accent)}
 <section class="sheet" id="scoring-end">
   <div class="folio"><span>Acequias</span><span>Puntaje y final</span></div>
   <h2 id="scoring">Una viña se reparte en tercios</h2>
-  <p>Una viña vale <b>6</b>, o <b>9</b> si es Bonarda o Cabernet Franc. Su valor se divide en tres tercios, uno por cada hexágono de su esquina:</p>
+  <p>Una viña vale <b>6</b>, o <b>9</b> si es Merlot o Cabernet Franc. Su valor se divide en tres tercios, uno por cada hexágono de su esquina:</p>
   <ul>
     <li>Cada tercio lo cobra el <b>dueño de la acequia</b> de ese hexágono, solo si esa acequia tiene agua al final. No importa quién plantó la viña.</li>
     <li>Un tercio sobre el río, sobre un hexágono vacío o sobre una acequia seca no lo cobra nadie.</li>
@@ -258,7 +258,7 @@ a{color:var(--accent)}
   <div style="display:grid;gap:.9rem;justify-items:center"><div style="width:min(100%,260px)">
     <svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="Ruleta de 14 sectores"></svg>
   </div></div>
-  <p>La ruleta tiene 14 sectores iguales. Bonarda y Cabernet Franc tienen un sector cada una y valen 9; las demás tienen dos y valen 6. Los racimos se imprimen en tres colores: <b>violeta</b>, <b>rojo</b> y <b>verde flúor</b> para las blancas. La sigla en el costado del racimo dice qué varietal es. Las superficies son hectáreas de viña al 31 de diciembre de 2025, según el INV.</p>
+  <p>La ruleta tiene 14 sectores iguales. Merlot y Cabernet Franc tienen un sector cada una y valen 9; las demás tienen dos y valen 6. Los racimos se imprimen en tres colores: <b>violeta</b>, <b>rojo</b> y <b>verde flúor</b> para las blancas. La sigla en el costado del racimo dice qué varietal es. Las superficies son hectáreas de viña al 31 de diciembre de 2025, según el INV.</p>
   <div class="cols" id="varietals" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))"></div>
 </section>
 
@@ -315,7 +315,7 @@ const VAR=[
   ["Da vinos expresivos, con mora, ciruela, cereza y cuero, más especias y hierbas como tomillo y romero.","INV Syrah"],
   ["Es uva de corte: en 2025, el 43% del vino Syrah vendido fue a cortes, casi siempre con Malbec.","INV Syrah 2026"],
   ["9.823 ha en Argentina y 7.322 en Mendoza, con San Juan en segundo lugar. En Mendoza pesa más en el Este cálido, en San Martín.","INV 2025"]]},
- {n:"Bonarda",ab:"Bo",s:1,p:9,c:VIOLET,facts:[
+ {n:"Bonarda",ab:"Bo",s:2,p:6,c:VIOLET,facts:[
   ["Viene de Saboya, en Francia, junto a Italia. También se llama Corbeau, y en Estados Unidos Charbono.","INV Bonarda 2026"],
   ["Llegó a la Argentina con los inmigrantes de fines del siglo XIX.","INV Bonarda"],
   ["Es la segunda tinta del país: 16.360 ha, 13.756 en Mendoza (cerca del 84%), sobre todo en el Este: San Martín, Rivadavia, Santa Rosa y Junín.","INV 2025"],
@@ -326,7 +326,7 @@ const VAR=[
   ["Forma parte de cortes tradicionales con Merlot, Malbec y Cabernet Franc; con Malbec hace el corte tinto más vendido de Argentina.","INV Cabernet Sauvignon 2026; INV Malbec 2026"],
   ["Cuarta uva del país con 12.300 ha (9.540 en Mendoza), pero en baja: 3.055 ha menos que en 2016.","INV 2025"],
   ["En Mendoza crece sobre todo en el Valle de Uco y en Luján de Cuyo.","INV 2025"]]},
- {n:"Merlot",ab:"Me",s:2,p:6,c:RED,facts:[
+ {n:"Merlot",ab:"Me",s:1,p:9,c:RED,facts:[
   ["Probablemente del sudoeste de Francia; su nombre vendría del mirlo (<i>merle</i>).","INV Merlot"],
   ["Es la uva más plantada de Burdeos y la segunda del mundo, después del Cabernet Sauvignon.","INV Merlot 2026"],
   ["Vinos con cuerpo y equilibrados, de taninos elegantes: ciruela y guinda, rosa, especias, pimienta negra y canela.","INV Merlot"],
@@ -459,8 +459,8 @@ drawBoard(document.getElementById("waterDiag"),{river:RIV.slice(0,3),canals:[{h:
 /* Thirds examples */
 (()=>{const box=document.getElementById("thirds");
   const EX=[["Toda tuya","Malbec entre 3 acequias tuyas con agua",[["p1",1],["p1",1],["p1",1]],"Rojo 6","Malbec"],
-    ["Compartida","Bonarda: 2 acequias tuyas y 1 de un rival",[["p1",1],["p1",1],["p2",1]],"Rojo 6 · Verde 3","Bonarda"],
-    ["Con compuerta","La misma Bonarda, con tus 2 acequias secas",[["p1",0],["p1",0],["p2",1]],"Rojo 0 · Verde 3","Bonarda"],
+    ["Compartida","Merlot: 2 acequias tuyas y 1 de un rival",[["p1",1],["p1",1],["p2",1]],"Rojo 6 · Verde 3","Merlot"],
+    ["Con compuerta","El mismo Merlot, con tus 2 acequias secas",[["p1",0],["p1",0],["p2",1]],"Rojo 0 · Verde 3","Merlot"],
     ["Junto al río","Syrah con un tercio sobre el río",[["p1",1],["river",0],["p2",1]],"Rojo 2 · Verde 2 · se pierden 2","Syrah"]];
   EX.forEach(([t,d,hexes,res,vn])=>{const c=document.createElement("div");c.className="card";
     const s=el(c,"svg",{viewBox:"-70 -62 140 124",width:150,height:133,role:"img","aria-label":t});const R=34,W=Math.sqrt(3)*R;
@@ -482,9 +482,9 @@ const STEPS=[
     do:s=>{s.debt.p1+=2;s.gates.push({h:[0,2],d:"W"});s.canals.push({h:[1,2],o:["NW","NE"],p:"p1"});}},
   {who:"p2",die:"release",text:"Quitar compuerta: paga 2 de deuda y su acequia vuelve a tener agua. Coloca otra recta junto al río.",
     do:s=>{s.debt.p2+=2;s.gates=[];s.canals.push({h:[0,3],o:["W","E"],p:"p2"});}},
-  {who:"p1",die:"season",text:"Buena temporada: coloca una curva suave y planta entre 3 acequias suyas. Sale Bonarda (9): los 9 son de Rojo, y Malbec + Bonarda le da su primer corte.",
-    do:s=>{s.canals.push({h:[2,1],o:["SW","E"],p:"p1"});s.vines.push({id:"B",hx:[[1,1],[2,1],[1,2]],v:"Bonarda",by:"p1"});}},
-  {who:"p2",die:"resow",text:"Resiembra sobre la Bonarda de Rojo: sale Torrontés (6) y Rojo pierde 3. Planta entre sus 2 rectas y la curva de Rojo: Chardonnay, Verde 4, Rojo 2.",
+  {who:"p1",die:"season",text:"Buena temporada: coloca una curva suave y planta entre 3 acequias suyas. Sale Cabernet Franc (9): los 9 son de Rojo, y Malbec + Cabernet Franc le da su primer corte.",
+    do:s=>{s.canals.push({h:[2,1],o:["SW","E"],p:"p1"});s.vines.push({id:"B",hx:[[1,1],[2,1],[1,2]],v:"Cabernet Franc",by:"p1"});}},
+  {who:"p2",die:"resow",text:"Resiembra sobre el Cabernet Franc de Rojo: sale Torrontés (6) y Rojo pierde 3. Planta entre sus 2 rectas y la curva de Rojo: Chardonnay, Verde 4, Rojo 2.",
     do:s=>{s.vines.find(x=>x.id==="B").v="Torrontés";s.vines.push({id:"C",hx:[[0,2],[1,2],[0,3]],v:"Chardonnay",by:"p2"});}},
   {who:"p1",die:"move",text:"Traslado: no le conviene mudar nada. Planta junto a 2 acequias suyas: Cabernet Sauvignon, Rojo 4. Ya suma 3 cortes: Malbec + Cabernet Sauvignon, Malbec + Torrontés y Torrontés + Chardonnay.",
     do:s=>s.vines.push({id:"D",hx:[[1,2],[2,1],[2,2]],v:"Cabernet Sauvignon",by:"p1"})},

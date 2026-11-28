@@ -102,8 +102,8 @@ def scores(b, preset=V3):
     return calculate_score(state(b, preset))
 
 
-def bonarda(vertex=V, owner="p1") -> PlantedVineyard:
-    return PlantedVineyard(vertex, owner, Varietal.BONARDA)
+def merlot(vertex=V, owner="p1") -> PlantedVineyard:
+    return PlantedVineyard(vertex, owner, Varietal.MERLOT)
 
 
 ALL = {L: "p1", M: "p1", N: "p1", R: "p1"}
@@ -119,8 +119,8 @@ def anyio_backend():
 
 
 def test_v3_values_are_6_and_rare_9_and_split_in_whole_thirds():
-    assert V3_POINTS[Varietal.BONARDA] == V3_POINTS[Varietal.CABERNET_FRANC] == 9
-    assert {p for v, p in V3_POINTS.items() if v not in (Varietal.BONARDA, Varietal.CABERNET_FRANC)} == {6}
+    assert V3_POINTS[Varietal.MERLOT] == V3_POINTS[Varietal.CABERNET_FRANC] == 9
+    assert {p for v, p in V3_POINTS.items() if v not in (Varietal.MERLOT, Varietal.CABERNET_FRANC)} == {6}
     assert set(V3_POINTS) == set(NORMAL_V2.varietal_points)
     assert [split_points(9, k) for k in range(4)] == [0, 3, 6, 9]
     assert [split_points(7, k) for k in range(4)] == [0, 2, 4, 7]  # other values round down
@@ -130,7 +130,7 @@ def test_v3_values_are_6_and_rare_9_and_split_in_whole_thirds():
 
 
 def test_all_three_thirds_mine():
-    s = scores(board(ALL, (bonarda(),)))
+    s = scores(board(ALL, (merlot(),)))
     assert s["p1"].vineyards == 9 and s["p2"].vineyards == 0
     (w,) = s["p1"].watered_vineyards
     assert (w.vertex, w.thirds, w.points, w.planter, w.pays) == (V, 3, 9, "p1", ())
@@ -138,7 +138,7 @@ def test_all_three_thirds_mine():
 
 
 def test_two_thirds_mine_one_a_rivals():
-    s = scores(board(TWO_ONE, (bonarda(),)))
+    s = scores(board(TWO_ONE, (merlot(),)))
     assert s["p1"].vineyards == 6 and s["p2"].vineyards == 3
     assert s["p2"].watered_vineyards[0].planter == "p1"
     assert s["p1"].rights_paid == s["p1"].rights_collected == 0
@@ -148,7 +148,7 @@ def test_two_thirds_mine_one_a_rivals():
 
 def test_a_floodgate_dries_my_thirds_and_the_rival_keeps_theirs():
     gate = Floodgate(M, Direction.W)  # M no longer takes water from the river; N dries too
-    b = board(TWO_ONE, (bonarda(),), (gate,))
+    b = board(TWO_ONE, (merlot(),), (gate,))
     assert vertex_thirds(b)[V] == {"p2": 1}
     s = scores(b)
     assert s["p1"].vineyards == 0 and s["p1"].watered == 0
@@ -156,16 +156,16 @@ def test_a_floodgate_dries_my_thirds_and_the_rival_keeps_theirs():
 
 
 def test_an_empty_hex_third_and_a_river_third_score_for_nobody():
-    s = scores(board({M: "p1", N: "p1"}, (bonarda(),)))  # R is empty
+    s = scores(board({M: "p1", N: "p1"}, (merlot(),)))  # R is empty
     assert s["p1"].vineyards == 6 and s["p2"].vineyards == 0
-    s = scores(board({L: "p2", M: "p1"}, (bonarda(AT_RIVER),)))
+    s = scores(board({L: "p2", M: "p1"}, (merlot(AT_RIVER),)))
     assert s["p1"].vineyards == 3 and s["p2"].vineyards == 3
 
 
 def test_an_unwatered_canal_third_scores_for_nobody():
     dry = {M: "p1", N: "p1", R: "p2"}  # R takes no water: L is missing
-    assert vertex_thirds(board(dry, (bonarda(),)))[V] == {"p1": 2}
-    s = scores(board(dry, (bonarda(),)))
+    assert vertex_thirds(board(dry, (merlot(),)))[V] == {"p1": 2}
+    s = scores(board(dry, (merlot(),)))
     assert s["p1"].vineyards == 6 and s["p2"].vineyards == 0
 
 
@@ -195,7 +195,7 @@ def test_a_dried_vineyard_leaves_the_bodega():
 def test_hex_vineyards_keep_their_scoring():
     assert split_points(V3_POINTS[Varietal.MALBEC], 3) == V3_POINTS[Varietal.MALBEC]
     # Rules v1/v2 are covered by the golden games; a hex vineyard lists no split.
-    s = scores(board(ALL, (bonarda(),)))
+    s = scores(board(ALL, (merlot(),)))
     assert all(w.hex is None for w in s["p1"].watered_vineyards)
 
 
@@ -253,9 +253,9 @@ def test_move_follows_the_three_canal_rule():
 
 @pytest.mark.parametrize("bot", [greedy_bot, score_aware_bot, lookahead_bot])
 def test_bots_move_a_dry_vineyard_onto_their_watered_thirds(bot):
-    # p1's Bonarda at the river vertex has one watered third (M); V gives it three.
+    # p1's Merlot at the river vertex has one watered third (M); V gives it three.
     gate = Floodgate(L, Direction.W)  # L is dry: AT_RIVER keeps only M's third
-    b = board(ALL, (bonarda(AT_RIVER),), (gate,))
+    b = board(ALL, (merlot(AT_RIVER),), (gate,))
     s = state(b, with_overrides(V3, action_die=V3_DIE_FACES), face=DieFace.MOVE)
     assert bot(s, "p1", random.Random(0)) == MoveVineyard(AT_RIVER, V)
 
@@ -276,7 +276,7 @@ def test_sim_counts_move_rolls_only_under_v3():
 
 
 def test_watered_vineyard_json_lists_the_split():
-    (w,) = scores(board(TWO_ONE, (bonarda(),)))["p2"].watered_vineyards
+    (w,) = scores(board(TWO_ONE, (merlot(),)))["p2"].watered_vineyards
     data = watered_vineyard_to_json(w)
     assert (data["planter"], data["thirds"], data["points"], data["pays"]) == ("p1", 1, 3, [])
     assert [[c["q"], c["r"]] for c in data["path"]] == [[R.q, R.r]]
@@ -292,7 +292,7 @@ async def test_calculate_score_splits_vertex_vineyards():
             "canals": [{"q": h.q, "r": h.r, "kind": "straight", "rotation": 0, "owner": o}
                        for h, o in TWO_ONE.items()],
             "planted": [{"hexes": [[h.q, h.r] for h in V.hexes], "player": "p1",
-                         "varietal": "bonarda"}],
+                         "varietal": "merlot"}],
             "overrides": {"planting": "vertices",
                           "varietal_points": {v.name.lower(): p for v, p in V3_POINTS.items()}},
         })

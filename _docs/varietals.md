@@ -12,8 +12,9 @@ figures; the research notes still use the 2024 ones.
 ## Fact card
 
 Points are the Rules v3 values (#160): 6 for a common varietal, 9 for the rare
-Bonarda and Cabernet Franc, which have one roulette sector each (the others have two).
-The shipped Rules v2 game gives the rare ones 7. Areas are hectares of vines on
+Merlot and Cabernet Franc, which have one roulette sector each (the others have two;
+#208: Merlot, not Bonarda, is the second smallest). The Rules v2 game makes Bonarda and
+Cabernet Franc rare and gives them 7. Areas are hectares of vines on
 31 Dec 2025 from the INV *Informe Anual de Superficie 2025* ([INV 2025][inv-sup]).
 Blend facts come from the INV single-variety reports; see also [`blends.md`](blends.md).
 
@@ -21,9 +22,9 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
 | --- | --- | --- | --- |
 | Malbec | Violet | 6 | 2 |
 | Syrah | Violet | 6 | 2 |
-| Bonarda | Violet | 9 (rare) | 1 |
+| Bonarda | Violet | 6 | 2 |
 | Cabernet Sauvignon | Red | 6 | 2 |
-| Merlot | Red | 6 | 2 |
+| Merlot | Red | 9 (rare) | 1 |
 | Cabernet Franc | Red | 9 (rare) | 1 |
 | Torrontés | Fluorescent green | 6 | 2 |
 | Chardonnay | Fluorescent green | 6 | 2 |
@@ -55,7 +56,7 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
 - 9,823 ha in Argentina and 7,322 in Mendoza, with San Juan second; in Mendoza it
   has its largest share in the warm East, around San Martín ([INV 2025][inv-sup]).
 
-### Bonarda - violet, 9 (rare)
+### Bonarda - violet, 6
 
 - Comes from Savoy, in France next to Italy; it is also called Corbeau, and in the
   United States Charbono ([INV Bonarda 2026][inv-bonarda-pdf]).
@@ -81,7 +82,7 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
 - In Mendoza its largest blocks are in the Valle de Uco and Luján de Cuyo
   ([INV 2025][inv-sup]).
 
-### Merlot - red, 6
+### Merlot - red, 9 (rare)
 
 - Probably from south-west France; its name may come from the blackbird (*merle*)
   ([INV Merlot][inv-merlot]).

@@ -104,12 +104,12 @@ async def test_generate_board_default_returns_the_strip():
 
 
 async def test_calculate_score_default_scores_planted_vertex_vineyards():
-    planted = [{"hexes": [[h.q, h.r] for h in V.hexes], "player": "p1", "varietal": "bonarda"}]
+    planted = [{"hexes": [[h.q, h.r] for h in V.hexes], "player": "p1", "varietal": "merlot"}]
     async with Client(app) as client:
         result = await client.call_tool("calculate_score", score_args(planted=planted))
     assert not result.is_error, result.content
     by_player = {s["player"]: s for s in result.structured_content["scores"]}
-    # Bonarda is 9 under Rules v3: p1 owns 2 thirds (6), p2 one (3).
+    # Merlot is 9 under Rules v3 (#208): p1 owns 2 thirds (6), p2 one (3).
     assert by_player["p1"]["vineyards"] == 6 and by_player["p2"]["vineyards"] == 3
 
 

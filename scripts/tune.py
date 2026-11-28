@@ -238,6 +238,7 @@ from acequias.config import (
     CONSTRUCTIVE_DIE_FACES,
     V3_DIE_FACES,
     V3_POINTS as V3_SPLIT_POINTS,
+    V3_ROULETTE_SECTORS,
     BoardShape,
     PlantingRules,
     ROULETTE_POINTS,
@@ -885,6 +886,7 @@ def v3split_sweeps() -> tuple[Sweep, ...]:
         mode: {
             **strip_overrides(mode, V3SPLIT_RIVER_HEXES[0], V3SPLIT_BAG_PER_PLAYER[0]),
             "varietal_points": V3_SPLIT_POINTS,
+            "roulette": V3_ROULETTE_SECTORS,
         }
         for mode in Mode
     }
@@ -910,7 +912,7 @@ def v3split_sweeps() -> tuple[Sweep, ...]:
 
     return (
         Sweep("v3split", f"Rules v3 split scoring ({V3_SPLIT_POINTS[Varietal.MALBEC]} / rare "
-                         f"{V3_SPLIT_POINTS[Varietal.BONARDA]}): three canals x die, one value at a time around a "
+                         f"{V3_SPLIT_POINTS[Varietal.MERLOT]}): three canals x die, one value at a time around a "
                          f"river strip base ({V3SPLIT_RIVER_HEXES[0]} river hexes/segment, bag "
                          f"{V3SPLIT_BAG_PER_PLAYER[0]}/player)",
               {mode: candidates(mode) for mode in Mode}, ("score_aware",), base, V3SPLIT_SWEEP_SEED),
@@ -950,6 +952,7 @@ def v3blends_sweeps() -> tuple[Sweep, ...]:
         mode: {
             **strip_overrides(mode, V3SPLIT_RIVER_HEXES[0], V3SPLIT_BAG_PER_PLAYER[0]),
             "varietal_points": V3_SPLIT_POINTS,
+            "roulette": V3_ROULETTE_SECTORS,
             "action_die": V3_DIE_FACES,
         }
         for mode in Mode
@@ -1013,6 +1016,7 @@ def v3_best_base(mode: Mode) -> dict[str, object]:
     return {
         **strip_overrides(mode, V3SPLIT_RIVER_HEXES[0], V3SPLIT_BAG_PER_PLAYER[0]),
         "varietal_points": V3_SPLIT_POINTS,
+        "roulette": V3_ROULETTE_SECTORS,
         "vertex_needs_three_canals": False,
         "action_die": V3_DIE_FACES,
         "varietal_bodega": False,
@@ -1241,7 +1245,7 @@ V3END4_SWEEP_SEED = 181_004
 def supply_pieces(m: int | float) -> int:
     """The total shared supply at multiplier ``m`` (``Preset.supply_for``: each varietal's roulette
     sectors x m, half up, at least 1): m1 14, m1.25 20, m1.5 22."""
-    sectors = [ROULETTE_SECTORS.count(v) for v in dict.fromkeys(ROULETTE_SECTORS)]
+    sectors = [V3_ROULETTE_SECTORS.count(v) for v in dict.fromkeys(V3_ROULETTE_SECTORS)]
     return sum(n * m if isinstance(m, int) else max(1, math.floor(n * m + 0.5)) for n in sectors)
 
 
