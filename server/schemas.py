@@ -1336,6 +1336,7 @@ class RoulettePointerPieceJSON(BaseModel):
 
     type: Literal["roulette_pointer"] = Field(description='Piece type: "roulette_pointer".')
     style: RoulettePointerStyle = Field(
+        default="cluster",
         description=(
             '"cluster" (grape cluster tip, vine leaf tail), "bottle" (slim wine bottle, neck '
             'pointing), or "arrow" (plain arrow, leaf tail).'

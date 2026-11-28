@@ -297,7 +297,7 @@ def _pointer_at_hub(style: str, length: float, thickness: float, hub_clearance: 
 
 
 def roulette_pointer(
-    style: str,
+    style: str = "cluster",
     length: float = DEFAULT_POINTER_LENGTH,
     thickness: float = DEFAULT_POINTER_THICKNESS,
     hub_clearance: float = DEFAULT_HUB_CLEARANCE,
