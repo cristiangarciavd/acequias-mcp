@@ -34,6 +34,7 @@ TYPES = [
     "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate",
     "vineyard_cluster", "bodega_token",
     "action_die_net",
+    "roulette_base", "roulette_wedge", "roulette_pointer", "roulette_pin",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
 KINDS = ["straight", "gentle_curve", "sharp_curve", "symmetric_y", "t_branch", "claw"]
@@ -53,14 +54,23 @@ EVERY_PIECE = (
         {"type": "vineyard_cluster", "varietal": "torrontes", "base_diameter": 15, "height": 14},
         {"type": "bodega_token"},
         {"type": "action_die_net", "part": "prototype"},
+        {"type": "roulette_base"},
+        {"type": "roulette_wedge", "varietal": "bonarda"},
+        {"type": "roulette_pointer", "style": "cluster"},
+        {"type": "roulette_pointer", "style": "bottle"},
+        {"type": "roulette_pointer", "style": "arrow", "length": 130},
+        {"type": "roulette_pin"},
     ]
 )
 LENGTHS = {"side", "height", "groove_width", "groove_depth", "thickness", "fin_thickness",
            "cap_diameter",
            "cap_height", "base_diameter", "diameter", "size", "base_height", "module_height",
            "label_band", "wall", "edge_radius", "bridge_thickness", "ball_diameter", "boss_gap",
-           "inlay_depth", "deboss_depth"}
-FITS = {"clearance", "tolerance", "fold_gap", "snap_clearance"}
+           "inlay_depth", "deboss_depth", "pointer_thickness"}
+FITS = {"clearance", "tolerance", "fold_gap", "snap_clearance", "pin_fit", "hub_clearance",
+        "end_play"}
+LARGE = {"wheel_diameter": (120, 240), "length": (120, 200)}
+"""The roulette's sizes over 100 mm, with their own limits."""
 
 
 @pytest.fixture
@@ -144,8 +154,12 @@ async def test_every_field_has_a_description_and_every_size_a_default_in_mm():
                     assert field["exclusiveMinimum"] == 0
                 else:
                     assert field["minimum"] == 0
+            elif name in LARGE:
+                assert "mm" in field["description"], (piece_type, name)
+                assert (field["minimum"], field["maximum"]) == LARGE[name], (piece_type, name)
             else:
-                assert name in {"type", "terrain", "kind", "value", "language", "varietal", "part"}, (
+                assert name in {"type", "terrain", "kind", "value", "language", "varietal", "part",
+                                "style"}, (
                     piece_type, name
                 )
     assert shapes["terrain"]["properties"]["terrain"]["enum"] == TERRAINS
@@ -191,7 +205,7 @@ def test_defaults_are_the_cad_generators_defaults():
         generator = signatures.get(piece_type, GENERATORS[piece_type][0])
         parameters = inspect.signature(generator).parameters
         for name, field in model.model_fields.items():
-            if name in LENGTHS | FITS:
+            if name in LENGTHS | FITS | set(LARGE):
                 assert parameters[name].default == field.default, (piece_type, name)
                 assert parameters[name].kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
 

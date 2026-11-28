@@ -310,7 +310,7 @@ def test_bodega_token_rejects_bad_values(kwargs, name):
 def test_registry_builds_the_new_pieces():
     from acequias.cad.pieces import PIECE_TYPES, build_piece
 
-    assert PIECE_TYPES[-3:-1] == ("vineyard_cluster", "bodega_token")
+    assert {"vineyard_cluster", "bodega_token"} <= set(PIECE_TYPES)
     with pytest.raises(ValueError, match="needs its variant"):
         build_piece("vineyard_cluster")
     with pytest.raises(ValueError, match="no variant"):
