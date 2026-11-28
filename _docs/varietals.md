@@ -107,8 +107,8 @@ exact report for each fact.
 
 ### Cabernet Franc - red, 9 (rare)
 
-- Native to Bordeaux and widely grown in the Loire. Argentina had only 76 ha up to
-  1990; the planting boom came after 2000 ([INV Cabernet Franc][inv-cf]).
+- Native to Bordeaux and widely grown in the Loire. It was barely grown in Argentina
+  until 1990; the planting boom came after 2000 ([INV Cabernet Franc][inv-cf]).
 - It ripens earlier than Cabernet Sauvignon, so it ripens fully even in cool
   climates ([INV Cabernet Franc 2025][inv-cf-pdf]).
 - Ruby red, with green bell pepper, eucalyptus, menthol, spice and red berries;

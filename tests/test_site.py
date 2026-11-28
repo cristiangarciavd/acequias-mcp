@@ -181,6 +181,7 @@ def test_varietal_facts_are_durable(name):
     facts = _var_block(html)
     assert not re.search(r"\b20(1[2-9]|2\d)\b", facts)
     assert not re.search(r"\d[.,]\d{3}", facts)
+    assert not re.search(r"\d\s*ha", facts)
     text = html[html.index('id="varietals-list"'):html.index('id="sources-list"')]
     assert len(re.findall(r"[^.]*\b2025\b[^.]*\.", text)) == 1
     assert "INV 2025" not in html and "INV 2024" not in html
