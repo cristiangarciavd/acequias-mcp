@@ -22,6 +22,9 @@ covers on the print plate, for ``acequias.plate.layout_plates``:
 - ``"roulette_wedge"``: ``RectFootprint(*wedge_box(wheel_diameter, clearance))``
 - ``"roulette_pointer"``: its own length (``POINTER_LENGTH_SHARE[style] * length``)
   by ``POINTER_WIDTH_RATIO[style]`` times that
+- ``"river_segment"``: ``RectFootprint(*segment_size(players, side))``;
+  ``"river_inlay"``: ``RectFootprint(*inlay_size(players, side, clearance))``
+  (``acequias.cad.river_dims``)
 - ``"box_base"``: ``RectFootprint(*box_layout(...).size)``; ``"box_lid"``: that
   grown by ``lid_fit + wall`` on every side (``acequias.cad.box_dims``)
 
@@ -38,6 +41,7 @@ from typing import Any
 
 from acequias.hex import SQRT3
 from acequias.cad.box_dims import box_layout, lid_size
+from acequias.cad.river_dims import inlay_size, segment_size
 from acequias.cad.roulette_dims import (
     PIN_CAP_DIAMETER,
     POINTER_LENGTH_SHARE,
@@ -54,7 +58,8 @@ def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> F
     """The plate footprint of one piece of ``piece_type`` with sizes ``params`` (mm).
 
     ``variant`` is accepted so the call matches ``build_piece``; only the
-    action die's part and a roulette pointer's style change a footprint.
+    action die's part, a roulette pointer's style and a river segment's
+    player count change a footprint.
     ``params`` may hold sizes the footprint does not use.
 
     Raises ``ValueError`` for an unknown type, a missing size, or a
@@ -97,6 +102,11 @@ def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> F
             raise ValueError(f"the footprint of a roulette_pointer needs its style, got {variant!r}")
         length = POINTER_LENGTH_SHARE[variant] * _size(piece_type, params, "length")
         return RectFootprint(length, POINTER_WIDTH_RATIO[variant] * length)
+    if piece_type == "river_segment":
+        return RectFootprint(*segment_size(variant, _size(piece_type, params, "side")))
+    if piece_type == "river_inlay":
+        side = _size(piece_type, params, "side")
+        return RectFootprint(*inlay_size(variant, side, _size(piece_type, params, "clearance")))
     if piece_type in ("box_base", "box_lid"):
         layout = box_layout(
             _size(piece_type, params, "wall"),

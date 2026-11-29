@@ -22,6 +22,9 @@ their variants:
 - ``"roulette_base"``, ``"roulette_pin"``: no variant (Rules v3 roulette)
 - ``"roulette_wedge"``: the ``Varietal``, ``roulette_wedge``
 - ``"roulette_pointer"``: the style, ``"cluster"``, ``"bottle"`` or ``"arrow"``
+- ``"river_segment"``, ``"river_inlay"``: the player count that adds the
+  segment, 2 (the base) to 5 (``acequias.cad.river``); the inlay is printed
+  apart in light blue and glued into the segment's recess
 - ``"box_base"``, ``"box_lid"``: no variant, the storage box for a 5-player
   set (``acequias.cad.box``)
 
@@ -45,6 +48,7 @@ from acequias.cad.fold_die import action_die_net
 from acequias.cad.hex_tile import hex_tile
 from acequias.cad.markers import bodega_token, vineyard_cluster
 from acequias.cad.qr_plate import qr_plate
+from acequias.cad.river import river_inlay, river_segment
 from acequias.cad.roulette import roulette_base, roulette_pin, roulette_pointer, roulette_wedge
 from acequias.cad.tokens import debt_token, grape_cluster
 from acequias.model import PieceKind, Terrain
@@ -100,6 +104,8 @@ GENERATORS: dict[str, tuple[Callable[..., Solid], bool]] = {
     "roulette_wedge": (roulette_wedge, True),
     "roulette_pointer": (roulette_pointer, True),
     "roulette_pin": (roulette_pin, False),
+    "river_segment": (river_segment, True),
+    "river_inlay": (river_inlay, True),
     "box_base": (box_base, False),
     "box_lid": (box_lid, False),
 }
