@@ -48,7 +48,9 @@ EVERY_PIECE = (
         {"type": "owner_token"},
         {"type": "grape_cluster"},
         {"type": "debt_token", "value": 1},
+        {"type": "debt_token", "value": 2},
         {"type": "debt_token", "value": 5},
+        {"type": "debt_token", "value": 10},
         {"type": "qr_plate", "language": "reglas"},
         {"type": "qr_plate", "language": "rules"},
         {"type": "vineyard_cluster", "varietal": "cabernet_sauvignon"},
@@ -168,7 +170,7 @@ async def test_every_field_has_a_description_and_every_size_a_default_in_mm():
                 )
     assert shapes["terrain"]["properties"]["terrain"]["enum"] == TERRAINS
     assert shapes["canal"]["properties"]["kind"]["enum"] == KINDS
-    assert shapes["debt_token"]["properties"]["value"]["enum"] == [1, 5]
+    assert shapes["debt_token"]["properties"]["value"]["enum"] == [1, 2, 5, 10]
     assert sorted(shapes["canal"]["required"]) == ["kind", "type"]
     assert sorted(shapes["debt_token"]["required"]) == ["type", "value"]
     assert shapes["qr_plate"]["properties"]["language"]["enum"] == ["reglas", "rules"]
@@ -358,6 +360,7 @@ def test_file_name_without_building_anything():
         ({"type": "floodgate", "tolerance": 2.5}, ["tolerance"]),
         ({"type": "grape_cluster", "height": 101}, ["height"]),
         ({"type": "debt_token", "value": 3}, ["value"]),
+        ({"type": "debt_token", "value": 10.0}, ["value"]),
         ({"type": "debt_token", "value": True}, ["value"]),
         ({"type": "debt_token", "value": 1.0}, ["value"]),
         ({"type": "debt_token", "value": "5"}, ["value"]),

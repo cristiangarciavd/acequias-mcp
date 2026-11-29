@@ -51,6 +51,7 @@ EVERY_PIECE = (
         {"type": "grape_cluster"},
         {"type": "debt_token", "value": 1},
         {"type": "debt_token", "value": 5},
+        {"type": "debt_token", "value": 10},
         {"type": "qr_plate", "language": "reglas"},
         {"type": "qr_plate", "language": "rules"},
         {"type": "vineyard_cluster", "varietal": "cabernet_sauvignon"},

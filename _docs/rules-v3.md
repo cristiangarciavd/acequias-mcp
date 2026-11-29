@@ -23,12 +23,12 @@ the most points when the game ends.
 | Canal pieces (neutral) | Six shapes: straight, gentle curve, sharp curve, symmetric Y, T branch, claw. The bag mix is about 44% straight, 22% gentle curve, 17% sharp curve, 6% Y, 6% T, 5% claw |
 | Owner tokens | One on each canal you place, in your color |
 | Vineyards | Grape clusters colored by varietal family (violet, red or fluorescent green, with the varietal's initials), taken from the shared vineyard supply and planted on hex corners, with your owner peg on top (see [Planting](#planting)) |
-| Floodgates | Small gates that close one opening of a canal; they come only from the action die |
+| Floodgates | Small gates that close one opening of a canal; they come only from the action die. A set holds 20, spares included |
 | Action die | Six faces: Floodgate, Release, Resow, Move, Good season, Drought (see [The action die](#1-roll-the-action-die-mandatory) and [`action-die.md`](action-die.md)) |
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
 | Vineyard supply | Shared vineyard pieces per varietal: 2 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (14 in all), or 3 and 1 (20 in all) in Normal with 4 or 5 players |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
-| Debt tokens | Track what each player paid for bribes |
+| Debt tokens | Track what each player paid for bribes: 20 of value 1, 15 of 2, 8 of 5 and 5 of 10. Make change freely (for example five 1s for a 5) |
 
 There is no season die and no vineyard tiles under Rules v3.
 
