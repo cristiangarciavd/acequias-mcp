@@ -74,9 +74,11 @@ LENGTHS = {"side", "height", "groove_width", "groove_depth", "thickness", "fin_t
            "cap_diameter",
            "cap_height", "base_diameter", "diameter", "size", "base_height", "module_height",
            "label_band", "wall", "edge_radius", "bridge_thickness", "ball_diameter", "boss_gap",
+           "post_diameter",
            "inlay_depth", "deboss_depth", "pointer_thickness", "wall", "floor", "depth",
            "river_width", "river_height", "top", "skirt", "engrave_depth"}
 FITS = {"clearance", "tolerance", "fold_gap", "snap_clearance", "pin_fit", "hub_clearance",
+        "post_interference",
         "end_play", "pocket_clearance", "well_clearance", "lid_fit"}
 LARGE = {"wheel_diameter": (120, 240), "length": (120, 200), "river_length": (60, 160)}
 """The roulette's and the box's sizes over 100 mm, with their own limits."""

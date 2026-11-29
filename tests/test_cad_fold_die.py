@@ -61,12 +61,43 @@ def test_faces_are_the_v3_die_faces():
     assert v3 <= {face.value for face in DieFace}
 
 
-def test_assembled_tiles_do_not_overlap_and_close_the_cube(tiles):
+NORMALS = {face: normal for normal, face, _ in fold_die._LAYOUT}
+
+
+@pytest.mark.parametrize("interference", [None, 0.05])
+def test_posts_interleave_and_press_on_all_12_edges(tiles, interference):
+    # Tiles meet only where two crossing posts press together: two contacts per
+    # edge, each exactly `post_interference` deep along the edge.
+    if interference is None:
+        interference = fold_die.DEFAULT_POST_INTERFERENCE
+    else:
+        tiles = assembled_tiles("plain", post_interference=interference)
+    edges = 0
+    for a, b in combinations(FACES, 2):
+        common = tiles[a][0] & tiles[b][0]
+        na, nb = NORMALS[a], NORMALS[b]
+        if any(x and x == -y for x, y in zip(na, nb)):
+            assert common is None or common.volume < 1e-6, (a, b)  # opposite faces
+            continue
+        edges += 1
+        assert common is not None and len(common.solids()) == 2, (a, b)
+        along = next(i for i in range(3) if na[i] == nb[i] == 0)
+        for solid in common.solids():
+            size = solid.bounding_box().size
+            assert (size.X, size.Y, size.Z)[along] == pytest.approx(interference, abs=1e-3)
+    assert edges == 12
+
+
+def test_nothing_pokes_through_the_outer_faces(tiles):
+    cube = fold_die._rounded_cube(21.0, 2.0)
+    for face, (tile, _) in tiles.items():
+        outside = tile - cube
+        assert outside is None or outside.volume < 1e-6, face
+
+
+def test_assembled_tiles_close_the_cube(tiles):
     assert set(tiles) == set(FACES)
     bodies = [tile for tile, _ in tiles.values()]
-    for a, b in combinations(bodies, 2):
-        common = a & b
-        assert common is None or common.volume < 1e-6
     # The folded die is a cube of `size` centered on the origin.
     box = (bodies[0] + bodies[1] + bodies[2] + bodies[3] + bodies[4] + bodies[5]).bounding_box()
     for lo, hi in ((box.min.X, box.max.X), (box.min.Y, box.max.Y), (box.min.Z, box.max.Z)):
@@ -183,6 +214,15 @@ def test_snap_clearance_widens_the_sockets(prototype):
     assert loose.volume < prototype.volume
 
 
+def test_prototype_posts_cross_on_its_edge(prototype):
+    # The prototype is the two tiles unfolded: their 4 edge posts stand side by
+    # side along the fold line, ready to cross when folded.
+    plain = assembled_tiles("plain")
+    common = plain["floodgate"][0] & plain["good_season"][0]
+    assert len(common.solids()) == 2
+    assert action_die_net("prototype", post_diameter=2.2).volume > prototype.volume
+
+
 def test_build_piece_dispatches_the_die():
     piece = build_piece("action_die_net", "prototype")
     assert len(piece.solids()) == 1
@@ -203,6 +243,9 @@ def test_build_piece_dispatches_the_die():
         ({"part": "debossed", "deboss_depth": 1.5}, "icon_depth"),
         ({"ball_diameter": 1.8}, "ball_diameter"),
         ({"ball_diameter": 0.9, "fold_gap": 0.4}, "ball_diameter"),
+        ({"post_diameter": 3.0}, "post_diameter"),
+        ({"size": 17.0}, "post_diameter"),
+        ({"post_interference": 0.4}, "post_interference"),
     ],
 )
 def test_bad_sizes_raise_naming_the_parameter(kwargs, name):
