@@ -109,7 +109,7 @@ def generate_piece_stl(
 
     Piece types: "terrain" (a hex tile; needs "terrain"), "canal" (a hex
     tile with a groove; needs "kind"), "floodgate", "owner_token",
-    "grape_cluster", "debt_token" (needs "value", 1 or 5), "qr_plate"
+    "grape_cluster", "debt_token" (needs "value", 1, 2, 5 or 10), "qr_plate"
     (a QR code to the rulebook; needs "language", "reglas" or "rules"), and
     the Rules v3 markers "vineyard_cluster" (needs "varietal") and
     "bodega_token", "action_die_net" (the foldable action die; needs

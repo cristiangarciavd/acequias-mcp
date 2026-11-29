@@ -12,9 +12,12 @@ from acequias.cad.piece_set import (
     BODEGAS_PER_PLAYER,
     CLUSTER_COLORS,
     CLUSTERS_PER_VARIETAL,
+    DEBT_TOKENS_IN_SET,
+    FLOODGATES_IN_SET,
     OWNER_PEGS_PER_PLAYER,
     cluster_entries,
     player_entries,
+    shared_entries,
 )
 from acequias.model import Varietal
 from acequias.plate import CircleFootprint, Piece, RectFootprint, layout_plates
@@ -53,6 +56,22 @@ def test_pegs_and_bodega_per_player():
         ("owner_token", 28, "blue"),
         ("bodega_token", 1, "blue"),
     ]
+
+
+def test_floodgates_and_debt_tokens_in_a_set():
+    assert FLOODGATES_IN_SET == 20
+    assert DEBT_TOKENS_IN_SET == {1: 20, 2: 15, 5: 8, 10: 5}
+    assert sum(v * n for v, n in DEBT_TOKENS_IN_SET.items()) == 140
+    entries = shared_entries("neutral")
+    assert [(e["piece"], e["count"], e["color"]) for e in entries] == [
+        ({"type": "floodgate"}, 20, "neutral"),
+        ({"type": "debt_token", "value": 1}, 20, "neutral"),
+        ({"type": "debt_token", "value": 2}, 15, "neutral"),
+        ({"type": "debt_token", "value": 5}, 8, "neutral"),
+        ({"type": "debt_token", "value": 10}, 5, "neutral"),
+    ]
+    for entry in entries:
+        PlateEntryJSON.model_validate(entry)
 
 
 def _layout(raw_entries):
