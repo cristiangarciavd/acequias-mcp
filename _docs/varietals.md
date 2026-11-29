@@ -6,17 +6,24 @@ roulette: each fact comes from an Argentine official or institutional source (th
 Instituto Nacional de Vitivinicultura, INV; the Universidad Nacional de Cuyo; Bodegas
 de Argentina), linked next to it. The **research notes** after it are the longer
 background, with planted-area figures read from the INV tables and some secondary
-sources; use them for context, not for print. The fact card uses the INV 2025
-figures; the research notes still use the 2024 ones.
+sources; use them for context, not for print. The fact card follows INV data up to
+2025 as rankings and rough shares; the research notes still use the 2024 figures.
 
 ## Fact card
 
 Points are the Rules v3 values (#160): 6 for a common varietal, 9 for the rare
 Merlot and Cabernet Franc, which have one roulette sector each (the others have two;
 #208: Merlot, not Bonarda, is the second smallest). The Rules v2 game makes Bonarda and
-Cabernet Franc rare and gives them 7. Areas are hectares of vines on
-31 Dec 2025 from the INV *Informe Anual de Superficie 2025* ([INV 2025][inv-sup]).
-Blend facts come from the INV single-variety reports; see also [`blends.md`](blends.md).
+Cabernet Franc rare and gives them 7.
+
+The facts are durable (#209): origin, history, grape and wine traits, usual blends,
+and rankings or rough shares instead of exact hectares and yearly changes, so they do
+not go stale with each new INV report. Rankings and shares follow INV data up to 2025:
+the *Informe Anual de Superficie 2025* ([INV 2025][inv-sup]; areas on 31 Dec 2025)
+and the single-variety reports. Blend facts come from the single-variety reports; see
+also [`blends.md`](blends.md). The rulebooks print one condensed INV source entry and
+the short tags *INV*, *UNCuyo* and *Agüero et al. 2003*; the links below keep the
+exact report for each fact.
 
 | Varietal | Print color | Points | Roulette sectors |
 | --- | --- | --- | --- |
@@ -39,10 +46,11 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
   ([UNCuyo][uncuyo-malbec]; [Bodegas de Argentina][bda-malbec]).
 - A natural cross of Magdeleine Noir and Prunelard; in France it is also called Côt
   and was best known in Cahors ([INV Malbec 2026][inv-malbec]).
-- Argentina's most planted grape: 46,890 ha, about **one vine in four** in the
-  country; Mendoza grows 39,771 ha of it, about 85% ([INV 2025][inv-sup]).
-- Its biggest block is the Valle de Uco; Luján de Cuyo is the top single department
-  ([INV 2025][inv-sup]).
+- Argentina's most planted grape, about **one vine in four** in the country. Mendoza
+  grows about 85% of it, mostly in the Valle de Uco; Luján de Cuyo is the top single
+  department ([INV 2025][inv-sup]).
+- Almost all of it is sold as a single varietal; its main blend is with Cabernet
+  Sauvignon ([INV Malbec 2026][inv-malbec]).
 
 ### Syrah - violet, 6
 
@@ -51,10 +59,11 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
   ([INV Syrah][inv-syrah]; [INV Syrah 2026][inv-syrah-pdf]).
 - Expressive wines with blackberry, plum, cherry and leather, plus spice and herbs
   such as thyme and rosemary ([INV Syrah][inv-syrah]).
-- A blending grape: in 2025, 43% of the Syrah wine sold went into blends, most often
-  with Malbec ([INV Syrah 2026][inv-syrah-pdf]).
-- 9,823 ha in Argentina and 7,322 in Mendoza, with San Juan second; in Mendoza it
-  has its largest share in the warm East, around San Martín ([INV 2025][inv-sup]).
+- A blending grape: a good share of its wine goes into blends, most often with
+  Malbec and also with Bonarda ([INV Syrah 2026][inv-syrah-pdf]).
+- Mendoza has about three in four of Argentina's Syrah vines, with San Juan second;
+  in Mendoza it has its largest share in the warm East, around San Martín
+  ([INV 2025][inv-sup]).
 
 ### Bonarda - violet, 6
 
@@ -62,11 +71,13 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
   United States Charbono ([INV Bonarda 2026][inv-bonarda-pdf]).
 - Arrived in Argentina with the immigrants of the late 19th century
   ([INV Bonarda][inv-bonarda]).
-- Argentina's second red: 16,360 ha, 13,756 of them in Mendoza (about 84%), mostly in
-  the East: San Martín, Rivadavia, Santa Rosa, Junín ([INV 2025][inv-sup]).
-- Long a blending grape for its big yields and deep color; with lower yields it now
-  makes fine single-varietal wines ([INV Bonarda][inv-bonarda]). Its yields can top
-  20 tonnes per hectare ([INV Bonarda 2026][inv-bonarda-pdf]).
+- A **common** grape: Argentina's second red, after Malbec. Mendoza has more than
+  four in five of its vines, mostly in the East: San Martín, Rivadavia, Santa Rosa,
+  Junín ([INV 2025][inv-sup]).
+- Long a blending grape for its big yields (they can top 20 tonnes per hectare) and
+  deep color; with lower yields it now makes fine single-varietal wines. Its most
+  common blends are with Syrah and with Malbec ([INV Bonarda][inv-bonarda];
+  [INV Bonarda 2026][inv-bonarda-pdf]).
 
 ### Cabernet Sauvignon - red, 6
 
@@ -77,10 +88,8 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
 - Part of traditional blends with Merlot, Malbec and Cabernet Franc; with Malbec it
   makes Argentina's best-selling red blend ([INV Cabernet Sauvignon 2026][inv-cs-pdf];
   [INV Malbec 2026][inv-malbec]).
-- Argentina's #4 grape with 12,300 ha (9,540 in Mendoza), but shrinking: 3,055 ha
-  fewer than in 2016 ([INV 2025][inv-sup]).
-- In Mendoza its largest blocks are in the Valle de Uco and Luján de Cuyo
-  ([INV 2025][inv-sup]).
+- Argentina's fourth grape. Mendoza has about three in four of its vines, mostly in
+  the Valle de Uco and Luján de Cuyo ([INV 2025][inv-sup]).
 
 ### Merlot - red, 9 (rare)
 
@@ -90,20 +99,24 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
   ([INV Merlot 2026][inv-merlot-pdf]).
 - Full-bodied, balanced wines with elegant tannins: plum and sour cherry, rose,
   spice, black pepper and cinnamon ([INV Merlot][inv-merlot]).
-- 4,131 ha in Argentina and 3,276 in Mendoza; the main block is the Valle de Uco
-  (Tupungato, Tunuyán) ([INV 2025][inv-sup]).
+- **Rare** in Argentina: of the game's eight grapes, only Cabernet Franc has fewer
+  vines. Four in five grow in Mendoza, mostly in the Valle de Uco (Tupungato,
+  Tunuyán) ([INV 2025][inv-sup]).
+- In blends it goes mostly with Malbec, sometimes with Cabernet Sauvignon too
+  ([INV Merlot 2026][inv-merlot-pdf]).
 
 ### Cabernet Franc - red, 9 (rare)
 
-- Native to Bordeaux and widely grown in the Loire. Argentina had only 76 ha up to
-  1990; the planting boom came after 2000 ([INV Cabernet Franc][inv-cf]).
+- Native to Bordeaux and widely grown in the Loire. It was barely grown in Argentina
+  until 1990; the planting boom came after 2000 ([INV Cabernet Franc][inv-cf]).
 - It ripens earlier than Cabernet Sauvignon, so it ripens fully even in cool
   climates ([INV Cabernet Franc 2025][inv-cf-pdf]).
 - Ruby red, with green bell pepper, eucalyptus, menthol, spice and red berries;
-  elegant and structured ([INV Cabernet Franc][inv-cf]).
-- 2,270 ha in Argentina and 1,872 in Mendoza, more than double the 2016 area; over
-  half of Mendoza's grows in the Valle de Uco. Its +261 ha in 2025 was the biggest
-  rise among the 25 most planted grapes ([INV 2025][inv-sup]).
+  elegant and structured ([INV Cabernet Franc][inv-cf]). In blends it goes mostly
+  with Malbec ([INV Cabernet Franc 2025][inv-cf-pdf]).
+- The least planted of the game's eight grapes, but one of the fastest growing. More
+  than four in five of its vines are in Mendoza, over half of those in the Valle de
+  Uco ([INV 2025][inv-sup]).
 - Its day is **4 December** ([INV Cabernet Franc][inv-cf]).
 
 ### Torrontés - fluorescent green, 6
@@ -116,7 +129,7 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
   Argentina's emblematic wine par excellence ([INV Torrontés 2026][inv-torrontes-pdf]).
 - Its favourite partner is Chardonnay: the top blend of both white grapes
   ([INV Torrontés 2026][inv-torrontes-pdf]; [INV Chardonnay 2026][inv-chardonnay-pdf]).
-- Torrontés Riojano covers 6,574 ha; Mendoza grows 3,193 ha of it, the most of any
+- Mendoza grows about half of Argentina's Torrontés Riojano, the most of any
   province, mostly in the East and Lavalle ([INV 2025][inv-sup]).
 
 ### Chardonnay - fluorescent green, 6
@@ -125,10 +138,8 @@ Blend facts come from the INV single-variety reports; see also [`blends.md`](ble
   ([INV Chardonnay][inv-chardonnay]).
 - In Argentina it is the base of most sparkling wines
   ([INV Chardonnay][inv-chardonnay]).
-- 5,616 ha in Argentina and 4,681 in Mendoza (about 83%); Tupungato, in the Valle de
-  Uco, is the top department ([INV 2025][inv-sup]).
-- Still growing: one of only six of the 25 most planted grapes that gained area in
-  2025 (+74 ha) ([INV 2025][inv-sup]).
+- Mendoza has more than four in five of Argentina's Chardonnay vines; Tupungato, in
+  the Valle de Uco, is the top department ([INV 2025][inv-sup]).
 - Versatile and aromatically complex, with good ageing potential
   ([INV Chardonnay][inv-chardonnay]).
 
