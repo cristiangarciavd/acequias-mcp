@@ -35,6 +35,7 @@ TYPES = [
     "vineyard_cluster", "bodega_token",
     "action_die_net",
     "roulette_base", "roulette_wedge", "roulette_pointer", "roulette_pin",
+    "box_base", "box_lid",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
 KINDS = ["straight", "gentle_curve", "sharp_curve", "symmetric_y", "t_branch", "claw"]
@@ -62,6 +63,8 @@ EVERY_PIECE = (
         {"type": "roulette_pointer", "style": "bottle", "length": 140},
         {"type": "roulette_pointer", "style": "arrow"},
         {"type": "roulette_pin"},
+        {"type": "box_base"},
+        {"type": "box_lid"},
     ]
 )
 

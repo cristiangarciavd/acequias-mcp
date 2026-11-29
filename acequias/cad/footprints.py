@@ -22,6 +22,8 @@ covers on the print plate, for ``acequias.plate.layout_plates``:
 - ``"roulette_wedge"``: ``RectFootprint(*wedge_box(wheel_diameter, clearance))``
 - ``"roulette_pointer"``: its own length (``POINTER_LENGTH_SHARE[style] * length``)
   by ``POINTER_WIDTH_RATIO[style]`` times that
+- ``"box_base"``: ``RectFootprint(*box_layout(...).size)``; ``"box_lid"``: that
+  grown by ``lid_fit + wall`` on every side (``acequias.cad.box_dims``)
 
 Unlike ``acequias.cad.pieces`` this module imports neither build123d nor
 trimesh, so the layout needs no CAD. It reads only the sizes that set the
@@ -35,6 +37,7 @@ import math
 from typing import Any
 
 from acequias.hex import SQRT3
+from acequias.cad.box_dims import box_layout, lid_size
 from acequias.cad.roulette_dims import (
     PIN_CAP_DIAMETER,
     POINTER_LENGTH_SHARE,
@@ -94,6 +97,15 @@ def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> F
             raise ValueError(f"the footprint of a roulette_pointer needs its style, got {variant!r}")
         length = POINTER_LENGTH_SHARE[variant] * _size(piece_type, params, "length")
         return RectFootprint(length, POINTER_WIDTH_RATIO[variant] * length)
+    if piece_type in ("box_base", "box_lid"):
+        layout = box_layout(
+            _size(piece_type, params, "wall"),
+            _size(piece_type, params, "pocket_clearance"),
+            _size(piece_type, params, "well_clearance"),
+        )
+        if piece_type == "box_base":
+            return RectFootprint(*layout.size)
+        return RectFootprint(*lid_size(layout, _size(piece_type, params, "lid_fit")))
     raise ValueError(f"no footprint for piece type {piece_type!r}")
 
 

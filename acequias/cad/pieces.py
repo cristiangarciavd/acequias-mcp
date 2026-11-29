@@ -22,6 +22,8 @@ their variants:
 - ``"roulette_base"``, ``"roulette_pin"``: no variant (Rules v3 roulette)
 - ``"roulette_wedge"``: the ``Varietal``, ``roulette_wedge``
 - ``"roulette_pointer"``: the style, ``"cluster"``, ``"bottle"`` or ``"arrow"``
+- ``"box_base"``, ``"box_lid"``: no variant, the storage box for a 5-player
+  set (``acequias.cad.box``)
 
 ``params`` are the generator's keyword arguments; any left out keep the
 generator's default. The generators check every value and raise
@@ -37,6 +39,7 @@ from typing import Any
 
 from build123d import Axis, Solid
 
+from acequias.cad.box import box_base, box_lid
 from acequias.cad.channel import canal_piece, floodgate, owner_token
 from acequias.cad.fold_die import action_die_net
 from acequias.cad.hex_tile import hex_tile
@@ -97,6 +100,8 @@ GENERATORS: dict[str, tuple[Callable[..., Solid], bool]] = {
     "roulette_wedge": (roulette_wedge, True),
     "roulette_pointer": (roulette_pointer, True),
     "roulette_pin": (roulette_pin, False),
+    "box_base": (box_base, False),
+    "box_lid": (box_lid, False),
 }
 
 PIECE_TYPES: tuple[str, ...] = tuple(GENERATORS)
