@@ -1,0 +1,278 @@
+"""The storage box (#193): one base and one lid, a vine leaf with a grape cluster."""
+
+import importlib.util
+import math
+
+import pytest
+
+from acequias.cad.box_dims import (
+    BED,
+    CANAL_HEIGHT,
+    CANAL_SIDE,
+    CANALS_IN_SET,
+    COMPARTMENTS,
+    DEFAULT_DEPTH,
+    DEFAULT_ENGRAVE_DEPTH,
+    DEFAULT_FLOOR,
+    DEFAULT_LID_FIT,
+    DEFAULT_POCKET_CLEARANCE,
+    DEFAULT_SKIRT,
+    DEFAULT_TOP,
+    DEFAULT_WALL,
+    DEFAULT_WELL_CLEARANCE,
+    DIE_GRAPE,
+    LOBES,
+    MIN_WALL,
+    PLATE_MARGIN,
+    PLAYERS,
+    box_layout,
+    lid_size,
+    stacks_needed,
+)
+from acequias.cad.footprints import piece_footprint
+from acequias.cad.piece_set import OWNER_PEGS_PER_PLAYER
+from acequias.config import preset
+from acequias.model import Mode
+from acequias.plate import RectFootprint
+
+CAD_REASON = "needs the optional 'cad' extra (build123d, trimesh): uv sync --extra cad"
+cad = pytest.mark.skipif(
+    not all(importlib.util.find_spec(name) for name in ("build123d", "trimesh")), reason=CAD_REASON
+)
+
+BOX = {"wall": DEFAULT_WALL, "pocket_clearance": DEFAULT_POCKET_CLEARANCE,
+       "well_clearance": DEFAULT_WELL_CLEARANCE}
+USABLE = BED - 2 * PLATE_MARGIN
+
+
+# --- Layout (no CAD) --------------------------------------------------------------
+
+
+def test_the_set_counts_come_from_the_config():
+    assert CANALS_IN_SET == preset(Mode.NORMAL).bag_size[PLAYERS]
+    assert stacks_needed() * int(DEFAULT_DEPTH // CANAL_HEIGHT) >= CANALS_IN_SET
+
+
+def test_one_base_and_one_lid_each_fit_the_bed_with_the_plate_margin():
+    layout = box_layout()
+    assert max(layout.size) <= USABLE
+    assert max(lid_size(layout)) <= USABLE
+    assert piece_footprint("box_base", **BOX) == RectFootprint(*layout.size)
+    assert piece_footprint("box_lid", lid_fit=DEFAULT_LID_FIT, **BOX) == RectFootprint(
+        *lid_size(layout)
+    )
+
+
+def test_grapes_hold_the_canal_stacks_and_the_die():
+    layout = box_layout()
+    assert len(layout.grapes) == stacks_needed() + 1
+    assert 0 <= DIE_GRAPE < len(layout.grapes)
+    assert layout.grape_radius > CANAL_SIDE
+
+
+def test_walls_between_pockets_are_at_least_one_wall_thick():
+    layout = box_layout()
+    r, wall = layout.grape_radius, layout.wall
+    for i, a in enumerate(layout.grapes):
+        assert math.dist(a, layout.well) - r - layout.well_radius >= wall - 1e-6
+        for b in layout.grapes[i + 1:]:
+            assert math.dist(a, b) - 2 * r >= wall - 1e-6
+
+
+def test_every_compartment_is_assigned_once_and_the_set_is_covered():
+    halves = {f"{lobe.name}.{half}" for lobe in LOBES for half in ("left", "right")}
+    assert set(COMPARTMENTS) == halves | {"well.north", "well.south"}
+    holds = [h for h in COMPARTMENTS.values() if h != "spare"]
+    assert sorted(h for h in holds if h.startswith("owner_token")) == [
+        f"owner_token:{p}" for p in range(1, PLAYERS + 1)
+    ]
+    assert {"vineyard_cluster", "bodega_token", "floodgate", "debt_token"} <= set(holds)
+
+
+# --- Built pieces (CAD) -------------------------------------------------------------
+
+
+@pytest.fixture(scope="module")
+def base():
+    from acequias.cad.box import box_base
+
+    return box_base()
+
+
+@pytest.fixture(scope="module")
+def lid():
+    from acequias.cad.box import box_lid
+
+    return box_lid()
+
+
+def _mesh(solid, tmp_path, name):
+    import trimesh
+
+    from acequias.cad.hex_tile import export_stl
+
+    path = export_stl(solid, tmp_path / f"{name}.stl")
+    return trimesh.load_mesh(path, file_type="stl")
+
+
+@cad
+def test_base_is_one_watertight_solid_of_its_footprint(base, tmp_path):
+    box = base.bounding_box()
+    layout = box_layout()
+    assert box.size.X == pytest.approx(layout.size[0], abs=0.05)
+    assert box.size.Y == pytest.approx(layout.size[1], abs=0.05)
+    assert box.size.Z == pytest.approx(DEFAULT_FLOOR + DEFAULT_DEPTH, abs=1e-3)
+    assert box.min.Z == pytest.approx(0, abs=1e-6)
+    assert _mesh(base, tmp_path, "base").is_watertight
+
+
+@cad
+def test_lid_is_one_watertight_solid_of_its_footprint(lid, tmp_path):
+    box = lid.bounding_box()
+    size = lid_size(box_layout())
+    assert box.size.X == pytest.approx(size[0], abs=0.05)
+    assert box.size.Y == pytest.approx(size[1], abs=0.05)
+    assert box.size.Z == pytest.approx(DEFAULT_TOP + DEFAULT_SKIRT, abs=1e-3)
+    assert _mesh(lid, tmp_path, "lid").is_watertight
+
+
+@cad
+def test_box_is_cheap_in_filament(base, lid):
+    # Thin walls: under 250 cm3 of plastic for both prints (222 today).
+    assert (base.volume + lid.volume) / 1000 < 250
+
+
+@cad
+def test_a_full_five_player_set_fits():
+    from acequias.cad.box import box_fit_report
+
+    rows = box_fit_report()
+    assert [row for row in rows if not row.fits] == []
+    spaces = {row.space for row in rows}
+    assert {f"grape {i}" for i in range(stacks_needed() + 1)} <= spaces
+    assert {name for name, holds in COMPARTMENTS.items() if holds != "spare"} <= spaces
+    count = next(row for row in rows if row.measure == "count")
+    assert count.need == CANALS_IN_SET
+    pegs = [row for row in rows if row.measure == "volume" and "owner_token" in row.holds]
+    assert len(pegs) == PLAYERS
+    assert all(row.holds.startswith(f"{OWNER_PEGS_PER_PLAYER} ") for row in pegs)
+
+
+@cad
+def test_the_fit_report_uses_the_built_pieces():
+    from acequias.cad.box import piece_boxes
+
+    boxes = piece_boxes()
+    assert boxes["canal"][3] == pytest.approx(CANAL_SIDE, abs=1e-3)
+    assert boxes["canal"][2] == pytest.approx(CANAL_HEIGHT, abs=1e-3)
+    assert boxes["roulette"][0] == pytest.approx(160.0, abs=1e-3)
+
+
+@cad
+def test_a_bigger_river_does_not_fit():
+    from acequias.cad.box import box_fit_report
+
+    report = {(r.space, r.holds, r.measure): r for r in box_fit_report(river_height=19.0)}
+    assert not report[("well", "river segments", "height")].fits
+
+
+@cad
+def test_compartments_are_split_by_walls(base):
+    from build123d import Circle, Pos, Sketch
+
+    from acequias.cad.box import _compartments, _well_compartments
+
+    layout = box_layout()
+    faces = {**_compartments(layout), **_well_compartments(layout, 132.0, 62.0)}
+    assert set(faces) == set(COMPARTMENTS)
+    pockets = Sketch() + [Pos(*g) * Circle(layout.grape_radius) for g in layout.grapes]
+    for name, face in faces.items():
+        if not name.startswith("well."):
+            assert face.distance_to(Pos(*layout.well) * Circle(layout.well_radius)) >= (
+                layout.wall - 1e-3
+            ), name
+        assert face.distance_to(pockets) >= layout.wall - 1e-3, name
+
+
+@cad
+def test_lid_skirt_is_never_thinner_than_the_thinnest_wall():
+    from build123d import Kind, offset
+
+    from acequias.cad.box import _outline
+
+    outline = _outline(box_layout())
+    inner = offset(outline, DEFAULT_LID_FIT, kind=Kind.INTERSECTION)
+    outer = offset(outline, DEFAULT_LID_FIT + DEFAULT_WALL)
+    assert inner.wire().distance_to(outer.wire()) >= MIN_WALL - 1e-3
+    assert DEFAULT_TOP - DEFAULT_ENGRAVE_DEPTH >= MIN_WALL - 1e-9
+
+
+@cad
+def test_lid_engraves_the_title_on_top(lid):
+    # Printed top down: the engraving is in the face on the bed.
+    from build123d import Axis
+
+    bottom = lid.faces().filter_by(Axis.Z).sort_by(Axis.Z)
+    engraved = [f for f in bottom if f.center().Z == pytest.approx(DEFAULT_ENGRAVE_DEPTH, abs=1e-3)]
+    assert len(engraved) >= len("ACEQUIAS")
+
+
+@cad
+def test_closed_box_has_the_lid_on_the_walls(base, lid):
+    from acequias.cad.box import box_assembly
+
+    parts = dict(box_assembly(base=base, lid=lid))
+    base_box = parts["box_base"].bounding_box()
+    lid_box = parts["box_lid"].bounding_box()
+    assert lid_box.max.Z == pytest.approx(base_box.max.Z + DEFAULT_TOP, abs=1e-3)
+    assert lid_box.min.Z == pytest.approx(base_box.max.Z - DEFAULT_SKIRT, abs=1e-3)
+    assert lid_box.center().X == pytest.approx(base_box.center().X, abs=1e-3)
+    assert lid_box.center().Y == pytest.approx(base_box.center().Y, abs=1e-3)
+
+
+@cad
+@pytest.mark.parametrize(
+    "kwargs, name",
+    [
+        ({"wall": 0.5}, "wall"),
+        ({"floor": 0.5}, "floor"),
+        ({"depth": 25.0}, "depth"),
+        ({"depth": 32.0}, "depth"),
+        ({"river_length": 158.0}, "river_length"),
+        ({"river_width": 140.0}, "river_width"),
+        ({"pocket_clearance": -0.1}, "pocket_clearance"),
+        ({"well_clearance": float("nan")}, "well_clearance"),
+    ],
+)
+def test_base_rejects_bad_sizes(kwargs, name):
+    from acequias.cad.box import box_base
+
+    with pytest.raises(ValueError, match=name):
+        box_base(**kwargs)
+
+
+@cad
+@pytest.mark.parametrize(
+    "kwargs, name",
+    [
+        ({"engrave_depth": 0.6}, "engrave_depth"),
+        ({"top": 0.5}, "top"),
+        ({"skirt": 1.0}, "skirt"),
+        ({"lid_fit": 3.0}, "lid_fit"),
+    ],
+)
+def test_lid_rejects_bad_sizes(kwargs, name):
+    from acequias.cad.box import box_lid
+
+    with pytest.raises(ValueError, match=name):
+        box_lid(**kwargs)
+
+
+@cad
+def test_registry_builds_the_box():
+    from acequias.cad.pieces import PIECE_TYPES, build_piece
+
+    assert PIECE_TYPES[-2:] == ("box_base", "box_lid")
+    with pytest.raises(ValueError, match="no variant"):
+        build_piece("box_base", "big")
+
