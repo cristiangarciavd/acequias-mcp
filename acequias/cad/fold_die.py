@@ -99,7 +99,7 @@ DEFAULT_BOSS_GAP = 1.6
 DEFAULT_POST_DIAMETER = 2.0
 """Diameter in mm of the round posts near each edge of a tile's inner face."""
 
-DEFAULT_POST_INTERFERENCE = 0.12
+DEFAULT_POST_INTERFERENCE = 0.16
 """How far in mm two crossing posts press into each other (tune 0.05-0.2)."""
 
 POST_SPREAD = 1.6
@@ -364,8 +364,17 @@ def _floodgate_icon():
 
 
 def _release_icon():
-    bar = (Rot(0, 0, 45) * Rectangle(15.5, 1.4)) & Rectangle(11.4, 11.0)
-    return _gate() + bar
+    # A small gate under an up arrow (the gate is lifted out): a different
+    # silhouette from the floodgate, readable at a glance on the die (#240).
+    gate = Pos(0, -3.0) * (
+        Pos(-3.6, 0) * Rectangle(1.2, 6.0)
+        + Pos(3.6, 0) * Rectangle(1.2, 6.0)
+        + Pos(0, -0.4) * Rectangle(6.0, 4.2)
+        - Pos(0, 0.2) * Rectangle(2.2, 1.2)
+    )
+    shaft = Pos(0, 2.0) * Rectangle(1.6, 3.2)
+    head = Polygon((-3.6, 3.0), (3.6, 3.0), (0, 6.0))
+    return gate + shaft + head
 
 
 def _resow_icon():
