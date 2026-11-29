@@ -9,7 +9,16 @@ import math
 import pytest
 
 from acequias.board import generate_board, river_strip
-from acequias.config import NORMAL_V2, NORMAL_V3, RULES_V3, BoardShape, with_overrides
+from acequias.config import (
+    FLASH_V2,
+    FLASH_V3,
+    NORMAL_V2,
+    NORMAL_V3,
+    RULES_V3,
+    V3_RIVER_ROWS,
+    BoardShape,
+    with_overrides,
+)
 from acequias.model import Mode
 from acequias.sim import _preset, _preset_values
 from server.schemas import overrides_from_json
@@ -27,11 +36,23 @@ def _cells(row: str) -> list[str]:
 
 
 def test_default_is_unchanged():
-    assert NORMAL_V3.river_rows == {}
+    plain = with_overrides(NORMAL_V3, river_rows={})
+    assert plain.river_rows == {}
     for players in (2, 3, 4, 5):
-        strip = generate_board(players, 1, Mode.NORMAL, preset=NORMAL_V3).strip
+        strip = generate_board(players, 1, Mode.NORMAL, preset=plain).strip
         assert [len(s) for s in strip.segments] == [5] * (players - 1)
         assert strip == river_strip(players, 5)
+
+
+def test_shipped_presets_use_river_e():
+    """#224: row E of sweep ``v3river``, a base of 5 river hexes plus extensions of 3, 2 and 2."""
+    assert NORMAL_V3.river_rows == {2: 5, 3: 8, 4: 10, 5: 12} == V3_RIVER_ROWS
+    assert FLASH_V3.river_rows == {2: 5, 3: 8}
+    assert NORMAL_V2.river_rows == {} and FLASH_V2.river_rows == {}
+    assert dict(tune.V3RIVER_ROWS)["E"] == (5, 8, 10, 12)
+    for players, segments in ((2, [5]), (3, [5, 3]), (4, [5, 3, 2]), (5, [5, 3, 2, 2])):
+        strip = generate_board(players, 1, Mode.NORMAL, preset=NORMAL_V3).strip
+        assert [len(s) for s in strip.segments] == segments
 
 
 @pytest.mark.parametrize("players", [2, 3, 4, 5])
@@ -44,6 +65,14 @@ def test_river_rows_set_the_total_and_the_segments(players):
     assert len(river) == ROWS[players] and [h.r for h in river] == list(range(ROWS[players]))
     assert strip == river_strip(players, 5, ROWS)  # the bend is the plain strip of that length
     assert river == river_strip(2, ROWS[players]).river
+
+
+def test_overrides_drop_the_shipped_rows_for_a_field_board_or_fewer_counts():
+    assert with_overrides(NORMAL_V3, board_shape=BoardShape.FIELD).river_rows == {}
+    fewer = with_overrides(NORMAL_V3, rounds={2: 5, 3: 5}, bag_size={2: 32, 3: 48},
+                           vineyard_supply={2: 1, 3: 1}, score_target={2: 50, 3: 50})
+    assert fewer.river_rows == {2: 5, 3: 8}
+    assert with_overrides(NORMAL_V3, river_rows=ROWS).river_rows == ROWS
 
 
 def test_control_totals_match_the_default_strip():
@@ -75,7 +104,8 @@ def test_river_rows_need_the_strip_and_are_read_only():
 def test_river_rows_in_json_and_sim_values():
     assert overrides_from_json({"river_rows": {"2": 5, "3": 9}}) == {"river_rows": {2: 5, 3: 9}}
     assert dict(_preset_values(with_overrides(NORMAL_V3, river_rows=ROWS))["river_rows"]) == ROWS
-    assert "river_rows" not in _preset_values(NORMAL_V3)
+    assert "river_rows" not in _preset_values(with_overrides(NORMAL_V3, river_rows={}))
+    assert dict(_preset_values(NORMAL_V3)["river_rows"]) == V3_RIVER_ROWS
 
 
 # --- Sweep v3river -------------------------------------------------------------------
@@ -99,7 +129,7 @@ def test_v3river_rows_build_presets_on_the_shipped_presets():
     totals = dict(tune.V3RIVER_ROWS)
     for job in jobs:
         p = _preset(tune.rules_of(job))
-        assert dataclasses.replace(p, river_rows={}) == RULES_V3[job.mode]
+        assert dataclasses.replace(p, river_rows={}) == dataclasses.replace(RULES_V3[job.mode], river_rows={})
         name = job.label.split(":")[0]
         assert p.river_rows[job.players] == totals[name][job.players - 2]
         assert set(p.river_rows) == set(RULES_V3[job.mode].player_counts)

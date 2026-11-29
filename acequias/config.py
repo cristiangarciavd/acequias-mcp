@@ -1174,6 +1174,9 @@ V3_SCORE_TARGET: Mapping[Mode, Mapping[int, int]] = MappingProxyType({
     Mode.FLASH: MappingProxyType({2: 30, 3: 35}),
 })
 """Rules v3 score targets per player count (#188, approved by the owner on #182)."""
+V3_RIVER_ROWS: Mapping[int, int] = MappingProxyType({2: 5, 3: 8, 4: 10, 5: 12})
+"""Rules v3 river strip length per player count: a base of 5 river hexes plus extensions of 3,
+2 and 2 (sweep ``v3river`` row E, #218; shipped by the owner on #224)."""
 
 
 def _v3(p: Preset) -> Preset:
@@ -1184,6 +1187,7 @@ def _v3(p: Preset) -> Preset:
         vertex_needs_three_canals=False,
         board_shape=BoardShape.RIVER_STRIP,
         river_hexes_per_segment=RIVER_HEXES_PER_SEGMENT,
+        river_rows={n: V3_RIVER_ROWS[n] for n in p.player_counts},
         bag_size={n: V3_BAG_PER_PLAYER * n for n in p.player_counts},
         varietal_points=V3_POINTS,
         roulette=V3_ROULETTE_SECTORS,
@@ -1281,7 +1285,10 @@ def with_overrides(p: Preset, **changes: object) -> Preset:
     """A new, validated copy of ``p`` with ``changes`` applied; ``p`` is unchanged.
 
     ``mode`` cannot be overridden, so a preset's label always matches the
-    mode it was built for.
+    mode it was built for. Unless ``changes`` sets ``river_rows`` (#224), a
+    ``board_shape`` other than the river strip clears ``p``'s river rows, and
+    a ``rounds`` keeps only the river rows of its player counts, so the
+    shipped presets' rows never block a field board or fewer player counts.
     """
     _check_type("p", p, Preset)
     names = {f.name for f in dataclasses.fields(Preset)}
@@ -1290,6 +1297,12 @@ def with_overrides(p: Preset, **changes: object) -> Preset:
             raise ValueError(f"unknown preset field {name!r}")
         if name == "mode":
             raise ValueError("mode cannot be overridden")
+    if p.river_rows and "river_rows" not in changes:
+        rounds = changes.get("rounds")
+        if changes.get("board_shape", p.board_shape) is not BoardShape.RIVER_STRIP:
+            changes = {**changes, "river_rows": {}}
+        elif isinstance(rounds, Mapping):
+            changes = {**changes, "river_rows": {n: v for n, v in p.river_rows.items() if n in rounds}}
     return dataclasses.replace(p, **changes)
 
 

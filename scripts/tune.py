@@ -1347,7 +1347,7 @@ V3HELD_LABEL = "shipped preset"
 
 
 def v3held_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
-    """Sweep ``v3held``'s row of ``mode``: ``v3end2_base`` with the shipped supply, targets and spins,
+    """Sweep ``v3held``'s row of ``mode``: the shipped preset as its base, with the shipped supply, targets and spins,
     so the shipped preset (``acequias.config.RULES_V3``)."""
     shipped = RULES_V3[mode]
     return ((V3HELD_LABEL, {
@@ -1364,7 +1364,7 @@ def v3held_sweeps() -> tuple[Sweep, ...]:
     return (Sweep("v3held", "Rules v3 bodega eligibility (#213): the shipped presets, Normal 2p-5p and "
                             "Flash 2p-3p",
                   {mode: v3held_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: v3end2_base(mode) for mode in Mode}, V3HELD_SWEEP_SEED),)
+                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3HELD_SWEEP_SEED),)
 
 
 V1_SWEEPS = SWEEPS
