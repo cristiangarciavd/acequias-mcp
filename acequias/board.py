@@ -5,7 +5,7 @@ row, and fills each row eastward with non-river hexes. Vineyards go at the
 preset's distance from the river, stones are scattered over the rest, and a
 layout is kept only if enough vineyards can be reached through empty hexes.
 
-Layout rules (``README.md``, Setup and Game modes):
+Layout rules (``_docs/rules-history.md``, Setup and Game modes):
 
 - Rows run north (``r = 0``) to south. Each row is its river hex followed by
   an unbroken run of hexes to the east.

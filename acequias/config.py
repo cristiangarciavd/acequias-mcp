@@ -1,6 +1,6 @@
 """The Normal and Flash presets: every number the game needs, in one place.
 
-Values are the ones in ``README.md`` (Game modes, Setup, Bodega bonus):
+Values are the ones in ``_docs/rules-history.md`` (Game modes, Setup, Bodega bonus):
 Rules v2, tuned by the simulation in #20 and #103 (``scripts/tune.py``,
 ``_docs/tuning-results.md``) and approved by the owner on #103. Board
 generation, setup, scoring, the round loop, and the simulation read them

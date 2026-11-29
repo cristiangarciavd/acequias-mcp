@@ -72,7 +72,7 @@ def assert_raises(p, exc, match=None, **changes):
             make()
 
 
-# --- Shipped values (README.md) -------------------------------------------
+# --- Shipped values (_docs/rules-history.md) -------------------------------------------
 
 V1_BAG_MIX = {
     PieceKind.STRAIGHT: 40,
@@ -83,7 +83,7 @@ V1_BAG_MIX = {
     PieceKind.CLAW: 5,
     PieceKind.FLOODGATE: 10,
 }
-README_BAG_MIX = {
+DOC_BAG_MIX = {
     PieceKind.STRAIGHT: 44,
     PieceKind.GENTLE_CURVE: 22,
     PieceKind.SHARP_CURVE: 17,
@@ -94,7 +94,7 @@ README_BAG_MIX = {
 }
 
 V1_VARIETAL_POINTS = {Varietal.MALBEC: 3, Varietal.BONARDA: 2, Varietal.TORRONTES: 1}
-README_VARIETAL_POINTS = {
+DOC_VARIETAL_POINTS = {
     Varietal.MALBEC: 6,
     Varietal.CABERNET_SAUVIGNON: 6,
     Varietal.CABERNET_FRANC: 7,
@@ -129,7 +129,7 @@ V3_SCORING_DEFAULTS = dict(
 )
 
 # Rules v2, approved by the owner on #103 and shipped in #126.
-README_VALUES = {
+DOC_VALUES = {
     Mode.NORMAL: dict(
         rounds={2: 10, 3: 15, 4: 12, 5: 10},
         hexes_per_player=18,
@@ -137,13 +137,13 @@ README_VALUES = {
         stone_share=10,
         vineyard_distance=(4, 4),
         market_size=4,
-        bag_mix=README_BAG_MIX,
+        bag_mix=DOC_BAG_MIX,
         die_faces=6,
         bodega_points=6,
         bodega_varietals=3,
         water_right_points=3,
         varietal_rules=VarietalRules.ROULETTE,
-        varietal_points=README_VARIETAL_POINTS,
+        varietal_points=DOC_VARIETAL_POINTS,
         roulette=ROULETTE_SECTORS,
         grape_clusters_per_player=None,
         bribe_rules=BribeRules.ACTION_DIE,
@@ -170,13 +170,13 @@ README_VALUES = {
         stone_share=10,
         vineyard_distance=(4, 4),
         market_size=4,
-        bag_mix=README_BAG_MIX,
+        bag_mix=DOC_BAG_MIX,
         die_faces=6,
         bodega_points=3,
         bodega_varietals=3,
         water_right_points=3,
         varietal_rules=VarietalRules.ROULETTE,
-        varietal_points=README_VARIETAL_POINTS,
+        varietal_points=DOC_VARIETAL_POINTS,
         roulette=ROULETTE_SECTORS,
         grape_clusters_per_player=None,
         bribe_rules=BribeRules.ACTION_DIE,
@@ -201,7 +201,7 @@ README_VALUES = {
 # Rules v1: shipped from #20 until #126, kept as ``RULES_V1``.
 V1_VALUES = {
     mode: dict(
-        README_VALUES[mode],
+        DOC_VALUES[mode],
         rounds=rounds,
         hexes_per_player=hexes,
         bag_mix=V1_BAG_MIX,
@@ -236,7 +236,7 @@ def plain(p):
 def test_rules_v2_values_match_readme(mode):
     p = RULES_V2[mode]
     assert p.mode is mode
-    assert plain(p) == README_VALUES[mode]
+    assert plain(p) == DOC_VALUES[mode]
 
 
 @pytest.mark.parametrize("mode", list(Mode), ids=lambda m: m.name)
@@ -409,7 +409,7 @@ def test_rounds_cannot_be_changed_in_place(p):
         p.rounds[2] = 99
     with pytest.raises(TypeError):
         del p.rounds[2]
-    assert p.rounds_for(2) == README_VALUES[p.mode]["rounds"][2]
+    assert p.rounds_for(2) == DOC_VALUES[p.mode]["rounds"][2]
 
 
 @ids
@@ -428,7 +428,7 @@ def test_vineyard_distance_is_a_tuple(p):
 
 def test_mutating_the_input_dicts_does_not_change_the_preset():
     rounds = {2: 9, 3: 9, 4: 9, 5: 9}
-    mix = dict(README_BAG_MIX)
+    mix = dict(DOC_BAG_MIX)
     p = with_overrides(NORMAL_V2, rounds=rounds, bag_mix=mix)
     rounds[2] = 1
     mix[PieceKind.STRAIGHT] = 0
@@ -520,7 +520,7 @@ def test_rounds_must_be_a_mapping(p, bad):
 
 
 @ids
-@pytest.mark.parametrize("bad", [None, 40, list(README_BAG_MIX.items())])
+@pytest.mark.parametrize("bad", [None, 40, list(DOC_BAG_MIX.items())])
 def test_bag_mix_must_be_a_mapping(p, bad):
     assert_raises(p, TypeError, bag_mix=bad)
 

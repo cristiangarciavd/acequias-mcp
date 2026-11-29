@@ -1,6 +1,6 @@
 """The turn engine: check and apply one player's action, and list the legal ones.
 
-Rules come from ``README.md`` (Turn, Claims and watering, Floodgate, Bribe).
+Rules come from ``_docs/rules-history.md`` (Turn, Claims and watering, Floodgate, Bribe).
 An action is one of eight frozen, hashable dataclasses: ``PlaceCanal``,
 ``PlaceFloodgate``, ``Bribe``, ``Pass``, and, under ``action_die`` bribe
 rules (``Preset.bribe_rules``), ``RollActionDie``, ``Release``, ``Resow``,

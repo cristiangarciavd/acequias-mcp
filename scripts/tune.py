@@ -1,4 +1,4 @@
-"""Tune the open parameters of README.md with the simulation (issues #20 and #103).
+"""Tune the open parameters of _docs/roadmap.md with the simulation (issues #20 and #103).
 
 Usage (from the repo root):
 
@@ -282,7 +282,7 @@ from acequias.turn import BuildBodega, PlaceFloodgate, Release, RollActionDie, c
 # --- Constants ---------------------------------------------------------------
 
 MINUTES_PER_TURN = 1
-"""Assumed play time of one turn (README.md, Quality criteria); measured at the table in #70."""
+"""Assumed play time of one turn (_docs/roadmap.md, Quality criteria); measured at the table in #70."""
 SWEEP_SEED = 20_001
 """The run seed of every sweep."""
 FINAL_SEED = 20_002
@@ -303,9 +303,9 @@ V1_FINAL_SEATINGS = ("greedy", "mixed")
 V2_FINAL_SEATINGS = ("score_aware", "lookahead", "greedy")
 """The seatings of a ``--candidate`` validation (#103 phase D); greedy only for comparison with #20."""
 ADVANTAGE_TARGET = 0.10
-"""README.md, Quality criteria: turn-order advantage at most 10%."""
+"""_docs/roadmap.md, Quality criteria: turn-order advantage at most 10%."""
 TARGET_TURNS = {Mode.NORMAL: (45, 60), Mode.FLASH: (10, 20)}
-"""README.md, Quality criteria: 45-60 min (Normal) and 10-20 min (Flash) at 1 minute per turn."""
+"""_docs/roadmap.md, Quality criteria: 45-60 min (Normal) and 10-20 min (Flash) at 1 minute per turn."""
 
 
 def final_games(players: int) -> int:
@@ -338,7 +338,7 @@ def rounds_for_turns(mode: Mode, end: str) -> dict[int, int]:
 
 
 def bag(straight, gentle, sharp, y, t, claw, floodgate) -> dict[PieceKind, int]:
-    """A bag mix in percent, in README order."""
+    """A bag mix in percent, in _docs/roadmap.md order (Open questions)."""
     return {
         PieceKind.STRAIGHT: straight,
         PieceKind.GENTLE_CURVE: gentle,
@@ -1314,7 +1314,7 @@ V3RIVER_ROWS: tuple[tuple[str, tuple[int, int, int, int]], ...] = (
 V3RIVER_SWEEP_SEED = 218_001
 """The run seed of sweep ``v3river``; no earlier run used it."""
 HEX_ACROSS_FLATS_MM = 27.7
-"""The printed hex across its flats (16 mm side, README Geometry profile): the east-west spacing of
+"""The printed hex across its flats (16 mm side, _docs/pieces.md, Geometry profile): the east-west spacing of
 hex centers; rows are 1.5 sides apart and a hex is 2 sides tall."""
 
 

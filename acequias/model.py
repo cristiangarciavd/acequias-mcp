@@ -1,6 +1,6 @@
 """The Acequias data model: types and their invariants, no game logic.
 
-Rules come from ``README.md`` (Components, Water flow, Floodgate, Claims and
+Rules come from ``_docs/rules-history.md`` (Components, Water flow, Floodgate, Claims and
 watering, Bribe). Coordinates and directions come from ``acequias.hex``.
 
 Every type is a frozen dataclass and every collection field is a tuple, so
@@ -101,7 +101,7 @@ class PieceKind(Enum):
         return frozenset(d.rotated(rotation) for d in _BASE_EDGES[self])
 
 
-# Openings at rotation 0, as in README.md (Water flow).
+# Openings at rotation 0, as in _docs/rules-history.md (Water flow).
 _BASE_EDGES: dict[PieceKind, tuple[Direction, ...]] = {
     PieceKind.STRAIGHT: (Direction.E, Direction.W),
     PieceKind.GENTLE_CURVE: (Direction.E, Direction.NW),

@@ -1,6 +1,6 @@
 """Game setup: the starting ``GameState`` for a new game.
 
-Rules come from ``README.md`` (Setup): a generated board, the players with
+Rules come from ``_docs/rules-history.md`` (Setup): a generated board, the players with
 no debt, a bag of pieces with the face-up market dealt from it, and a start
 player. Every number comes from the preset (``acequias.config``): the board
 size, the bag mix, and the market size.

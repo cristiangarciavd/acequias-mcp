@@ -23,10 +23,10 @@ from build123d import export_stl as _b3d_export_stl
 from acequias.hex import Hex
 
 DEFAULT_SIDE = 16.0
-"""Hex side in mm (README, Geometry profile); 18 mm is the fallback."""
+"""Hex side in mm (_docs/pieces.md, Geometry profile); 18 mm is the fallback."""
 
 DEFAULT_HEIGHT = 4.0
-"""Functional tile height in mm (README, Geometry profile)."""
+"""Functional tile height in mm (_docs/pieces.md, Geometry profile)."""
 
 DEFAULT_CLEARANCE = 0.0
 """Gap in mm that each edge moves in, between neighboring printed tiles."""

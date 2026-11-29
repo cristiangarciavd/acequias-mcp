@@ -11,7 +11,7 @@ Same CAD frame as ``hex_tile``: ``x`` east, ``y`` north, ``z`` up, in mm,
 with each ``Hex.corners`` point used as ``(x, -y)``. Pieces are centered at
 ``x = y = 0`` with their bottom face on ``z = 0``.
 
-Default sizes are provisional until the first print (README, Geometry
+Default sizes are provisional until the first print (``_docs/pieces.md``, Geometry
 profile). Needs the optional ``cad`` extra (``uv sync --extra cad``).
 """
 

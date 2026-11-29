@@ -354,7 +354,7 @@ lands in `plates-3da015ded30f` and the estimate set in
 `plates-87f58eaa41bf` inside that folder.
 
 **The easy way.** In Claude Code, with the `acequias` MCP server connected
-(see `README.md`, Running the MCP server), say: "Call the acequias
+(see `_docs/architecture.md`, Running the MCP server), say: "Call the acequias
 `build_plate` tool with exactly the test-print input from
 `_docs/test-print-1.md`", and the same for the estimate-set input. Every
 other `build_plate` setting stays at its default (bed 256 x 256 mm, margin

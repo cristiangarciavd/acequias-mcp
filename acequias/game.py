@@ -1,6 +1,6 @@
 """The round loop: whose turn it is, the rotating start player, and the end of the game.
 
-Rules come from ``README.md`` (Turn, Turn order). A turn is one action. In
+Rules come from ``_docs/rules-history.md`` (Turn, Turn order). A turn is one action. In
 every round each player acts once, in seat order (players sorted by
 ``Player.seat``, the lowest seat following the highest), starting from that
 round's start player. The start player rotates to the next seat each round,
