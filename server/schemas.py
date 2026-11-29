@@ -1206,9 +1206,9 @@ class FloodgatePieceJSON(BaseModel):
     tolerance: float = _fit(0.15, "Fit gap against the groove on each side")
     groove_width: float = _groove_width(_MATCH_CANALS)
     groove_depth: float = _groove_depth(_MATCH_CANALS)
-    thickness: float = _length(3.0, "Thickness of the gate's base along the groove")
-    fin_thickness: float = _length(1.6, "Thickness of the grip fin along the groove")
-    height: float = _length(7.0, "Total height of the gate, base and grip fin")
+    thickness: float = _length(4.0, "Thickness of the gate's base (the T's foot) along the groove")
+    fin_thickness: float = _length(1.6, "Thickness of the centered grip plate along the groove")
+    height: float = _length(10.5, "Total height of the gate, base and grip plate")
 
 
 class OwnerTokenPieceJSON(BaseModel):
@@ -1278,13 +1278,12 @@ class QrPlatePieceJSON(BaseModel):
         description='The rulebook the code opens: "reglas" (Spanish) or "rules" (English).'
     )
     size: float = _length(
-        45.0, "Width of the plate, the side of the code with its quiet zone (modules at least 1 mm)"
+        45.0, "Side of the square plate, the code with its quiet zone (modules at least 1 mm)"
     )
     base_height: float = _length(1.0, "Thickness of the plate under the modules (at least 0.8)")
     module_height: float = _length(
-        0.6, "How far the dark modules and the label rise; change filament there (at least 0.4)"
+        0.6, "How far the dark modules rise; change filament there (at least 0.4)"
     )
-    label_band: float = _length(6.0, "Depth of the label band under the code (at least 6)")
 
 
 class VineyardClusterPieceJSON(BaseModel):
@@ -1365,7 +1364,7 @@ class RouletteWedgePieceJSON(BaseModel):
     varietal: VarietalName = Field(description="The varietal whose initials it shows (lowercase ASCII).")
     wheel_diameter: float = _wheel_diameter()
     clearance: float = _fit(0.2, "Gap on every side between the wedge and its pocket")
-    thickness: float = _length(1.6, "Thickness of the wedge under its initials (0.8 to 2)")
+    thickness: float = _length(1.6, "Thickness of the wedge; its initials are debossed 0.5 into it (1.3 to 2)")
 
 
 class RoulettePointerPieceJSON(BaseModel):

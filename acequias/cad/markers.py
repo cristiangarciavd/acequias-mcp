@@ -1,7 +1,7 @@
 """The Rules v3 board markers: the vineyard cluster and the bodega token.
 
 - ``vineyard_cluster(varietal)``: the grape cluster the roulette plants on a
-  vineyard corner. It stands on a small center foot, carries the owner's peg
+  vineyard corner. It stands on a wide flat foot, carries the owner's peg
   in a hole in its flat top, and shows the varietal's initials debossed on
   two flat sides (front and back, so both sides of the table read them).
   Clusters are printed in the varietal's color (``acequias.cad.piece_set``)
@@ -50,8 +50,10 @@ DEFAULT_CLUSTER_HEIGHT = 13.0
 CLUSTER_TOP_DIAMETER = 8.0
 """Diameter in mm of the flat top that holds the owner's peg."""
 
-CLUSTER_FOOT_DIAMETER = 5.0
-"""Diameter in mm of the center foot the cluster stands on."""
+CLUSTER_FOOT_DIAMETER = 9.0
+"""Diameter in mm of the flat foot the cluster stands on: 9 mm (was 5 mm until
+test print 3, #232), so it stands steadily; still inside the band, so the
+corner fit between 3 hexes does not change."""
 
 CLUSTER_FOOT_HEIGHT = 0.6
 """Height in mm of the foot's straight edge, under its flare."""

@@ -268,8 +268,8 @@ def test_footprint_formulas():
 
     hexes = piece_footprint("canal", None, side=16.0, clearance=0.2, height=4.0)
     assert hexes == HexFootprint(16.0 - 2 * 0.2 / math.sqrt(3))
-    gate = piece_footprint("floodgate", tolerance=0.15, groove_width=6.0, height=7.0)
-    assert gate.width == pytest.approx(5.70) and gate.depth == 7.0
+    gate = piece_footprint("floodgate", thickness=4.0, height=10.5)
+    assert gate.width == 10.5 and gate.depth == 4.0  # printed on its side
     assert isinstance(gate, RectFootprint)
     assert piece_footprint("owner_token", cap_diameter=7.0) == CircleFootprint(7.0)
     assert piece_footprint("grape_cluster", base_diameter=14.0) == CircleFootprint(14.0)

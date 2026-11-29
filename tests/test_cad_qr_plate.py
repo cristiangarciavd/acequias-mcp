@@ -1,4 +1,4 @@
-"""The QR plate (#196): the stored matrices and the printed plate."""
+"""The QR plate (#196, #232): the stored matrices and the two-color plate."""
 
 from importlib.resources import files
 
@@ -10,16 +10,14 @@ trimesh = pytest.importorskip("trimesh", reason=CAD_REASON)
 
 from acequias.cad.hex_tile import export_stl  # noqa: E402
 from acequias.cad.qr_plate import (  # noqa: E402
-    LABEL_FONT_RATIO,
     MIN_MODULE,
-    QR_LABELS,
     QR_LANGUAGES,
     QR_URLS,
     QUIET_ZONE,
     qr_matrix,
     qr_plate,
+    qr_plate_parts,
 )
-from acequias.cad.text import text_faces  # noqa: E402
 
 VERSION = 4
 """Both URLs (54 and 53 bytes) need QR version 4 at error correction M."""
@@ -82,25 +80,58 @@ def test_the_two_matrices_differ():
 def test_plate_size_module_size_and_watertight_stl(language, tmp_path):
     plate = qr_plate(language)
     box = plate.bounding_box()
-    assert box.size.X == pytest.approx(45.0, abs=0.01)
-    assert box.size.Y == pytest.approx(51.0, abs=0.01)
+    assert (box.size.X, box.size.Y) == pytest.approx((45.0, 45.0), abs=0.01)
     assert box.size.Z == pytest.approx(1.6, abs=0.001)
     assert box.min.Z == pytest.approx(0, abs=1e-6)
     assert box.center().X == pytest.approx(0, abs=0.01)
     assert box.center().Y == pytest.approx(0, abs=0.01)
     assert 45.0 / SIDE >= MIN_MODULE
 
-    # The plate, every raised module, and the label in the bundled font, 0.6 mm high.
+    # The plate and every raised module, 0.6 mm high; no label.
     module = 45.0 / SIDE
     dark = sum(map(sum, qr_matrix(language)))
-    label = sum(face.area for face in text_faces(QR_LABELS[language], LABEL_FONT_RATIO * 6.0))
-    assert label > 10
-    expected = 45.0 * 51.0 * 1.0 + 0.6 * (dark * module**2 + label)
+    expected = 45.0 * 45.0 * 1.0 + 0.6 * dark * module**2
     assert plate.volume == pytest.approx(expected, rel=0.01)
 
     mesh = trimesh.load_mesh(export_stl(plate, tmp_path / f"qr_{language}.stl"))
     assert mesh.is_watertight
-    assert list(mesh.extents) == pytest.approx([45.0, 51.0, 1.6], abs=0.02)
+    assert list(mesh.extents) == pytest.approx([45.0, 45.0, 1.6], abs=0.02)
+
+
+@pytest.mark.parametrize("language", QR_LANGUAGES)
+def test_two_color_parts_share_a_frame_and_do_not_overlap(language, tmp_path):
+    base, code = qr_plate_parts(language)
+    bb, cb = base.bounding_box(), code.bounding_box()
+    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((45.0, 45.0, 1.0), abs=0.01)
+    assert bb.min.Z == pytest.approx(0, abs=1e-6)
+    # The modules sit on the base's top, inside the quiet zone.
+    assert cb.min.Z == pytest.approx(1.0, abs=1e-6)
+    assert cb.max.Z == pytest.approx(1.6, abs=1e-6)
+    inner = 45.0 / SIDE * (SIDE - 2 * QUIET_ZONE)
+    assert (cb.size.X, cb.size.Y) == pytest.approx((inner, inner), abs=0.05)
+    common = base.intersect(code)
+    assert common is None or common.volume < 1e-6
+    module = 45.0 / SIDE
+    dark = sum(map(sum, qr_matrix(language)))
+    # Each square grows _GROW per side so corner-touching squares overlap.
+    assert code.volume == pytest.approx(0.6 * dark * module**2, rel=0.03)
+    for part, shape in (("base", base), ("code", code)):
+        mesh = trimesh.load_mesh(export_stl(shape, tmp_path / f"{language}-{part}.stl"))
+        assert mesh.is_watertight, part
+
+
+@pytest.mark.parametrize("language", QR_LANGUAGES)
+def test_the_code_is_every_dark_module_and_nothing_else(language):
+    from build123d import Vector
+
+    base, code = qr_plate_parts(language)
+    matrix = qr_matrix(language)
+    module = 45.0 / SIDE
+    for i in range(0, SIDE, 3):
+        for j in range(0, SIDE, 3):
+            x = -22.5 + (j + 0.5) * module
+            y = 22.5 - (i + 0.5) * module
+            assert code.is_inside(Vector(x, y, 1.3)) == matrix[i][j], (i, j)
 
 
 @pytest.mark.parametrize(
@@ -111,28 +142,8 @@ def test_plate_size_module_size_and_watertight_stl(language, tmp_path):
         ({"language": "rules", "size": float("nan")}, "size"),
         ({"language": "rules", "base_height": 0.7}, "base_height"),
         ({"language": "rules", "module_height": 0.3}, "module_height"),
-        ({"language": "rules", "label_band": 5.9}, "label_band"),
-        ({"language": "reglas", "size": 41.0, "label_band": 15.0}, "size"),
     ],
 )
 def test_bad_sizes_raise_naming_the_parameter(kwargs, name):
     with pytest.raises(ValueError, match=name):
         qr_plate(**kwargs)
-
-
-@pytest.mark.parametrize("language", QR_LANGUAGES)
-def test_label_is_centered_in_its_band_in_the_bundled_font(language):
-    plate = qr_plate(language)
-    # Only the label rises above the base south of the code.
-    band = [
-        face for face in plate.faces()
-        if face.center().Z > 1.5 and face.center().Y < -51.0 / 2 + 6.0
-    ]
-    assert band
-    from build123d import Compound
-
-    box = Compound(band).bounding_box()
-    letters = Compound(text_faces(QR_LABELS[language], LABEL_FONT_RATIO * 6.0)).bounding_box()
-    assert box.size.X == pytest.approx(letters.size.X, abs=0.05)
-    assert box.center().X == pytest.approx(0, abs=0.05)
-    assert box.center().Y == pytest.approx(-51.0 / 2 + 3.0, abs=0.05)

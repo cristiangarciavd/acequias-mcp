@@ -55,14 +55,15 @@ TOKEN_TOLERANCE = 0.20
 """Gap in mm on each side between an owner token's peg and its hole; 0.20
 from test print 1 (#34): it goes in and out by hand, 0.15 sticks."""
 
-FLOODGATE_THICKNESS = 3.0
-"""Size in mm of the floodgate's base along the groove."""
+FLOODGATE_THICKNESS = 4.0
+"""Size in mm of the floodgate's base along the groove (the foot of the T)."""
 
 FLOODGATE_FIN_THICKNESS = 1.6
-"""Size in mm of the floodgate's grip fin along the groove (4 nozzle widths)."""
+"""Size in mm of the floodgate's grip plate along the groove (4 nozzle widths)."""
 
-FLOODGATE_HEIGHT = 7.0
-"""Total height in mm of the floodgate, base and fin, from the groove floor."""
+FLOODGATE_HEIGHT = 10.5
+"""Total height in mm of the floodgate, base and grip plate, from the groove
+floor: the plate stands 9 mm over the tile (test print 3, #232)."""
 
 MIN_WALL = 0.8
 """Thinnest printable wall in mm: two widths of a 0.4 mm nozzle."""
@@ -316,23 +317,22 @@ def floodgate(
     fin_thickness: float = FLOODGATE_FIN_THICKNESS,
     height: float = FLOODGATE_HEIGHT,
 ) -> Solid:
-    """An L-shaped gate with a grip fin, modeled as it sits in a groove, in mm.
+    """An inverted-T gate, modeled as it sits in a groove, in mm.
 
     Bottom face on ``z = 0``, centered at ``x = y = 0``. ``x`` is across the
     groove: the whole gate is ``groove_width - 2 * tolerance`` wide. ``y``
-    is along it, with the outer face (the one that lies on the hex edge) at
-    ``+y``. The base is ``thickness`` long in ``y`` and ``groove_depth``
-    high, so it fills the groove with its top flush with the tile. The fin
-    is the outer ``fin_thickness`` of ``y``, flush with the outer face, and
-    rises from the base to a total ``height``.
+    is along it. The base (the T's foot) is ``thickness`` long in ``y`` and
+    ``groove_depth`` high, so it fills the groove with its top flush with
+    the tile. The grip plate is ``fin_thickness`` in ``y``, centered on the
+    base, and rises from it to a total ``height``.
 
-    ``acequias.cad.pieces.build_piece("floodgate")`` lays it on that outer
-    face to print: no overhangs, and layers along the fin's height.
+    ``acequias.cad.pieces.build_piece("floodgate")`` lays it on its side (a
+    ``-x`` face, the whole T profile) to print: no overhangs.
 
     Raises ``ValueError`` naming the parameter for a size that is not finite
     or not above 0, a negative tolerance, a gate narrower than ``MIN_WALL``,
-    a ``thickness`` or ``fin_thickness`` below ``MIN_WALL``, a fin thicker
-    than the base, or a fin rising less than ``MIN_WALL`` above the base.
+    a ``thickness`` or ``fin_thickness`` below ``MIN_WALL``, a plate thicker
+    than the base, or a plate rising less than ``MIN_WALL`` above the base.
     """
     _check_positive("groove_width", groove_width)
     _check_positive("groove_depth", groove_depth)
@@ -367,7 +367,7 @@ def floodgate(
         (-width / 2, -thickness / 2, 0)
     )
     fin = Solid.make_box(width, fin_thickness, height - groove_depth).translate(
-        (-width / 2, thickness / 2 - fin_thickness, groove_depth)
+        (-width / 2, -fin_thickness / 2, groove_depth)
     )
     return _single_solid(base + fin)
 
