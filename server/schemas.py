@@ -1206,7 +1206,7 @@ class FloodgatePieceJSON(BaseModel):
     tolerance: float = _fit(0.15, "Fit gap against the groove on each side")
     groove_width: float = _groove_width(_MATCH_CANALS)
     groove_depth: float = _groove_depth(_MATCH_CANALS)
-    thickness: float = _length(4.0, "Thickness of the gate's base (the T's foot) along the groove")
+    thickness: float = _length(8.0, "Thickness of the gate's base (the T's foot) along the groove")
     fin_thickness: float = _length(1.6, "Thickness of the centered grip plate along the groove")
     height: float = _length(10.5, "Total height of the gate, base and grip plate")
 
@@ -1356,7 +1356,7 @@ class RouletteBasePieceJSON(BaseModel):
 
     type: Literal["roulette_base"] = Field(description='Piece type: "roulette_base".')
     wheel_diameter: float = _wheel_diameter()
-    pin_fit: float = _fit(0.1, "How much wider the boss hole is than the pin (snug; glue if loose)")
+    pin_fit: float = _fit(0.1, "How much wider the boss hole is than its 4.0 mm nominal (4.1 as printed)")
 
 
 class RouletteWedgePieceJSON(BaseModel):
@@ -1389,7 +1389,7 @@ class RoulettePointerPieceJSON(BaseModel):
         description="Length of the pointer, tail to tip, in mm, 120 to 200 (a little less than the base).",
     )
     thickness: float = _length(3.0, "Thickness of the flat pointer (2 to 6)")
-    hub_clearance: float = _fit(0.4, "How much wider the hub hole is than the pin (spins freely)")
+    hub_clearance: float = _fit(0.8, "How much wider the hub hole is than the pin (0.4 per side, spins freely)")
 
 
 class RoulettePinPieceJSON(BaseModel):
@@ -1399,7 +1399,7 @@ class RoulettePinPieceJSON(BaseModel):
 
     type: Literal["roulette_pin"] = Field(description='Piece type: "roulette_pin".')
     pointer_thickness: float = _length(3.0, "Thickness of the pointer it holds (2 to 6)")
-    end_play: float = _fit(0.5, "Room between the cap and the pointer, so it spins freely")
+    end_play: float = _fit(0.8, "Room between the cap and the pointer, so it spins freely")
 
 
 RiverPlayers = Literal[2, 3, 4, 5]

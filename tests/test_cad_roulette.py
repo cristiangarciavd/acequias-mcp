@@ -11,10 +11,18 @@ from acequias.cad.piece_set import CLUSTER_COLORS
 from acequias.cad.roulette_dims import (
     BASE_FLOOR,
     BOSS_HEIGHT,
+    BOSS_HOLE_DIAMETER,
     DEFAULT_END_PLAY,
+    DEFAULT_HUB_CLEARANCE,
+    DEFAULT_PIN_FIT,
     DEFAULT_ROULETTE_DIAMETER,
+    HUB_CONE_BASE_RADIUS,
+    HUB_CONE_HEIGHT,
+    HUB_CONE_TIP_RADIUS,
+    HUB_DIAMETER,
     PIN_CAP_DIAMETER,
     PIN_DIAMETER,
+    PIN_TIP_CHAMFER,
     POCKET_DEPTH,
     POINTER_LENGTH_SHARE,
     POINTER_STYLES,
@@ -113,7 +121,20 @@ def test_footprints():
 
 def test_pin_reaches_into_the_boss():
     shaft = pin_shaft_length(3.0, DEFAULT_END_PLAY)
-    assert shaft == pytest.approx(3.0 + 0.5 + BASE_FLOOR + POCKET_DEPTH + BOSS_HEIGHT - 1.0 - 0.5)
+    assert shaft == pytest.approx(3.0 + 1.5 + 0.8 + BASE_FLOOR + POCKET_DEPTH + BOSS_HEIGHT - 1.0 - 0.5)
+
+
+def test_pin_pointer_and_cone_sizes_from_test_print_3():
+    """#243: the base stays as printed (4.1 mm hole); a thinner pin goes in by
+    hand, the hub hole leaves 0.4 mm per side, and a cone carries the pointer."""
+    assert BOSS_HOLE_DIAMETER + DEFAULT_PIN_FIT == pytest.approx(4.1)
+    assert PIN_DIAMETER == pytest.approx(3.7)
+    assert PIN_TIP_CHAMFER == pytest.approx(0.5)
+    assert DEFAULT_HUB_CLEARANCE == pytest.approx(0.8)
+    assert DEFAULT_END_PLAY == pytest.approx(0.8)
+    hub_hole = (PIN_DIAMETER + DEFAULT_HUB_CLEARANCE) / 2
+    assert hub_hole < HUB_CONE_TIP_RADIUS < HUB_CONE_BASE_RADIUS < HUB_DIAMETER / 2
+    assert HUB_CONE_HEIGHT == pytest.approx(1.5)
 
 
 # --- CAD ----------------------------------------------------------------------
@@ -141,6 +162,9 @@ def test_base_is_160_mm_with_pockets_ridges_and_a_pin_hole():
     assert not base.is_inside(Vector(0, 0, top))  # pin hole
     assert base.is_inside(Vector(0, 0, 0.5))  # floor under the hole
     assert base.is_inside(Vector(PIN_DIAMETER / 2 + 1, 0, top + 1))  # boss
+    # The hole is 4.1 mm across, as test print 3 printed it (#243).
+    assert not base.is_inside(Vector(2.04, 0, top + 1))
+    assert base.is_inside(Vector(2.1, 0, top + 1))
 
 
 @cad
@@ -163,10 +187,18 @@ def test_wedges_sit_in_their_pockets_and_the_pointer_and_pin_clear_everything():
         assert common is None or common.volume < 1e-3
     common = base.intersect(pin)
     assert common is None or common.volume < 1e-3
+    # The pointer touches the base only by its cone's narrow ring (#243): its
+    # lowest face is that ring, the plate stands the cone's height over the boss.
+    lowest = [f for f in pointer.faces() if all(abs(v.Z - boss_top) < 1e-6 for v in f.vertices())]
+    assert len(lowest) == 1
+    hub_hole = (PIN_DIAMETER + DEFAULT_HUB_CLEARANCE) / 2
+    assert lowest[0].area == pytest.approx(math.pi * (HUB_CONE_TIP_RADIUS**2 - hub_hole**2), rel=1e-3)
+    beside = [f for f in pointer.faces() if f.center().Z < boss_top + HUB_CONE_HEIGHT - 1e-6]
+    assert all(math.hypot(f.center().X, f.center().Y) <= HUB_CONE_BASE_RADIUS for f in beside)
     # The cap lies end_play over the pointer and is wider than the hub's hole.
     cap_bottom = pin.bounding_box().max.Z - 1.6
     assert cap_bottom - pointer.bounding_box().max.Z == pytest.approx(DEFAULT_END_PLAY)
-    assert PIN_CAP_DIAMETER > PIN_DIAMETER + 0.4 + 2
+    assert PIN_CAP_DIAMETER > PIN_DIAMETER + DEFAULT_HUB_CLEARANCE + 2
     # The pin's tip reaches into the boss hole without touching its floor.
     assert 1.0 < pin.bounding_box().min.Z < BASE_FLOOR + POCKET_DEPTH
 
@@ -236,9 +268,16 @@ def test_pointer_hub_is_at_its_center_of_mass(style):
     assert tail < radius
     if style == "bottle":
         assert max(tip, tail) <= 76.0
-    # The hub's hole is free around the pin.
-    assert not pointer.is_inside(Vector(hub + PIN_DIAMETER / 2 + 0.1, 0, 1.5))
+    # The hub's hole is free around the pin, through the plate and the cone.
+    hole = (PIN_DIAMETER + DEFAULT_HUB_CLEARANCE) / 2
+    for z in (1.5, 3.0 + HUB_CONE_HEIGHT - 0.1):
+        assert not pointer.is_inside(Vector(hub + hole - 0.05, 0, z))
     assert pointer.is_inside(Vector(hub + 5, 0, 1.5))
+    # Printed plate down, the cone on top narrowing upward: no overhang.
+    assert box.size.Z == pytest.approx(3.0 + HUB_CONE_HEIGHT)
+    assert pointer.is_inside(Vector(hub + HUB_CONE_BASE_RADIUS - 0.1, 0, 3.05))
+    assert pointer.is_inside(Vector(hub + HUB_CONE_TIP_RADIUS - 0.1, 0, 4.45))
+    assert not pointer.is_inside(Vector(hub + HUB_CONE_TIP_RADIUS + 0.1, 0, 4.45))
 
 
 @cad

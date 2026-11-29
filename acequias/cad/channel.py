@@ -37,7 +37,13 @@ GROOVE_DEPTH = 1.5
 """Groove depth in mm, from the tile's top face."""
 
 HOLE_DIAMETER = 4.0
-"""Diameter in mm of the owner-token hole in each canal piece."""
+"""Nominal diameter in mm of an owner-token hole: the owner peg is sized from
+it, and the vineyard cluster's hole uses it as is (it fits, test print 3)."""
+
+CANAL_HOLE_DIAMETER = 4.3
+"""Diameter in mm of the owner-token hole in each canal piece: wider than
+``HOLE_DIAMETER``, since the peg barely went into a 4.0 mm canal hole while the
+cluster's 4.0 mm hole fits (test print 3, #243)."""
 
 HOLE_DEPTH = 2.0
 """Depth in mm of the owner-token hole, from the top face."""
@@ -55,8 +61,9 @@ TOKEN_TOLERANCE = 0.20
 """Gap in mm on each side between an owner token's peg and its hole; 0.20
 from test print 1 (#34): it goes in and out by hand, 0.15 sticks."""
 
-FLOODGATE_THICKNESS = 4.0
-"""Size in mm of the floodgate's base along the groove (the foot of the T)."""
+FLOODGATE_THICKNESS = 8.0
+"""Size in mm of the floodgate's base along the groove (the foot of the T);
+8.0, twice the first 4.0, so it stands up (test print 3, #243)."""
 
 FLOODGATE_FIN_THICKNESS = 1.6
 """Size in mm of the floodgate's grip plate along the groove (4 nozzle widths)."""
@@ -119,7 +126,7 @@ def canal_piece(
     groove_width: float = GROOVE_WIDTH,
     groove_depth: float = GROOVE_DEPTH,
     *,
-    hole_diameter: float = HOLE_DIAMETER,
+    hole_diameter: float = CANAL_HOLE_DIAMETER,
     hole_depth: float = HOLE_DEPTH,
 ) -> Solid:
     """One canal piece of ``kind`` at rotation 0, all sizes in mm.

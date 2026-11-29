@@ -1,7 +1,8 @@
 """The roulette's sizes, sector layout, and plate counts, without any CAD.
 
 The printed roulette (``acequias.cad.roulette``) is a black base with one
-pocket per sector, a colored wedge glued into each, a pointer, and a capped pin. This
+pocket per sector, a colored wedge glued into each, a pointer resting on a
+bearing cone under its hub, and a capped pin. This
 module holds what the plate layout and the set counts need without
 build123d: the fixed sizes, the wedge's bounding box, the pointer's width,
 the sector layout (``SECTOR_LAYOUT``: the sectors of
@@ -59,8 +60,16 @@ BOSS_DIAMETER = 16.0
 BOSS_HEIGHT = 3.0
 """Height in mm of the boss above the ridges, so the pointer clears the initials."""
 
-PIN_DIAMETER = 4.0
-"""Diameter in mm of the pivot pin's shaft."""
+PIN_DIAMETER = 3.7
+"""Diameter in mm of the pivot pin's shaft: a hand push into the base's
+4.1 mm boss hole (a 4.0 mm pin did not go in, test print 3, #243)."""
+
+BOSS_HOLE_DIAMETER = 4.0
+"""Nominal diameter in mm of the boss hole, widened by ``pin_fit``. Fixed, not
+taken from ``PIN_DIAMETER``: the printed base stays as is (#243)."""
+
+PIN_TIP_CHAMFER = 0.5
+"""Chamfer in mm on the pin's tip, so it finds the boss hole."""
 
 PIN_HOLE_FLOOR = 1.0
 """Base left in mm under the pin hole in the boss."""
@@ -75,7 +84,7 @@ PIN_BOTTOM_GAP = 0.5
 """Gap in mm left under the pin's tip in the boss hole."""
 
 DEFAULT_PIN_FIT = 0.1
-"""How much wider in mm the boss hole is than the pin: a snug fit (glue it if loose)."""
+"""How much wider in mm the boss hole is than ``BOSS_HOLE_DIAMETER``: 4.1 mm, as printed."""
 
 DEFAULT_WEDGE_CLEARANCE = 0.2
 """Gap in mm on every side between a wedge and its pocket."""
@@ -99,14 +108,26 @@ MAX_POINTER_LENGTH = 200.0
 DEFAULT_POINTER_THICKNESS = 3.0
 """Thickness in mm of the pointer, a flat plate."""
 
-DEFAULT_HUB_CLEARANCE = 0.4
-"""How much wider in mm the hub's hole is than the pin, so the pointer spins freely."""
+DEFAULT_HUB_CLEARANCE = 0.8
+"""How much wider in mm the hub's hole is than the pin (0.4 per side), so the
+pointer spins freely (#243)."""
 
 HUB_DIAMETER = 14.0
 """Diameter in mm of the hub ring around the pointer's hole."""
 
-DEFAULT_END_PLAY = 0.5
-"""Room in mm the pin leaves between its cap and the pointer, so it spins freely."""
+HUB_CONE_HEIGHT = 1.5
+"""Height in mm of the bearing cone under the pointer's hub (#243)."""
+
+HUB_CONE_TIP_RADIUS = 3.2
+"""Radius in mm of the cone's narrow end, the ring the pointer rests on the boss
+with: outside the hub's hole, so the pointer touches the base only there."""
+
+HUB_CONE_BASE_RADIUS = 5.0
+"""Radius in mm of the cone's wide end, where it meets the pointer's plate."""
+
+DEFAULT_END_PLAY = 0.8
+"""Room in mm the pin leaves between its cap and the pointer, so it spins
+freely (0.5 clamped it, test print 3, #243)."""
 
 POINTER_STYLES = ("cluster", "bottle", "arrow")
 """The pointer variants: (a) grape cluster tip and vine leaf tail, (b) slim wine
@@ -228,9 +249,10 @@ def wedge_box(diameter: float, clearance: float) -> tuple[float, float]:
 
 
 def pin_shaft_length(pointer_thickness: float, end_play: float) -> float:
-    """Length in mm of the pin's shaft: through the hub, the end play, and into the boss."""
+    """Length in mm of the pin's shaft: through the hub and its bearing cone, the
+    end play, and into the boss."""
     insertion = BASE_FLOOR + POCKET_DEPTH + BOSS_HEIGHT - PIN_HOLE_FLOOR - PIN_BOTTOM_GAP
-    return pointer_thickness + end_play + insertion
+    return pointer_thickness + HUB_CONE_HEIGHT + end_play + insertion
 
 
 def roulette_entries(pointer_style: str = "cluster") -> list[dict[str, Any]]:

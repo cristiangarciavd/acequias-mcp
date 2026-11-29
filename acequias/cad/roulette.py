@@ -8,7 +8,9 @@
   standing radially (bottoms toward the center), read from outside the rim. Printed one plate per color and glued in
 - ``roulette_pointer(style)``: a flat pointer, ``"cluster"``, ``"bottle"`` or
   ``"arrow"`` (``POINTER_STYLES``), with its hub ring at the computed center
-  of mass, so it spins without favouring a side
+  of mass, so it spins without favouring a side, and a bearing cone on the
+  hub: printed plate down, cone up; on the table it is flipped, so it rests
+  on the boss only by the cone's narrow ring
 - ``roulette_pin()``: a short pin with a cap; it goes through the hub into
   the boss, so the pointer spins freely but cannot lift off
 
@@ -45,6 +47,7 @@ from acequias.cad.roulette_dims import (
     BASE_FLOOR,
     BOSS_DIAMETER,
     BOSS_HEIGHT,
+    BOSS_HOLE_DIAMETER,
     DEFAULT_END_PLAY,
     DEFAULT_HUB_CLEARANCE,
     DEFAULT_PIN_FIT,
@@ -53,6 +56,9 @@ from acequias.cad.roulette_dims import (
     DEFAULT_ROULETTE_DIAMETER,
     DEFAULT_WEDGE_CLEARANCE,
     DEFAULT_WEDGE_THICKNESS,
+    HUB_CONE_BASE_RADIUS,
+    HUB_CONE_HEIGHT,
+    HUB_CONE_TIP_RADIUS,
     HUB_DIAMETER,
     MAX_POINTER_LENGTH,
     MAX_ROULETTE_DIAMETER,
@@ -62,6 +68,7 @@ from acequias.cad.roulette_dims import (
     PIN_CAP_HEIGHT,
     PIN_DIAMETER,
     PIN_HOLE_FLOOR,
+    PIN_TIP_CHAMFER,
     POCKET_DEPTH,
     POINTER_LENGTH_SHARE,
     POINTER_STYLES,
@@ -91,9 +98,6 @@ _FONT_SHARE = 0.5
 
 MAX_FIT = 2.0
 """The largest clearance, fit, or end play in mm."""
-
-_PIN_CHAMFER = 0.5
-"""Chamfer in mm on the pin's tip, so it finds the boss hole."""
 
 
 # --- Sectors -------------------------------------------------------------------
@@ -136,7 +140,7 @@ def roulette_base(
     ``POCKET_DEPTH`` deep, between ``pocket_radii(wheel_diameter)``, separated by
     ridges ``RIDGE_WIDTH`` wide and closed by a rim. A boss
     ``BOSS_DIAMETER`` across stands ``BOSS_HEIGHT`` over it, with a hole
-    ``PIN_DIAMETER + pin_fit`` across down to ``PIN_HOLE_FLOOR`` over the bed.
+    ``BOSS_HOLE_DIAMETER + pin_fit`` across down to ``PIN_HOLE_FLOOR`` over the bed.
 
     Raises ``ValueError`` naming the parameter for a size that is not finite
     or not above 0, a diameter outside ``MIN_ROULETTE_DIAMETER``..
@@ -153,7 +157,7 @@ def roulette_base(
     )
     pockets = [_sector_rotation(k) * pocket for k in range(SECTOR_COUNT)]
     hole = Pos(0, 0, PIN_HOLE_FLOOR) * Solid.make_cylinder(
-        (PIN_DIAMETER + pin_fit) / 2, top + BOSS_HEIGHT
+        (BOSS_HOLE_DIAMETER + pin_fit) / 2, top + BOSS_HEIGHT
     )
     return _single_solid(disc.fuse(boss).cut(*pockets, hole).clean(), "roulette_base")
 
@@ -293,8 +297,15 @@ def _pointer_at_hub(style: str, length: float, thickness: float, hub_clearance: 
         if abs(new_x - hub_x) < 1e-6:
             break
         hub_x = new_x
-    solid = _single_solid(extrude(plate, thickness).clean(), "roulette_pointer")
-    return solid.translate((-hub_x, 0, 0))
+    hole = (PIN_DIAMETER + hub_clearance) / 2
+    cone = Pos(hub_x, 0, thickness) * Solid.make_cone(
+        HUB_CONE_BASE_RADIUS, HUB_CONE_TIP_RADIUS, HUB_CONE_HEIGHT
+    )
+    bore = Pos(hub_x, 0, thickness - _OVERSHOOT) * Solid.make_cylinder(
+        hole, HUB_CONE_HEIGHT + 2 * _OVERSHOOT
+    )
+    solid = extrude(plate, thickness).fuse(cone).cut(bore).clean()
+    return _single_solid(solid, "roulette_pointer").translate((-hub_x, 0, 0))
 
 
 def roulette_pointer(
@@ -310,7 +321,11 @@ def roulette_pointer(
     the center of mass no part passes the rim) and ``POINTER_WIDTH_RATIO[style]``
     times that wide, with a hub ring
     ``HUB_DIAMETER`` across around a hole ``PIN_DIAMETER + hub_clearance``
-    across, placed at the plate's center of mass. Centered by its bounding
+    across, placed at the plate's center of mass. On the hub's top stands a
+    bearing cone ``HUB_CONE_HEIGHT`` tall, from ``HUB_CONE_BASE_RADIUS`` at the
+    plate to ``HUB_CONE_TIP_RADIUS``, the hole through it: it narrows upward,
+    so it prints without supports, and on the table (flipped) the pointer
+    rests on the boss only by that narrow ring. Centered by its bounding
     box; ``pointer_hub_offset`` gives where the hub ends up.
 
     Raises ``ValueError`` naming the parameter for an unknown style, a size
@@ -344,8 +359,9 @@ def roulette_pin(
 
     A cap ``PIN_CAP_DIAMETER`` across and ``PIN_CAP_HEIGHT`` thick, and a
     shaft ``PIN_DIAMETER`` across, ``pin_shaft_length(pointer_thickness,
-    end_play)`` long, with a chamfered tip. Through the hub and into the
-    boss, it leaves the pointer ``end_play`` to spin; the cap, wider than the
+    end_play)`` long, with a ``PIN_TIP_CHAMFER`` tip. Through the hub, its
+    cone, and into the ``BOSS_HOLE_DIAMETER + pin_fit`` boss hole by hand (a drop
+    of glue fixes it), it leaves the pointer ``end_play`` to spin; the cap, wider than the
     hub's hole, keeps it from lifting off.
 
     Raises ``ValueError`` naming the parameter for a size that is not finite
@@ -358,9 +374,9 @@ def roulette_pin(
     shaft = pin_shaft_length(pointer_thickness, end_play)
     radius = PIN_DIAMETER / 2
     cap = Solid.make_cylinder(PIN_CAP_DIAMETER / 2, PIN_CAP_HEIGHT)
-    straight = Pos(0, 0, PIN_CAP_HEIGHT) * Solid.make_cylinder(radius, shaft - _PIN_CHAMFER)
-    tip = Pos(0, 0, PIN_CAP_HEIGHT + shaft - _PIN_CHAMFER) * Solid.make_cone(
-        radius, radius - _PIN_CHAMFER, _PIN_CHAMFER
+    straight = Pos(0, 0, PIN_CAP_HEIGHT) * Solid.make_cylinder(radius, shaft - PIN_TIP_CHAMFER)
+    tip = Pos(0, 0, PIN_CAP_HEIGHT + shaft - PIN_TIP_CHAMFER) * Solid.make_cone(
+        radius, radius - PIN_TIP_CHAMFER, PIN_TIP_CHAMFER
     )
     return _single_solid(cap.fuse(straight, tip).clean(), "roulette_pin")
 
@@ -372,9 +388,10 @@ def roulette_assembly(style: str = "cluster", angle: float = 0.0) -> list[tuple[
     """Every part of a default roulette as it sits on the table.
 
     ``(name, solid, color)`` for the base, a wedge on each pocket floor
-    (``SECTOR_LAYOUT``), the pointer resting on the boss with its tip turned
-    ``angle`` degrees clockwise from north, and the pin, cap up, through the
-    hub. Colors are the print colors (``VARIETAL_COLOR``, ``BASE_COLOR``).
+    (``SECTOR_LAYOUT``), the pointer flipped (cone down) resting on the boss
+    by its cone's narrow ring, its tip turned ``angle`` degrees clockwise from
+    north, and the pin, cap up, through the hub, its cap ``DEFAULT_END_PLAY``
+    over the pointer. Colors are the print colors (``VARIETAL_COLOR``, ``BASE_COLOR``).
     """
     if style not in POINTER_STYLES:
         _check_pointer(style, DEFAULT_POINTER_LENGTH, DEFAULT_POINTER_THICKNESS, DEFAULT_HUB_CLEARANCE)
@@ -391,9 +408,12 @@ def roulette_assembly(style: str = "cluster", angle: float = 0.0) -> list[tuple[
     pointer = _pointer_at_hub(
         style, DEFAULT_POINTER_LENGTH, DEFAULT_POINTER_THICKNESS, DEFAULT_HUB_CLEARANCE
     )
-    parts.append(("pointer", Pos(0, 0, boss_top) * Rot(0, 0, 90 - angle) * pointer, BASE_COLOR))
+    # Flipped about x (the tip stays at +x): the cone's narrow end on the boss.
+    pointer_top = boss_top + HUB_CONE_HEIGHT + DEFAULT_POINTER_THICKNESS
+    flipped = Pos(0, 0, pointer_top) * pointer.rotate(Axis.X, 180)
+    parts.append(("pointer", Rot(0, 0, 90 - angle) * flipped, BASE_COLOR))
     # Pin flipped cap up, its cap end_play over the pointer.
-    cap_bottom = boss_top + DEFAULT_POINTER_THICKNESS + DEFAULT_END_PLAY
+    cap_bottom = pointer_top + DEFAULT_END_PLAY
     pin = Pos(0, 0, cap_bottom + PIN_CAP_HEIGHT) * roulette_pin().rotate(Axis.X, 180)
     parts.append(("pin", pin, BASE_COLOR))
     return parts
