@@ -10,6 +10,7 @@ trimesh = pytest.importorskip("trimesh", reason=CAD_REASON)
 from build123d import Axis, Solid  # noqa: E402
 
 from acequias.cad.channel import (  # noqa: E402
+    CANAL_HOLE_DIAMETER,
     CAP_DIAMETER,
     FIT_TOLERANCE,
     FLOODGATE_FIN_THICKNESS,
@@ -266,6 +267,8 @@ def test_neighbor_grooves_meet_without_a_step(
 def test_hole_constants():
     assert HOLE_DIAMETER == 4
     assert HOLE_DEPTH == 2
+    # #243: the peg barely went into a 4.0 mm canal hole; the cluster keeps 4.0.
+    assert CANAL_HOLE_DIAMETER == 4.3
 
 
 @pytest.mark.parametrize("kind", CANALS)
@@ -290,9 +293,9 @@ def _ring(cx, cy, radius, n=36):
 def test_hole_and_cap_fit_on_the_top_face(kind, side, clearance):
     piece = _piece(kind, side=side, clearance=clearance)
     cx, cy = token_hole_center(kind, side, clearance)
-    r = HOLE_DIAMETER / 2
+    r = CANAL_HOLE_DIAMETER / 2
     bottom = HEIGHT - HOLE_DEPTH
-    # The hole: round, flat-bottomed, HOLE_DIAMETER x HOLE_DEPTH.
+    # The hole: round, flat-bottomed, CANAL_HOLE_DIAMETER x HOLE_DEPTH.
     assert not _solid(piece, cx, cy, bottom + 0.1)
     assert _solid(piece, cx, cy, bottom - 0.1)
     for x, y in _ring(cx, cy, r - 0.1, 12):
@@ -362,14 +365,14 @@ def test_hole_too_close_to_the_groove_is_rejected():
 
 
 def test_floodgate_constants():
-    assert FLOODGATE_THICKNESS == 4.0
+    assert FLOODGATE_THICKNESS == 8.0
     assert FLOODGATE_FIN_THICKNESS == 1.6
     assert FLOODGATE_HEIGHT == 10.5
 
 
 def test_floodgate_bounding_box_at_defaults():
     bb = floodgate().bounding_box()
-    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((5.70, 4.00, 10.50), abs=TOL)
+    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((5.70, 8.00, 10.50), abs=TOL)
     assert bb.min.Z == pytest.approx(0, abs=TOL)
     assert (bb.min.X + bb.max.X, bb.min.Y + bb.max.Y) == pytest.approx((0, 0), abs=TOL)
 
@@ -377,8 +380,8 @@ def test_floodgate_bounding_box_at_defaults():
 def test_floodgate_is_an_inverted_t_with_a_centered_grip_plate():
     gate = floodgate()
     assert len(gate.solids()) == 1
-    # Base: 4.0 x 1.5; plate: the middle 1.6 mm of y, z 1.5 to 10.5.
-    assert gate.volume == pytest.approx(5.7 * (4.0 * 1.5 + 1.6 * 9.0), rel=1e-6)
+    # Base: 8.0 x 1.5; plate: the middle 1.6 mm of y, z 1.5 to 10.5.
+    assert gate.volume == pytest.approx(5.7 * (8.0 * 1.5 + 1.6 * 9.0), rel=1e-6)
     for z in (2.0, 6.0, 10.4):
         assert _solid(gate, 0, 0, z)
         assert _solid(gate, 2.8, 0.75, z)
@@ -386,8 +389,9 @@ def test_floodgate_is_an_inverted_t_with_a_centered_grip_plate():
         assert not _solid(gate, 0, 0.85, z)
         assert not _solid(gate, 0, -0.85, z)
     # Both lips of the T's foot.
-    assert _solid(gate, 0, 1.9, 0.75)
-    assert _solid(gate, 0, -1.9, 0.75)
+    assert _solid(gate, 0, 3.9, 0.75)
+    assert _solid(gate, 0, -3.9, 0.75)
+    assert not _solid(gate, 0, 3.9, 1.6)
     assert not _solid(gate, 0, 0, 10.55)
 
 
@@ -405,6 +409,22 @@ def test_floodgate_follows_its_parameters():
     bb = gate.bounding_box()
     assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((4.6, 1.5, 4.0), abs=TOL)
     assert gate.volume == pytest.approx(4.6 * (1.5 * 1.2 + 1.0 * 2.8), rel=1e-6)
+
+
+@pytest.mark.parametrize("kind", CANALS)
+def test_floodgate_seats_in_every_opening_of_every_canal(kind):
+    """#243: the longer foot (8 mm along the groove) still fits each spoke."""
+    piece = _piece(kind)
+    mids = edge_midpoints()
+    for direction in kind.edges(0):
+        mid = mids[direction]
+        ux, uy = _unit(mid)
+        angle = math.degrees(math.atan2(uy, ux)) - 90  # the gate's +y outward
+        inner = math.hypot(*mid) - FLOODGATE_THICKNESS / 2
+        gate = floodgate().rotate(Axis.Z, angle).translate(
+            (inner * ux, inner * uy, HEIGHT - GROOVE_DEPTH)
+        )
+        assert _intersection_volume(piece, gate) < 0.001, direction
 
 
 def test_floodgate_seated_in_the_e_opening_fits():
@@ -460,7 +480,7 @@ def test_floodgate_seated_in_the_e_opening_fits():
         ({"fin_thickness": 0.7}, "fin_thickness"),
         ({"fin_thickness": 0}, "fin_thickness"),
         ({"fin_thickness": NAN}, "fin_thickness"),
-        ({"fin_thickness": 4.1}, "fin_thickness"),  # thicker than the base
+        ({"fin_thickness": 8.1}, "fin_thickness"),  # thicker than the base
         ({"height": 2.2}, "height"),  # fin 0.7 mm above the base
         ({"height": 0}, "height"),
         ({"height": INF}, "height"),
@@ -483,13 +503,13 @@ def test_floodgate_is_printed_on_its_side():
 
     gate = build_piece("floodgate")
     bb = gate.bounding_box()
-    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((10.50, 4.00, 5.70), abs=TOL)
+    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((10.50, 8.00, 5.70), abs=TOL)
     assert bb.min.Z == pytest.approx(0, abs=TOL)
     assert (bb.min.X + bb.max.X, bb.min.Y + bb.max.Y) == pytest.approx((0, 0), abs=TOL)
     assert gate.volume == pytest.approx(floodgate().volume, rel=1e-6)
     # The whole T profile lies on the bed.
     bed = sum(f.area for f in gate.faces() if f.normal_at().Z < -0.999)
-    assert bed == pytest.approx(4.0 * 1.5 + 1.6 * 9.0, rel=1e-6)
+    assert bed == pytest.approx(8.0 * 1.5 + 1.6 * 9.0, rel=1e-6)
 
 
 def test_printed_floodgate_needs_no_supports():
@@ -604,14 +624,14 @@ def _tile_volume():
 
 
 def _hole_volume():
-    return math.pi * (HOLE_DIAMETER / 2) ** 2 * HOLE_DEPTH
+    return math.pi * (CANAL_HOLE_DIAMETER / 2) ** 2 * HOLE_DEPTH
 
 
 def test_straight_stl_volume(tmp_path):
     mesh = _export_and_load(_piece(PieceKind.STRAIGHT), tmp_path, "straight")
     flat_to_flat = SIDE * math.sqrt(3)
     expected = _tile_volume() - GROOVE_WIDTH * GROOVE_DEPTH * flat_to_flat - _hole_volume()
-    assert expected == pytest.approx(2385.9, abs=0.1)
+    assert expected == pytest.approx(2382.0, abs=0.1)
     assert mesh.volume == pytest.approx(expected, rel=0.005)
 
 
@@ -625,7 +645,7 @@ def test_other_canal_volumes_lose_more_than_one_spoke(kind, tmp_path):
 def test_floodgate_stl_is_closed(tmp_path):
     mesh = _export_and_load(floodgate(), tmp_path, "floodgate")
     _assert_closed_single_body(mesh)
-    assert tuple(mesh.extents) == pytest.approx((5.70, 4.00, 10.50), abs=TOL)
+    assert tuple(mesh.extents) == pytest.approx((5.70, 8.00, 10.50), abs=TOL)
 
 
 def test_owner_token_stl_is_closed_with_its_bounding_box(tmp_path):
