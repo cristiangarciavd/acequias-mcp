@@ -362,33 +362,39 @@ def test_hole_too_close_to_the_groove_is_rejected():
 
 
 def test_floodgate_constants():
-    assert FLOODGATE_THICKNESS == 3.0
+    assert FLOODGATE_THICKNESS == 4.0
     assert FLOODGATE_FIN_THICKNESS == 1.6
-    assert FLOODGATE_HEIGHT == 7.0
+    assert FLOODGATE_HEIGHT == 10.5
 
 
 def test_floodgate_bounding_box_at_defaults():
     bb = floodgate().bounding_box()
-    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((5.70, 3.00, 7.00), abs=TOL)
+    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((5.70, 4.00, 10.50), abs=TOL)
     assert bb.min.Z == pytest.approx(0, abs=TOL)
     assert (bb.min.X + bb.max.X, bb.min.Y + bb.max.Y) == pytest.approx((0, 0), abs=TOL)
 
 
-def test_floodgate_is_an_l_with_the_fin_on_the_outer_face():
+def test_floodgate_is_an_inverted_t_with_a_centered_grip_plate():
     gate = floodgate()
     assert len(gate.solids()) == 1
-    # Base: 3.0 x 1.5; fin: the outer (+y) 1.6 mm, z 1.5 to 7.0.
-    assert gate.volume == pytest.approx(5.7 * (3.0 * 1.5 + 1.6 * 5.5), rel=1e-6)
-    fin_y = 1.5 - 1.6 / 2
-    inner_y = -1.5 + (3.0 - 1.6) / 2
-    for z in (2.0, 4.0, 6.9):
-        assert _solid(gate, 0, fin_y, z)
-        assert _solid(gate, 2.8, 1.45, z)
-        assert not _solid(gate, 0, inner_y, z)
-        assert not _solid(gate, 0, -0.1 - 0.05, z)
-        assert _solid(gate, 0, -0.1 + 0.05, z)
-    assert _solid(gate, 0, inner_y, 0.75)
-    assert not _solid(gate, 0, fin_y, 7.05)
+    # Base: 4.0 x 1.5; plate: the middle 1.6 mm of y, z 1.5 to 10.5.
+    assert gate.volume == pytest.approx(5.7 * (4.0 * 1.5 + 1.6 * 9.0), rel=1e-6)
+    for z in (2.0, 6.0, 10.4):
+        assert _solid(gate, 0, 0, z)
+        assert _solid(gate, 2.8, 0.75, z)
+        assert _solid(gate, -2.8, -0.75, z)
+        assert not _solid(gate, 0, 0.85, z)
+        assert not _solid(gate, 0, -0.85, z)
+    # Both lips of the T's foot.
+    assert _solid(gate, 0, 1.9, 0.75)
+    assert _solid(gate, 0, -1.9, 0.75)
+    assert not _solid(gate, 0, 0, 10.55)
+
+
+def test_floodgate_grip_stands_high_and_thick_enough_to_pick_up():
+    # #232: about 8 to 10 mm over the tile, at least 1.2 mm thick.
+    assert 8.0 <= FLOODGATE_HEIGHT - GROOVE_DEPTH <= 10.0
+    assert FLOODGATE_FIN_THICKNESS >= 1.2
 
 
 def test_floodgate_follows_its_parameters():
@@ -419,8 +425,9 @@ def test_floodgate_seated_in_the_e_opening_fits():
     assert gb.min.X == pytest.approx(apothem - thickness, abs=TOL)
     assert gb.min.Z == pytest.approx(HEIGHT - GROOVE_DEPTH, abs=TOL)
     assert gb.max.Z == pytest.approx(HEIGHT - GROOVE_DEPTH + FLOODGATE_HEIGHT, abs=TOL)
-    # The fin is on the outer side, above the tile.
-    assert _solid(gate, apothem - 0.1, 0, HEIGHT + 2)
+    # The grip plate is in the middle of the base, above the tile.
+    assert _solid(gate, apothem - thickness / 2, 0, HEIGHT + 2)
+    assert not _solid(gate, apothem - 0.1, 0, HEIGHT + 0.5)
     assert not _solid(gate, apothem - thickness + 0.1, 0, HEIGHT + 0.5)
     # tolerance of clearance to each groove wall.
     assert gb.max.Y == pytest.approx(GROOVE_WIDTH / 2 - tolerance, abs=TOL)
@@ -453,7 +460,7 @@ def test_floodgate_seated_in_the_e_opening_fits():
         ({"fin_thickness": 0.7}, "fin_thickness"),
         ({"fin_thickness": 0}, "fin_thickness"),
         ({"fin_thickness": NAN}, "fin_thickness"),
-        ({"fin_thickness": 3.1}, "fin_thickness"),  # thicker than the base
+        ({"fin_thickness": 4.1}, "fin_thickness"),  # thicker than the base
         ({"height": 2.2}, "height"),  # fin 0.7 mm above the base
         ({"height": 0}, "height"),
         ({"height": INF}, "height"),
@@ -471,18 +478,18 @@ def test_floodgate_minimums_are_allowed():
     floodgate(fin_thickness=FLOODGATE_THICKNESS)  # fin as thick as the base
 
 
-def test_floodgate_is_printed_on_its_outer_face():
+def test_floodgate_is_printed_on_its_side():
     from acequias.cad.pieces import build_piece
 
     gate = build_piece("floodgate")
     bb = gate.bounding_box()
-    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((5.70, 7.00, 3.00), abs=TOL)
+    assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((10.50, 4.00, 5.70), abs=TOL)
     assert bb.min.Z == pytest.approx(0, abs=TOL)
     assert (bb.min.X + bb.max.X, bb.min.Y + bb.max.Y) == pytest.approx((0, 0), abs=TOL)
     assert gate.volume == pytest.approx(floodgate().volume, rel=1e-6)
-    # The whole flush outer face (5.70 x 7.00) lies on the bed.
+    # The whole T profile lies on the bed.
     bed = sum(f.area for f in gate.faces() if f.normal_at().Z < -0.999)
-    assert bed == pytest.approx(5.7 * 7.0, rel=1e-6)
+    assert bed == pytest.approx(4.0 * 1.5 + 1.6 * 9.0, rel=1e-6)
 
 
 def test_printed_floodgate_needs_no_supports():
@@ -618,7 +625,7 @@ def test_other_canal_volumes_lose_more_than_one_spoke(kind, tmp_path):
 def test_floodgate_stl_is_closed(tmp_path):
     mesh = _export_and_load(floodgate(), tmp_path, "floodgate")
     _assert_closed_single_body(mesh)
-    assert tuple(mesh.extents) == pytest.approx((5.70, 3.00, 7.00), abs=TOL)
+    assert tuple(mesh.extents) == pytest.approx((5.70, 4.00, 10.50), abs=TOL)
 
 
 def test_owner_token_stl_is_closed_with_its_bounding_box(tmp_path):

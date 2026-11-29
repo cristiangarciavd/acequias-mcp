@@ -230,7 +230,7 @@ def test_lowest_point_goes_to_z_zero_for_a_raised_solid(tmp_path):
     _, shapes = _reload(export_plate(plate, {"gate": raised}, tmp_path / "raised.3mf"))
     box = shapes[0].bounding_box()
     assert box.min.Z == pytest.approx(0.0, abs=FLAT_TOLERANCE)
-    assert box.max.Z == pytest.approx(3.0, abs=FLAT_TOLERANCE)
+    assert box.max.Z == pytest.approx(5.7, abs=FLAT_TOLERANCE)  # printed on its side
 
 
 def _hex_plate(count):

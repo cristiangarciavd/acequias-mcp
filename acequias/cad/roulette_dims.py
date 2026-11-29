@@ -83,8 +83,9 @@ DEFAULT_WEDGE_CLEARANCE = 0.2
 DEFAULT_WEDGE_THICKNESS = 1.6
 """Thickness in mm of a wedge, so the ridges stand 0.4 mm over it."""
 
-WEDGE_INITIALS_HEIGHT = 0.8
-"""How far in mm the initials stand over the wedge."""
+WEDGE_INITIALS_DEPTH = 0.5
+"""How deep in mm the initials are debossed into the wedge's top, so the
+spinning pointer never catches on them (test print 3, #232)."""
 
 DEFAULT_POINTER_LENGTH = 150.0
 """Length in mm of the pointer, tail to tip: a little less than the diameter."""

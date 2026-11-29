@@ -21,7 +21,7 @@ from acequias.cad.roulette_dims import (
     SECTOR_COUNT,
     SECTOR_LAYOUT,
     VARIETAL_COLOR,
-    WEDGE_INITIALS_HEIGHT,
+    WEDGE_INITIALS_DEPTH,
     pin_shaft_length,
     roulette_entries,
     spread_sectors,
@@ -151,7 +151,7 @@ def test_wedges_sit_in_their_pockets_and_the_pointer_and_pin_clear_everything():
     base = parts.pop("base")
     pointer, pin = parts.pop("pointer"), parts.pop("pin")
     assert len(parts) == SECTOR_COUNT
-    letters_top = BASE_FLOOR + 1.6 + WEDGE_INITIALS_HEIGHT
+    letters_top = BASE_FLOOR + 1.6  # debossed: nothing over the wedge's top
     for name, wedge in parts.items():
         assert base.intersect(wedge) is None or base.intersect(wedge).volume < 1e-3, name
         assert wedge.bounding_box().max.Z == pytest.approx(letters_top, abs=1e-3)
@@ -173,7 +173,8 @@ def test_wedges_sit_in_their_pockets_and_the_pointer_and_pin_clear_everything():
 
 @cad
 @pytest.mark.parametrize("varietal", list(dict.fromkeys(SECTOR_LAYOUT)))
-def test_wedge_initials_stay_inside_the_wedge(varietal):
+def test_wedge_initials_are_debossed_and_nothing_rises_over_the_top(varietal):
+    """#232: the pointer must never catch on the initials."""
     from acequias.cad.markers import VARIETAL_INITIALS
     from acequias.cad.roulette import roulette_wedge
     from acequias.cad.roulette_dims import wedge_box
@@ -182,9 +183,12 @@ def test_wedge_initials_stay_inside_the_wedge(varietal):
     box = wedge.bounding_box()
     width, depth = wedge_box(DEFAULT_ROULETTE_DIAMETER, 0.2)
     assert (box.size.X, box.size.Y) == (pytest.approx(width), pytest.approx(depth))
-    assert box.size.Z == pytest.approx(1.6 + WEDGE_INITIALS_HEIGHT)
-    letters = [f for f in wedge.faces() if f.center().Z > 1.6 + WEDGE_INITIALS_HEIGHT - 1e-6]
-    assert letters, VARIETAL_INITIALS[varietal]
+    assert box.min.Z == pytest.approx(0, abs=1e-6)
+    assert box.max.Z == pytest.approx(1.6, abs=1e-6)
+    assert all(v.Z <= 1.6 + 1e-6 for v in wedge.vertices())
+    floors = [f for f in wedge.faces() if abs(f.center().Z - (1.6 - WEDGE_INITIALS_DEPTH)) < 1e-6]
+    assert floors, VARIETAL_INITIALS[varietal]
+    assert 0.4 <= WEDGE_INITIALS_DEPTH <= 0.6
     plate_top = [f for f in wedge.faces() if abs(f.center().Z - 1.6) < 1e-6 and f.area > 100]
     assert len(plate_top) == 1  # the letters sit inside the top face, not across its edge
 
@@ -198,9 +202,9 @@ def test_initials_stand_radially_and_are_not_mirrored(varietal):
     from acequias.cad.roulette import _wedge_on_axis
 
     wedge = _wedge_on_axis(varietal, DEFAULT_ROULETTE_DIAMETER, 0.2, 1.6)
-    top = 1.6 + WEDGE_INITIALS_HEIGHT
+    floor = 1.6 - WEDGE_INITIALS_DEPTH
     letters = sorted(
-        (f.bounding_box() for f in wedge.faces() if abs(f.center().Z - top) < 1e-6),
+        (f.bounding_box() for f in wedge.faces() if abs(f.center().Z - floor) < 1e-6),
         key=lambda box: box.min.X,
     )
     assert len(letters) == 2

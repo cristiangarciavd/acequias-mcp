@@ -8,8 +8,8 @@ their variants:
   ``hex_tile`` (decorative relief comes after the MVP), so the four are
   identical
 - ``"canal"``: a canal ``PieceKind`` (not the floodgate), ``canal_piece``
-- ``"floodgate"``: no variant, ``floodgate`` laid on its flush outer face
-  (``printed_floodgate``), so it needs no supports
+- ``"floodgate"``: no variant, ``floodgate`` laid on its side, the T
+  profile down (``printed_floodgate``), so it needs no supports
 - ``"owner_token"``: no variant, ``owner_token``
 - ``"grape_cluster"``: no variant, ``grape_cluster``
 - ``"debt_token"``: the token value, 1, 2, 5 or 10, ``debt_token``
@@ -69,15 +69,13 @@ def _canal(kind: PieceKind, **params: Any) -> Solid:
 
 
 def printed_floodgate(**params: Any) -> Solid:
-    """``floodgate(**params)`` as printed: lying on its flush outer face.
+    """``floodgate(**params)`` as printed: lying on its side.
 
-    The outer face (``+y`` in ``floodgate``) goes down onto the bed, so the
-    fin lies flat and its layers run along its height. The plate outline is
-    ``groove_width - 2 * tolerance`` in ``x`` by ``height`` in ``y``, the
-    print is ``thickness`` high, bottom on ``z = 0``, centered at
-    ``x = y = 0``.
+    One side face (the whole inverted-T profile) goes down onto the bed,
+    so nothing overhangs. The plate outline is ``height`` in ``x`` by ``thickness`` in ``y``, the print is ``groove_width - 2 *
+    tolerance`` high, bottom on ``z = 0``, centered at ``x = y = 0``.
     """
-    gate = floodgate(**params).rotate(Axis.X, -90)
+    gate = floodgate(**params).rotate(Axis.Y, -90)
     box = gate.bounding_box()
     return gate.translate(
         (-(box.min.X + box.max.X) / 2, -(box.min.Y + box.max.Y) / 2, -box.min.Z)

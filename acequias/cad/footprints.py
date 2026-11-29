@@ -6,12 +6,12 @@ covers on the print plate, for ``acequias.plate.layout_plates``:
 
 - ``"terrain"`` and ``"canal"``: ``HexFootprint(side - 2 * clearance / sqrt(3))``,
   the hex outline shrunk by ``clearance`` on every edge
-- ``"floodgate"``: ``RectFootprint(groove_width - 2 * tolerance, height)``,
-  the gate lying on its flush outer face, as it is printed
+- ``"floodgate"``: ``RectFootprint(height, thickness)``, the gate lying on
+  its side (the inverted-T profile), as it is printed
 - ``"owner_token"``: ``CircleFootprint(cap_diameter)``
 - ``"grape_cluster"``: ``CircleFootprint(base_diameter)``
 - ``"debt_token"``: ``CircleFootprint(diameter)``
-- ``"qr_plate"``: ``RectFootprint(size, size + label_band)``
+- ``"qr_plate"``: ``RectFootprint(size, size)``
 - ``"vineyard_cluster"``: ``RectFootprint(base_diameter, 0.75 * base_diameter)``,
   the round cluster cut by its two flat sides (``CLUSTER_FLAT_RATIO``)
 - ``"bodega_token"``: ``CircleFootprint(base_diameter)``
@@ -71,9 +71,10 @@ def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> F
         clearance = _size(piece_type, params, "clearance")
         return HexFootprint(side - 2 * clearance / SQRT3)
     if piece_type == "floodgate":
-        groove_width = _size(piece_type, params, "groove_width")
-        tolerance = _size(piece_type, params, "tolerance")
-        return RectFootprint(groove_width - 2 * tolerance, _size(piece_type, params, "height"))
+        # Printed on its side: the T profile, height by thickness.
+        return RectFootprint(
+            _size(piece_type, params, "height"), _size(piece_type, params, "thickness")
+        )
     if piece_type == "owner_token":
         return CircleFootprint(_size(piece_type, params, "cap_diameter"))
     if piece_type == "grape_cluster":
@@ -82,7 +83,7 @@ def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> F
         return CircleFootprint(_size(piece_type, params, "diameter"))
     if piece_type == "qr_plate":
         size = _size(piece_type, params, "size")
-        return RectFootprint(size, size + _size(piece_type, params, "label_band"))
+        return RectFootprint(size, size)
     if piece_type == "vineyard_cluster":
         base = _size(piece_type, params, "base_diameter")
         return RectFootprint(base, CLUSTER_FLAT_RATIO * base)

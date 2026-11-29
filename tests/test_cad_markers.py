@@ -208,16 +208,20 @@ def test_vineyard_cluster_prints_for_every_varietal(built, name):
 
 
 @cad
-def test_vineyard_cluster_stands_on_its_small_center_foot(built):
+@pytest.mark.parametrize("varietal", [v.name for v in Varietal])
+def test_vineyard_cluster_stands_on_a_wide_flat_foot(built, varietal):
     from acequias.cad.markers import CLUSTER_FOOT_DIAMETER
 
-    _, mesh = built("MALBEC")
+    _, mesh = built(varietal)
     bottom = (mesh.face_normals[:, 2] < -0.99) & (mesh.triangles_center[:, 2] < 0.001)
     contact = mesh.area_faces[bottom].sum()
     assert contact == pytest.approx(math.pi * (CLUSTER_FOOT_DIAMETER / 2) ** 2, rel=0.02)
     rho = (mesh.vertices[:, 0] ** 2 + mesh.vertices[:, 1] ** 2) ** 0.5
     on_bed = mesh.vertices[:, 2] < 0.001
     assert rho[on_bed].max() == pytest.approx(CLUSTER_FOOT_DIAMETER / 2, abs=0.01)
+    # Test print 3 (#232): the old 5 mm foot tipped over; the contact must be
+    # at least three times its area.
+    assert contact > 3 * math.pi * 2.5**2
 
 
 @cad

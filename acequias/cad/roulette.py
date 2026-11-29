@@ -4,7 +4,7 @@
   with one pocket per sector (``SECTOR_COUNT``), separated by raised ridges inside a raised rim, and a
   central boss with a hole for the pin
 - ``roulette_wedge(varietal)``: one colored wedge that fits a pocket (with
-  ``clearance`` on every side), the varietal's initials raised on top,
+  ``clearance`` on every side), the varietal's initials debossed in its top,
   standing radially (bottoms toward the center), read from outside the rim. Printed one plate per color and glued in
 - ``roulette_pointer(style)``: a flat pointer, ``"cluster"``, ``"bottle"`` or
   ``"arrow"`` (``POINTER_STYLES``), with its hub ring at the computed center
@@ -71,7 +71,7 @@ from acequias.cad.roulette_dims import (
     SECTOR_LAYOUT,
     VARIETAL_COLOR,
     BASE_COLOR,
-    WEDGE_INITIALS_HEIGHT,
+    WEDGE_INITIALS_DEPTH,
     pin_shaft_length,
     pocket_radii,
     wedge_outline,
@@ -171,9 +171,10 @@ def _wedge_on_axis(varietal: Varietal, diameter: float, clearance: float, thickn
     faces = text_faces(VARIETAL_INITIALS[varietal], _FONT_SHARE * width)
     # Letters stand radially: bottoms toward the center, tops toward the rim,
     # read from outside the rim. Only moved, never turned or mirrored.
-    placed = [Pos(0, radius, thickness) * face for face in faces]
-    letters = extrude(placed, WEDGE_INITIALS_HEIGHT)
-    return _single_solid(plate.fuse(letters).clean(), "roulette_wedge")
+    # Debossed: cut from WEDGE_INITIALS_DEPTH under the top up past it.
+    placed = [Pos(0, radius, thickness - WEDGE_INITIALS_DEPTH) * face for face in faces]
+    letters = extrude(placed, WEDGE_INITIALS_DEPTH + 1.0)
+    return _single_solid(plate.cut(letters).clean(), "roulette_wedge")
 
 
 def roulette_wedge(
@@ -186,21 +187,21 @@ def roulette_wedge(
 
     The pocket's outline shrunk by ``clearance`` on every side,
     ``thickness`` thick, with the varietal's initials (``VARIETAL_INITIALS``,
-    the bundled font) raised ``WEDGE_INITIALS_HEIGHT`` on top, their tops toward
+    the bundled font) debossed ``WEDGE_INITIALS_DEPTH`` into its top, their tops toward
     the wide end (the rim), never mirrored. Its axis runs
     along ``y``, the wide end at ``+y``; the bounding box is ``wedge_box``.
 
     Raises ``ValueError`` naming the parameter for a varietal that is not a
     ``Varietal``, a size that is not finite or not above 0, a diameter
     outside the allowed range, a clearance outside 0 to ``MAX_FIT``, or a thickness
-    under 0.8 mm or over ``POCKET_DEPTH``.
+    that leaves under 0.8 mm below the initials or is over ``POCKET_DEPTH``.
     """
     if not isinstance(varietal, Varietal):
         raise ValueError(f"varietal must be a Varietal, got {varietal!r}")
     _check_diameter(wheel_diameter)
     _check_fit("clearance", clearance)
     _check_size("thickness", thickness)
-    _check_range("thickness", thickness, 0.8, POCKET_DEPTH)
+    _check_range("thickness", thickness, WEDGE_INITIALS_DEPTH + 0.8, POCKET_DEPTH)
     return _centered(_wedge_on_axis(varietal, wheel_diameter, clearance, thickness))
 
 

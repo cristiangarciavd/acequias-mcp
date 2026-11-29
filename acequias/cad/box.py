@@ -91,7 +91,7 @@ from acequias.cad.piece_set import (
     FLOODGATES_IN_SET,
     OWNER_PEGS_PER_PLAYER,
 )
-from acequias.cad.qr_plate import DEFAULT_QR_LABEL_BAND, DEFAULT_QR_SIZE
+from acequias.cad.qr_plate import DEFAULT_QR_SIZE
 from acequias.cad.roulette_dims import DEFAULT_ROULETTE_DIAMETER
 from acequias.cad.text import text_faces
 from acequias.cad.tokens import _check_size, _single_solid
@@ -368,7 +368,7 @@ def qr_spot_size() -> tuple[float, float]:
     """Inside size in mm of one QR spot: the QR plate and ``QR_SPOT_CLEARANCE`` each side."""
     return (
         DEFAULT_QR_SIZE + 2 * QR_SPOT_CLEARANCE,
-        DEFAULT_QR_SIZE + DEFAULT_QR_LABEL_BAND + 2 * QR_SPOT_CLEARANCE,
+        DEFAULT_QR_SIZE + 2 * QR_SPOT_CLEARANCE,
     )
 
 
