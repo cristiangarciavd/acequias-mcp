@@ -168,7 +168,7 @@ async def test_every_field_has_a_description_and_every_size_a_default_in_mm():
                 assert (field["minimum"], field["maximum"]) == LARGE[name], (piece_type, name)
             else:
                 assert name in {"type", "terrain", "kind", "value", "language", "varietal", "part",
-                                "style"}, (
+                                "style", "players"}, (
                     piece_type, name
                 )
     assert shapes["terrain"]["properties"]["terrain"]["enum"] == TERRAINS
