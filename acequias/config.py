@@ -416,7 +416,8 @@ class Preset:
     ``bodega_min_reds`` distinct red and ``bodega_min_whites`` distinct
     white varietals (``Varietal.is_white``) and at least
     ``bodega_min_vineyards`` vineyards, among the vineyards the player
-    planted (owner, #166), counted before the build; 0 turns a condition off. ``bodegas_per_player`` caps
+    holds (a watered third via their own canal, whoever planted it, #213;
+    ``acequias.flow.held_vineyards``), counted before the build; 0 turns a condition off. ``bodegas_per_player`` caps
     a player's bodegas (``None``: no cap). Blends and bodega buildings
     need vertex planting.
 

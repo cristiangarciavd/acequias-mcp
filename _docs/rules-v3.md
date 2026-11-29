@@ -144,8 +144,10 @@ scores once (a vineyard may count for several):
 ### Bodega building
 
 Once per game you may use an action to **build a bodega**: put your bodega token on a
-free corner where you could plant a vineyard. You need **2 different red and 1
-white** varietal (Torrontés, Chardonnay) among the vineyards you planted. The bodega
+free corner where you could plant a vineyard. At that moment your canals must be
+watering **2 different red and 1 white** varietal (Torrontés, Chardonnay): count the
+vineyards where you own at least one watered third, whoever planted them, as they are
+on the board when you build (the same test as the cortes). The bodega
 is worth **12 points**, split in thirds like a vineyard (4 per watered third, for each
 canal owner). It has no varietal and is never moved or resown.
 

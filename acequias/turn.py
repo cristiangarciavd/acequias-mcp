@@ -141,7 +141,7 @@ from acequias.config import (
     VarietalRules,
 )
 from acequias.config import preset as shipped_preset
-from acequias.flow import _watered, can_plant, plantable_spots
+from acequias.flow import _watered, can_plant, held_vineyards, plantable_spots
 from acequias.hex import Direction, Hex, Vertex
 from acequias.model import (
     ROTATIONS,
@@ -993,16 +993,18 @@ def can_build_bodega(board: Board, player: str, preset: Preset) -> bool:
     """Whether ``player`` meets the bodega building requirement now (#166), wherever they build.
 
     Needs ``Preset.bodega_building`` and fewer bodegas than
-    ``bodegas_per_player``; then, among the vineyards the player planted,
-    at least ``bodega_min_vineyards`` vineyards, ``bodega_min_reds``
-    distinct red and ``bodega_min_whites`` distinct white varietals.
+    ``bodegas_per_player``; then, among the vineyards the player holds
+    now (``acequias.flow.held_vineyards``: at least one watered third via
+    their own canal, whoever planted it, #213), at least
+    ``bodega_min_vineyards`` vineyards, ``bodega_min_reds`` distinct red and
+    ``bodega_min_whites`` distinct white varietals.
     """
     if not preset.bodega_building:
         return False
     cap = preset.bodegas_per_player
     if cap is not None and sum(1 for b in board.bodegas if b.owner == player) >= cap:
         return False
-    counted = [v.varietal for v in board.planted if v.owner == player]
+    counted = [v.varietal for v in held_vineyards(board, player)]
     if len(counted) < preset.bodega_min_vineyards:
         return False
     whites = {v for v in counted if v.is_white}
