@@ -489,9 +489,8 @@ const cortes=vars=>CORTES.reduce((a,[c,p])=>a+(c.every(x=>vars.has(x))?p:0),0);
     d.insertAdjacentHTML("beforeend",`<p>${st.text}</p><div class="sc">${line}</div>`);box.appendChild(d);});})();
 
 /* Cover illustration: final state of the example on a longer strip */
-(()=>{const s=document.getElementById("coverStrip");const st={river:RIV,canals:[{h:[1,1],o:["W","SW","SE"],p:"p1"},{h:[0,2],o:["W","E"],p:"p2"},{h:[1,2],o:["NW","NE"],p:"p1"},{h:[0,3],o:["W","E"],p:"p2"},{h:[2,1],o:["SW","E"],p:"p1"},{h:[-1,4],o:["W","NE"],p:"p2"}],
-  gates:[{h:[2,1],d:"E"}],vines:[{hx:[[0,2],[1,1],[1,2]],v:"Malbec",by:"p2"},{hx:[[1,1],[2,1],[1,2]],v:"Torrontés",by:"p1"},{hx:[[0,2],[1,2],[0,3]],v:"Chardonnay",by:"p2"},{hx:[[1,2],[2,1],[2,2]],v:"Cabernet Franc",by:"p1"}]};
-  drawBoard(s,st,{R:34,cols:6});})();
+(()=>{const st={river:RIV,canals:[],gates:[],vines:[],debt:{p1:0,p2:0}};STEPS.forEach(x=>x.do(st));
+  drawBoard(document.getElementById("coverStrip"),st,{R:34,cols:6});})();
 
 /* Varietals */
 (()=>{const w=document.getElementById("wheel");const sectors=VAR.flatMap(x=>Array(x.s).fill(x));const n=sectors.length;

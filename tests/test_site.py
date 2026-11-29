@@ -205,3 +205,13 @@ def test_end_lists_the_safety_net_round_cap():
         p = preset(mode)
         assert {n: 2 * r for n, r in p.rounds.items()} == (
             {2: 20, 3: 30, 4: 24, 5: 20} if mode is Mode.NORMAL else {2: 12, 3: 12})
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_cover_strip_replays_the_example_steps(name):
+    html = _page(name)
+    start = html.index('document.getElementById("coverStrip")')
+    block = html[html.rindex("(()=>{", 0, start) : html.index("})();", start)]
+    assert "STEPS.forEach" in block and ".do(" in block
+    assert "canals:[]" in block and "vines:[]" in block
+    assert "h:[" not in block and "Cabernet" not in block
