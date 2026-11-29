@@ -16,7 +16,7 @@ from acequias.turn import (
 )
 from test_end_supply import ALL_PIECES, SUPPLY, TRIGGERS, filled, state, without
 from test_split_scoring import _tune
-from test_v3_turn import A_AND_B, D, EAST_OF_C, NORTH_OF_A, V3, Rigged, vineyard
+from test_v3_turn import A_AND_B, D, EAST_OF_C, NORTH_OF_A, V3, Rigged
 
 M, S, B = Varietal.MALBEC, Varietal.SYRAH, Varietal.BONARDA
 TWO_MALBEC = filled(without(ALL_PIECES, M, M))  # only the 2 Malbec pieces left
@@ -52,11 +52,8 @@ def test_a_failed_plant_after_no_spin_is_lost():
 
 
 def test_a_bodega_then_a_failed_plant_is_lost():
-    mine = (Varietal.CABERNET_SAUVIGNON, Varietal.MERLOT, Varietal.TORRONTES, Varietal.CHARDONNAY)
-    planted = filled(without(ALL_PIECES, M, M))
-    planted = tuple(vineyard(v.vertex, "p1", v.varietal) if v.varietal in mine else v
-                    for v in planted)
-    p = with_overrides(SUPPLY, bodega_building=True)
+    planted = filled(without(ALL_PIECES, M, M))  # p1's canals water 2+ reds and a Chardonnay
+    p = with_overrides(SUPPLY, bodega_building=True, bodega_min_whites=1)
     s = state(planted, preset=p, left=ActionsLeft(2, 1))
     s = act(s, "p1", BuildBodega(A_AND_B), Rigged())
     assert s.board.bodegas and s.actions_left == ActionsLeft(1, 1)
