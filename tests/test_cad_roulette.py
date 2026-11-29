@@ -26,7 +26,7 @@ from acequias.cad.roulette_dims import (
     roulette_entries,
     spread_sectors,
 )
-from acequias.config import ROULETTE_SECTORS
+from acequias.config import ROULETTE_SECTORS, V3_ROULETTE_SECTORS
 from acequias.model import Varietal
 from acequias.plate import CircleFootprint, RectFootprint
 from server.schemas import PlateEntryJSON
@@ -49,13 +49,16 @@ def _neighbours_match(colors):
 
 
 def test_layout_holds_the_config_sectors():
-    assert len(SECTOR_LAYOUT) == SECTOR_COUNT == len(ROULETTE_SECTORS) == 14
-    assert Counter(SECTOR_LAYOUT) == Counter(ROULETTE_SECTORS)
+    # The printed wheel is the Rules v3 one (#208: Merlot rare, Bonarda common).
+    assert len(SECTOR_LAYOUT) == SECTOR_COUNT == len(V3_ROULETTE_SECTORS) == 14
+    assert Counter(SECTOR_LAYOUT) == Counter(V3_ROULETTE_SECTORS)
+    assert Counter(SECTOR_LAYOUT)[Varietal.MERLOT] == 1
+    assert Counter(SECTOR_LAYOUT)[Varietal.BONARDA] == 2
 
 
 def test_layout_colors_violet_red_green_with_no_matching_neighbours():
     colors = _colors(SECTOR_LAYOUT)
-    assert Counter(colors) == {"violet": 5, "red": 5, "fluorescent_green": 4}
+    assert Counter(colors) == {"violet": 6, "red": 4, "fluorescent_green": 4}
     assert _neighbours_match(colors) == []
 
 
@@ -65,14 +68,12 @@ def test_same_varietal_never_sits_next_to_itself():
 
 
 def test_layout_follows_a_change_to_the_config_sectors():
-    # #208: Merlot down to one sector, Bonarda up to two.
+    # The v2 sectors (rare Bonarda, two Merlot) spread as well.
     sectors = list(ROULETTE_SECTORS)
-    sectors.remove(Varietal.MERLOT)
-    sectors.append(Varietal.BONARDA)
     layout = spread_sectors(sectors)
     assert Counter(layout) == Counter(sectors)
     colors = _colors(layout)
-    assert Counter(colors) == {"violet": 6, "red": 4, "fluorescent_green": 4}
+    assert Counter(colors) == {"violet": 5, "red": 5, "fluorescent_green": 4}
     assert _neighbours_match(colors) == []
 
 

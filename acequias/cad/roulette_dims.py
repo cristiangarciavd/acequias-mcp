@@ -5,7 +5,7 @@ pocket per sector, a colored wedge glued into each, a pointer, and a capped pin.
 module holds what the plate layout and the set counts need without
 build123d: the fixed sizes, the wedge's bounding box, the pointer's width,
 the sector layout (``SECTOR_LAYOUT``: the sectors of
-``acequias.config.ROULETTE_SECTORS`` with colors spread so no two
+``acequias.config.V3_ROULETTE_SECTORS`` with colors spread so no two
 neighbours match), and the ``build_plate`` entries (``roulette_entries()``, one plate per
 wedge color).
 
@@ -20,11 +20,11 @@ from collections.abc import Sequence
 from typing import Any
 
 from acequias.cad.piece_set import CLUSTER_COLORS
-from acequias.config import ROULETTE_SECTORS
+from acequias.config import V3_ROULETTE_SECTORS
 from acequias.model import Varietal
 
-SECTOR_COUNT = len(ROULETTE_SECTORS)
-"""Equal sectors on the wheel, as in ``acequias.config.ROULETTE_SECTORS``."""
+SECTOR_COUNT = len(V3_ROULETTE_SECTORS)
+"""Equal sectors on the wheel, as in ``acequias.config.V3_ROULETTE_SECTORS``."""
 
 SECTOR_ANGLE = 360.0 / SECTOR_COUNT
 """Angle of one sector, in degrees."""
@@ -194,8 +194,8 @@ def _interleave(wedges: list[Varietal]) -> list[Varietal]:
     return out
 
 
-SECTOR_LAYOUT: tuple[Varietal, ...] = spread_sectors(ROULETTE_SECTORS)
-"""The varietal of each wedge, clockwise from north: ``acequias.config.ROULETTE_SECTORS``
+SECTOR_LAYOUT: tuple[Varietal, ...] = spread_sectors(V3_ROULETTE_SECTORS)
+"""The varietal of each wedge, clockwise from north: ``acequias.config.V3_ROULETTE_SECTORS``
 spread by ``spread_sectors``, so it follows any change to the sectors there."""
 
 BASE_COLOR = "black"

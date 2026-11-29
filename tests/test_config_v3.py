@@ -84,3 +84,21 @@ def test_one_v3_game_ends_by_a_trigger(mode, n):
     final = play_one(rules, 182).final
     assert final.end_trigger in RULES_V3[mode].end_conditions
     assert final.round <= RULES_V3[mode].round_cap(n)
+
+
+def test_v3_roulette_makes_merlot_rare_and_v2_keeps_bonarda():
+    """#208: under Rules v3 Merlot and Cabernet Franc have 1 sector and 9 points, Bonarda 2 and 6;
+    the supply follows the sectors. Rules v2 keeps rare Bonarda (``ROULETTE_SECTORS``)."""
+    from acequias.config import ROULETTE_SECTORS, SHIPPED_POINTS, V3_ROULETTE_SECTORS
+    from acequias.model import Varietal as V
+
+    for p in RULES_V3.values():
+        assert p.roulette == V3_ROULETTE_SECTORS
+        assert p.roulette.count(V.MERLOT) == p.roulette.count(V.CABERNET_FRANC) == 1
+        assert all(p.roulette.count(v) == 2 for v in V if v not in (V.MERLOT, V.CABERNET_FRANC))
+        assert p.varietal_points[V.MERLOT] == 9 and p.varietal_points[V.BONARDA] == 6
+        assert p.supply_for(2)[V.MERLOT] == 1 and p.supply_for(2)[V.BONARDA] == 2
+    assert NORMAL_V3.supply_for(4)[V.MERLOT] == 1 and NORMAL_V3.supply_for(4)[V.BONARDA] == 3
+    for p in RULES_V2.values():
+        assert p.roulette == ROULETTE_SECTORS and p.varietal_points == SHIPPED_POINTS
+        assert p.roulette.count(V.BONARDA) == 1 and p.roulette.count(V.MERLOT) == 2

@@ -282,11 +282,35 @@ SHIPPED_POINTS: Mapping[Varietal, int] = MappingProxyType(
 scale 3 with a rare bonus of 1, so 6 for a common varietal and 7 for the
 rare Bonarda and Cabernet Franc."""
 
+V3_ROULETTE_SECTORS: tuple[Varietal, ...] = (
+    Varietal.MALBEC,
+    Varietal.MALBEC,
+    Varietal.CABERNET_SAUVIGNON,
+    Varietal.CABERNET_SAUVIGNON,
+    Varietal.SYRAH,
+    Varietal.SYRAH,
+    Varietal.BONARDA,
+    Varietal.BONARDA,
+    Varietal.TORRONTES,
+    Varietal.TORRONTES,
+    Varietal.CHARDONNAY,
+    Varietal.CHARDONNAY,
+    Varietal.MERLOT,
+    Varietal.CABERNET_FRANC,
+)
+"""The Rules v3 roulette's 14 equal sectors, in order: Merlot and Cabernet
+Franc are rare (one sector each), every other varietal has two (#208: Merlot,
+not Bonarda, is the second rarest varietal in Argentina). The Rules v2 and v1
+presets keep ``ROULETTE_SECTORS`` (rare Bonarda)."""
+
+V3_RARE_VARIETALS: tuple[Varietal, ...] = (Varietal.MERLOT, Varietal.CABERNET_FRANC)
+"""The Rules v3 rare varietals: one roulette sector each, 9 points (#208)."""
+
 V3_POINTS: Mapping[Varietal, int] = MappingProxyType(
-    {v: 9 if v in (Varietal.BONARDA, Varietal.CABERNET_FRANC) else 6 for v in SHIPPED_POINTS}
+    {v: 9 if v in V3_RARE_VARIETALS else 6 for v in SHIPPED_POINTS}
 )
 """Rules v3 vineyard values (#160): 6 for a common varietal, 9 for the rare
-Bonarda and Cabernet Franc, so each third of a split vineyard is a whole
+Merlot and Cabernet Franc (#208), so each third of a split vineyard is a whole
 number (``acequias.scoring``). Shipped with the rest of Rules v3 (#192)."""
 
 
@@ -1143,6 +1167,7 @@ def _v3(p: Preset) -> Preset:
         river_hexes_per_segment=RIVER_HEXES_PER_SEGMENT,
         bag_size={n: V3_BAG_PER_PLAYER * n for n in p.player_counts},
         varietal_points=V3_POINTS,
+        roulette=V3_ROULETTE_SECTORS,
         action_die=V3_DIE_FACES,
         varietal_bodega=False,
         blends=DEFAULT_BLENDS,

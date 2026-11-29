@@ -26,7 +26,7 @@ the most points when the game ends.
 | Floodgates | Small gates that close one opening of a canal; they come only from the action die |
 | Action die | Six faces: Floodgate, Release, Resow, Move, Good season, Drought (see [The action die](#1-roll-the-action-die-mandatory) and [`action-die.md`](action-die.md)) |
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
-| Vineyard supply | Shared vineyard pieces per varietal: 2 of each varietal with two roulette sectors and 1 of Bonarda and Cabernet Franc (14 in all), or 3 and 1 (20 in all) in Normal with 4 or 5 players |
+| Vineyard supply | Shared vineyard pieces per varietal: 2 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (14 in all), or 3 and 1 (20 in all) in Normal with 4 or 5 players |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
 | Debt tokens | Track what each player paid for bribes |
 
@@ -112,7 +112,7 @@ hexes.
 
 ### Split vineyard scoring
 
-A vineyard is worth **6** points, or **9** for the rarer Bonarda and Cabernet Franc.
+A vineyard is worth **6** points, or **9** for the rarer Merlot and Cabernet Franc.
 Its value is split in **thirds**, one third for each of the 3 hexes around its
 corner:
 
@@ -122,7 +122,7 @@ corner:
 
 A common vineyard pays 2 points per watered third; a rare one pays 3.
 
-**Example.** A Bonarda (9) sits between two of my watered canals and one watered
+**Example.** A Merlot (9) sits between two of my watered canals and one watered
 rival canal: I score 6 and the rival scores 3. If a floodgate dries my two canals, I
 score 0 and the rival still scores 3.
 
@@ -185,7 +185,7 @@ shared.
 
 ## Varietals and points
 
-The roulette has 14 equal sectors. Bonarda and Cabernet Franc have one sector each
+The roulette has 14 equal sectors. Merlot and Cabernet Franc have one sector each
 and are worth 9; the others have two each and are worth 6. Their print colors and
 short facts are on the [varietal fact card](varietals.md).
 
@@ -195,8 +195,8 @@ short facts are on the [varietal fact card](varietals.md).
 | Cabernet Sauvignon | 2 | 6 | Red |
 | Cabernet Franc | 1 | 9 | Red |
 | Syrah | 2 | 6 | Violet |
-| Merlot | 2 | 6 | Red |
-| Bonarda | 1 | 9 | Violet |
+| Merlot | 1 | 9 | Red |
+| Bonarda | 2 | 6 | Violet |
 | Torrontés | 2 | 6 | Fluorescent green |
 | Chardonnay | 2 | 6 | Fluorescent green |
 

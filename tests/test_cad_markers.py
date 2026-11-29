@@ -28,9 +28,9 @@ CAD_REASON = "needs the optional 'cad' extra (build123d, trimesh): uv sync --ext
 def test_a_set_has_20_clusters_three_of_each_common_varietal():
     assert sum(CLUSTERS_PER_VARIETAL.values()) == 20
     assert set(CLUSTERS_PER_VARIETAL) == set(Varietal)
-    assert CLUSTERS_PER_VARIETAL[Varietal.BONARDA] == 1
+    assert CLUSTERS_PER_VARIETAL[Varietal.MERLOT] == 1
     assert CLUSTERS_PER_VARIETAL[Varietal.CABERNET_FRANC] == 1
-    others = set(Varietal) - {Varietal.BONARDA, Varietal.CABERNET_FRANC}
+    others = set(Varietal) - {Varietal.MERLOT, Varietal.CABERNET_FRANC}
     assert all(CLUSTERS_PER_VARIETAL[v] == 3 for v in others)
 
 
@@ -42,7 +42,7 @@ def test_every_varietal_has_one_of_the_three_cluster_colors():
         color: sum(CLUSTERS_PER_VARIETAL[v] for v in varietals)
         for color, varietals in CLUSTER_COLORS.items()
     }
-    assert per_color == {"violet": 7, "red": 7, "fluorescent_green": 6}
+    assert per_color == {"violet": 9, "red": 5, "fluorescent_green": 6}
 
 
 def test_pegs_and_bodega_per_player():
@@ -72,7 +72,7 @@ def test_a_full_set_lays_out_one_plate_per_color():
         "violet", "red", "fluorescent_green", "blue", "orange"
     ]
     counts = {plate.color_group: len(plate.placements) for plate in plates}
-    assert counts == {"violet": 7, "red": 7, "fluorescent_green": 6, "blue": 29, "orange": 29}
+    assert counts == {"violet": 9, "red": 5, "fluorescent_green": 6, "blue": 29, "orange": 29}
 
 
 def test_footprints_of_the_new_pieces():
@@ -322,4 +322,4 @@ def test_entries_count_every_cluster_by_color():
     for entry in cluster_entries():
         PlateEntryJSON.model_validate(entry)
         totals[entry["color"]] += entry["count"]
-    assert totals == {"violet": 7, "red": 7, "fluorescent_green": 6}
+    assert totals == {"violet": 9, "red": 5, "fluorescent_green": 6}

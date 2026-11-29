@@ -140,7 +140,7 @@ a{color:var(--accent)}
   <ol>
     <li><b>River.</b> Build the river strip from the base segment and one more segment for each player after the second. All water comes from the river.</li>
     <li><b>Bag.</b> Put 16 canals per player in the bag and shuffle them. The bag holds no floodgates.</li>
-    <li><b>Cluster supply.</b> Build the shared supply: 2 clusters of each varietal with two sectors on the roulette and 1 Bonarda and 1 Cabernet Franc (14 in all). In Normal with 4 or 5 players use 3 of each and 1 Bonarda and Cabernet Franc (20 in all).</li>
+    <li><b>Cluster supply.</b> Build the shared supply: 2 clusters of each varietal with two sectors on the roulette and 1 Merlot and 1 Cabernet Franc (14 in all). In Normal with 4 or 5 players use 3 of each and 1 Merlot and Cabernet Franc (20 in all).</li>
     <li><b>Market.</b> Draw 4 pieces and lay them face up next to the river: this is the market.</li>
     <li><b>Players.</b> Each player takes their owner pegs and their bodega token. The floodgates, the debt tokens, the roulette and the die go in the middle.</li>
     <li><b>Start player.</b> Choose who starts. Each round the next player starts, like the <i>turnos de riego</i> (watering turns) of Mendoza's <i>acequias</i>.</li>
@@ -197,7 +197,7 @@ a{color:var(--accent)}
 <section class="sheet" id="scoring-end">
   <div class="folio"><span>Acequias</span><span>Scoring and end</span></div>
   <h2 id="scoring">A vineyard is split in thirds</h2>
-  <p>A vineyard is worth <b>6</b>, or <b>9</b> if it is Bonarda or Cabernet Franc. Its value is split into three thirds, one for each hex around its corner:</p>
+  <p>A vineyard is worth <b>6</b>, or <b>9</b> if it is Merlot or Cabernet Franc. Its value is split into three thirds, one for each hex around its corner:</p>
   <ul>
     <li>Each third goes to the <b>owner of the canal</b> on that hex, only if that canal has water at the end. It does not matter who planted the vineyard.</li>
     <li>A third on the river, on an empty hex or on a dry canal scores for nobody.</li>
@@ -258,7 +258,7 @@ a{color:var(--accent)}
   <div style="display:grid;gap:.9rem;justify-items:center"><div style="width:min(100%,260px)">
     <svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="Roulette with 14 sectors"></svg>
   </div></div>
-  <p>The roulette has 14 equal sectors. Bonarda and Cabernet Franc have one sector each and are worth 9; the others have two and are worth 6. The clusters are printed in three colors: <b>violet</b>, <b>red</b> and <b>fluorescent green</b> for the whites. The abbreviation on the side of the cluster tells you which varietal it is. Areas are hectares of vineyard at 31 December 2025, according to the INV.</p>
+  <p>The roulette has 14 equal sectors. Merlot and Cabernet Franc have one sector each and are worth 9; the others have two and are worth 6. The clusters are printed in three colors: <b>violet</b>, <b>red</b> and <b>fluorescent green</b> for the whites. The abbreviation on the side of the cluster tells you which varietal it is. Areas are hectares of vineyard at 31 December 2025, according to the INV.</p>
   <div class="cols" id="varietals" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))"></div>
 </section>
 
@@ -315,7 +315,7 @@ const VAR=[
   ["Expressive wines with blackberry, plum, cherry and leather, plus spice and herbs such as thyme and rosemary.","INV Syrah"],
   ["A blending grape: in 2025, 43% of the Syrah wine sold went into blends, most often with Malbec.","INV Syrah 2026"],
   ["9,823 ha in Argentina and 7,322 in Mendoza, with San Juan second; in Mendoza it has its largest share in the warm East, around San Martín.","INV 2025"]]},
- {n:"Bonarda",ab:"Bo",s:1,p:9,c:VIOLET,facts:[
+ {n:"Bonarda",ab:"Bo",s:2,p:6,c:VIOLET,facts:[
   ["Comes from Savoy, in France next to Italy; it is also called Corbeau, and in the United States Charbono.","INV Bonarda 2026"],
   ["Arrived in Argentina with the immigrants of the late 19th century.","INV Bonarda"],
   ["Argentina's second red: 16,360 ha, 13,756 of them in Mendoza (about 84%), mostly in the East: San Martín, Rivadavia, Santa Rosa, Junín.","INV 2025"],
@@ -326,7 +326,7 @@ const VAR=[
   ["Part of traditional blends with Merlot, Malbec and Cabernet Franc; with Malbec it makes Argentina's best-selling red blend.","INV Cabernet Sauvignon 2026; INV Malbec 2026"],
   ["Argentina's #4 grape with 12,300 ha (9,540 in Mendoza), but shrinking: 3,055 ha fewer than in 2016.","INV 2025"],
   ["In Mendoza its largest blocks are in the Valle de Uco and Luján de Cuyo.","INV 2025"]]},
- {n:"Merlot",ab:"Me",s:2,p:6,c:RED,facts:[
+ {n:"Merlot",ab:"Me",s:1,p:9,c:RED,facts:[
   ["Probably from south-west France; its name may come from the blackbird (<i>merle</i>).","INV Merlot"],
   ["The most planted grape in Bordeaux and the world's second after Cabernet Sauvignon.","INV Merlot 2026"],
   ["Full-bodied, balanced wines with elegant tannins: plum and sour cherry, rose, spice, black pepper and cinnamon.","INV Merlot"],
@@ -459,8 +459,8 @@ drawBoard(document.getElementById("waterDiag"),{river:RIV.slice(0,3),canals:[{h:
 /* Thirds examples */
 (()=>{const box=document.getElementById("thirds");
   const EX=[["All yours","Malbec between 3 of your canals with water",[["p1",1],["p1",1],["p1",1]],"Red 6","Malbec"],
-    ["Shared","Bonarda: 2 of your canals and 1 of a rival's",[["p1",1],["p1",1],["p2",1]],"Red 6 · Green 3","Bonarda"],
-    ["With a floodgate","The same Bonarda, with your 2 canals dry",[["p1",0],["p1",0],["p2",1]],"Red 0 · Green 3","Bonarda"],
+    ["Shared","Merlot: 2 of your canals and 1 of a rival's",[["p1",1],["p1",1],["p2",1]],"Red 6 · Green 3","Merlot"],
+    ["With a floodgate","The same Merlot, with your 2 canals dry",[["p1",0],["p1",0],["p2",1]],"Red 0 · Green 3","Merlot"],
     ["By the river","Syrah with one third on the river",[["p1",1],["river",0],["p2",1]],"Red 2 · Green 2 · 2 are lost","Syrah"]];
   EX.forEach(([t,d,hexes,res,vn])=>{const c=document.createElement("div");c.className="card";
     const s=el(c,"svg",{viewBox:"-70 -62 140 124",width:150,height:133,role:"img","aria-label":t});const R=34,W=Math.sqrt(3)*R;
@@ -482,9 +482,9 @@ const STEPS=[
     do:s=>{s.debt.p1+=2;s.gates.push({h:[0,2],d:"W"});s.canals.push({h:[1,2],o:["NW","NE"],p:"p1"});}},
   {who:"p2",die:"release",text:"Release: pays 2 debt and its canal has water again. Places another straight next to the river.",
     do:s=>{s.debt.p2+=2;s.gates=[];s.canals.push({h:[0,3],o:["W","E"],p:"p2"});}},
-  {who:"p1",die:"season",text:"Good season: places a gentle curve and plants between 3 of its canals. Bonarda comes up (9): all 9 go to Red, and Malbec + Bonarda gives it its first corte.",
-    do:s=>{s.canals.push({h:[2,1],o:["SW","E"],p:"p1"});s.vines.push({id:"B",hx:[[1,1],[2,1],[1,2]],v:"Bonarda",by:"p1"});}},
-  {who:"p2",die:"resow",text:"Resow on Red's Bonarda: Torrontés comes up (6) and Red loses 3. Plants between its 2 straights and Red's curve: Chardonnay, Green 4, Red 2.",
+  {who:"p1",die:"season",text:"Good season: places a gentle curve and plants between 3 of its canals. Cabernet Franc comes up (9): all 9 go to Red, and Malbec + Cabernet Franc gives it its first corte.",
+    do:s=>{s.canals.push({h:[2,1],o:["SW","E"],p:"p1"});s.vines.push({id:"B",hx:[[1,1],[2,1],[1,2]],v:"Cabernet Franc",by:"p1"});}},
+  {who:"p2",die:"resow",text:"Resow on Red's Cabernet Franc: Torrontés comes up (6) and Red loses 3. Plants between its 2 straights and Red's curve: Chardonnay, Green 4, Red 2.",
     do:s=>{s.vines.find(x=>x.id==="B").v="Torrontés";s.vines.push({id:"C",hx:[[0,2],[1,2],[0,3]],v:"Chardonnay",by:"p2"});}},
   {who:"p1",die:"move",text:"Move: nothing is worth moving. Plants next to 2 of its canals: Cabernet Sauvignon, Red 4. It now has 3 cortes: Malbec + Cabernet Sauvignon, Malbec + Torrontés and Torrontés + Chardonnay.",
     do:s=>s.vines.push({id:"D",hx:[[1,2],[2,1],[2,2]],v:"Cabernet Sauvignon",by:"p1"})},
