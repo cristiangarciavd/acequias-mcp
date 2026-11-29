@@ -44,6 +44,9 @@ body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:14.5
 .book{max-width:820px;margin:0 auto;display:grid;gap:1.5rem}
 .sheet{background:var(--paper);border:1px solid var(--line);padding:clamp(18px,5vw,48px);display:grid;gap:1.1rem;align-content:start;position:relative}
 @media print{body{padding:0;background:#fff}table,figure,svg,.box,.card,.face,.scroll{break-inside:avoid}.book{gap:0;max-width:none}.sheet{border:0;padding:0;break-after:page}.noprint{display:none!important}}
+.front{margin:0;min-width:0}.front img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+@page front{background:url("cover.svg") -12mm -12mm/210mm 297mm no-repeat}
+@media print{body{background:none}.front{page:front;break-after:page;height:1px}.front img{display:none}}
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.12}
 h1{font-size:clamp(3rem,11vw,5.2rem);font-weight:800;letter-spacing:-.01em}
 h2{font-size:1.75rem;font-weight:800;color:var(--accent)}
@@ -94,6 +97,9 @@ a{color:var(--accent)}
 <nav class="bar noprint" aria-label="Idioma y descarga"><a href="../rules/" hreflang="en" lang="en">English</a><a href="acequias-reglas.pdf">Descargar PDF</a></nav>
 
 <div class="book">
+
+<!-- 0 · Tapa -->
+<section class="front" id="front"><img src="cover.svg" width="840" height="1188" alt="Acequias: un juego de agua y viñas de Mendoza. Los Andes nevados al mediodía y un río que baja entre hileras de viñas"></section>
 
 <!-- 1 · Portada -->
 <section class="sheet cover" id="cover">

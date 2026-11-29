@@ -215,3 +215,15 @@ def test_cover_strip_replays_the_example_steps(name):
     assert "STEPS.forEach" in block and ".do(" in block
     assert "canals:[]" in block and "vines:[]" in block
     assert "h:[" not in block and "Cabernet" not in block
+
+
+@pytest.mark.parametrize("name", PAGES)
+def test_rulebook_opens_with_its_full_page_cover(name):
+    html = _page(name)
+    svg = (SITE / name / "cover.svg").read_text(encoding="utf-8")
+    assert svg.startswith("<svg") and 'viewBox="0 0 840 1188"' in svg  # A4 ratio
+    front = html.index('<section class="front" id="front">')
+    assert front < html.index('id="cover"')
+    assert '<img src="cover.svg"' in html[front : html.index("</section>", front)]
+    assert '@page front{background:url("cover.svg")' in html
+    assert ".front{page:front;break-after:page" in html
