@@ -1122,7 +1122,7 @@ MAX_LENGTH_MM = 100.0
 MAX_FIT_MM = 2.0
 """The largest clearance or tolerance a piece parameter takes, in mm."""
 
-DebtValue = Literal[1, 5]
+DebtValue = Literal[1, 2, 5, 10]
 
 QrLanguage = Literal["reglas", "rules"]
 
@@ -1163,7 +1163,7 @@ _MATCH_CANALS = "; must match the canal pieces the floodgate goes in"
 
 def _reject_bool(value: Any) -> Any:
     if type(value) is not int:
-        raise ValueError(f"must be the integer 1 or 5, got {value!r}")
+        raise ValueError(f"must be the integer 1, 2, 5 or 10, got {value!r}")
     return value
 
 
@@ -1229,13 +1229,13 @@ class GrapeClusterPieceJSON(BaseModel):
 
 
 class DebtTokenPieceJSON(BaseModel):
-    """A debt token: a round coin worth 1 or 5 points of bribe debt."""
+    """A debt token: a round coin worth 1, 2, 5 or 10 points of bribe debt."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
     type: Literal["debt_token"] = Field(description='Piece type: "debt_token".')
     value: Annotated[DebtValue, BeforeValidator(_reject_bool)] = Field(
-        description="The debt the token is worth: 1 or 5."
+        description="The debt the token is worth: 1, 2, 5 or 10, debossed on top."
     )
     diameter: float = _length(12.0, "Diameter of the coin")
     thickness: float = _length(2.0, "Thickness of the coin")

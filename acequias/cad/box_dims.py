@@ -132,12 +132,6 @@ CANAL_SIDE = 16.0
 CANAL_HEIGHT = 4.0
 """Height in mm of a canal hex (``acequias.cad.hex_tile.DEFAULT_HEIGHT``)."""
 
-FLOODGATES_IN_SET = 15
-"""Floodgates in a set (an estimate: the rules set no number; they come from the die)."""
-
-DEBT_TOKENS_IN_SET = {1: 50, 5: 20}
-"""Debt tokens in a set by value (an estimate: 10 ones and 4 fives per player)."""
-
 LOOSE_FACTOR = 2.0
 """A compartment holds loose pieces up to 1 / ``LOOSE_FACTOR`` of its volume (their boxes)."""
 
