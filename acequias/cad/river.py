@@ -9,7 +9,7 @@ edges and the east side is the river hexes' own outline, where canal tiles
 (``acequias.cad.hex_tile``, same side and height) fit.
 
 - West: brown land with low mountains, and the segment's use embossed
-  (``BASE``, ``+3``, ``+4``, ``+5``)
+  (``+3``, ``+4``, ``+5``; the base has none)
 - East: a recess ``RIM`` inside the river hexes' outline, ``INLAY_THICKNESS``
   deep, for a separately printed light-blue inlay (``river_inlay``), glued
   in flush
@@ -170,7 +170,7 @@ def _relief(players: int, side: float, height: float) -> list[Solid]:
         cone = Solid.make_cone(radius, MOUNTAIN_TOP, tall + 0.5)
         extras.append(cone.translate(((land_start + land_end) / 2, cy, height - 0.5)))
     (_, y0), (_, y1) = segment_box(players, side)
-    for face in text_faces(LABELS[players], TEXT_SIZE):
+    for face in text_faces(LABELS[players], TEXT_SIZE) if LABELS[players] else ():
         placed = Pos(text_x, (y0 + y1) / 2, height - 0.1) * Rot(0, 0, 90) * face
         extras.append(extrude(placed, TEXT_HEIGHT + 0.1))
     return extras
