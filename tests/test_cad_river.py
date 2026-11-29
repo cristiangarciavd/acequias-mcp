@@ -7,7 +7,6 @@ import pytest
 from acequias.board import generate_board
 from acequias.cad.river_dims import (
     INLAY_CLEARANCE,
-    RIVER_ROWS,
     SEGMENT_PLAYERS,
     hex_center,
     inlay_size,
@@ -18,7 +17,7 @@ from acequias.cad.river_dims import (
     segment_size,
     strip_hexes,
 )
-from acequias.config import NORMAL_V3, with_overrides
+from acequias.config import NORMAL_V3, V3_RIVER_ROWS, with_overrides
 from acequias.hex import Direction, Hex
 from acequias.model import Mode
 
@@ -31,9 +30,18 @@ PLAYERS = (2, 3, 4, 5)
 
 
 def test_strip_is_the_engine_board_for_five_players():
-    preset = with_overrides(NORMAL_V3, river_rows=RIVER_ROWS)
+    preset = with_overrides(NORMAL_V3, river_rows=V3_RIVER_ROWS)
     board = generate_board(5, 1, Mode.NORMAL, preset=preset)
     assert strip_hexes() == tuple(board.strip.river)
+
+
+@pytest.mark.parametrize("players", PLAYERS)
+def test_engine_strip_is_the_printed_segments(players):
+    """#194: each player count's board is its printed segments, north to south, in place."""
+    strip = generate_board(players, 1, Mode.NORMAL, preset=NORMAL_V3).strip
+    printed = [segment_river(n) for n in SEGMENT_PLAYERS if n <= players]
+    shift = strip.river[0] - printed[0][0]
+    assert strip.segments == tuple(tuple(h + shift for h in seg) for seg in printed)
 
 
 def test_segments_are_5_3_2_2_hexes_with_the_base_in_the_middle():
@@ -44,7 +52,7 @@ def test_segments_are_5_3_2_2_hexes_with_the_base_in_the_middle():
     # Each player count's strip is one unbroken run of rows.
     for players in PLAYERS:
         used = sorted(r for n in PLAYERS if n <= players for r in rows[n])
-        assert used == list(range(used[0], used[0] + RIVER_ROWS[players]))
+        assert used == list(range(used[0], used[0] + V3_RIVER_ROWS[players]))
 
 
 def test_land_reaches_the_west_edge_only_through_each_rivers_own_row():

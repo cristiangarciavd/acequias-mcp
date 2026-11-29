@@ -126,7 +126,7 @@ a{color:var(--accent)}
   <h2 id="components-list">Componentes</h2>
   <div class="box">
     <h3>La tira de río</h3>
-    <p>Un tramo base de 5 hexágonos de río para 2 jugadores, y un tramo que encastra por cada jugador extra: 3 hexágonos de río para el 3.º jugador, 2 para el 4.º y 2 para el 5.º (5 / 8 / 10 / 12 hexágonos de río para 2 / 3 / 4 / 5 jugadores). El resto de la mesa queda libre: no hay piedras ni parcelas impresas.</p>
+    <p>Cuatro tramos impresos, de norte a sur: +5 (2 hexágonos de río), +3 (3), la base (5, sin marca) y +4 (2). Usá la base para 2 jugadores y sumá el tramo marcado con cada cantidad de jugadores extra: +3 al norte de la base, +4 al sur, +5 al norte de +3 (5 / 8 / 10 / 12 hexágonos de río para 2 / 3 / 4 / 5 jugadores). Los tramos no tienen uniones: se apoyan en la mesa y se juntan por el borde de los hexágonos. El resto de la mesa queda libre: no hay piedras ni parcelas impresas.</p>
     <div class="scroll"><svg id="segments" role="img" aria-label="Tramos de río para 2 a 5 jugadores"></svg></div>
   </div>
   <div class="box">
@@ -403,15 +403,17 @@ function drawBoard(svg,st,{R=30,cols=5,spots=[]}={}){svg.replaceChildren();const
   return wet;}
 
 /* Cover + segments */
-function riverPath(rows,amp){const mid=(rows-1)/2;let q=0,x=0;const out=[[0,0]];
-  for(let r=1;r<rows;r++){const t=mid?((r-mid)/mid):0;const target=amp*t*t-amp;const se=x+1,sw=x-1;
-    const useSE=Math.abs(se-target)<Math.abs(sw-target)||(Math.abs(se-target)===Math.abs(sw-target)&&r%2===1);
-    if(useSE)x+=1;else{x-=1;q-=1;}out.push([q,r]);}return out;}
-(()=>{const s=document.getElementById("segments");const R=12,W=Math.sqrt(3)*R;let ox=10;const parts=[];
-  [2,3,4,5].forEach(P=>{const ENDS=[5,8,10,12],rows=ENDS[P-2],path=riverPath(rows,[0,0,2.2,3,3.6,4][P]);const minX=Math.min(...path.map(([q,r])=>W*(q+r/2)));
-    path.forEach(([q,r],i)=>el(s,"polygon",{points:hexPts(ox+W*(q+r/2)-minX+W/2,R+4+r*1.5*R,R),fill:ENDS.filter(e=>e<=i).length%2?v("river2"):v("river"),stroke:v("paper"),"stroke-width":1.5}));
-    el(s,"text",{x:ox+W,y:R+4+rows*1.5*R+12,"text-anchor":"middle","font-size":11,"font-family":"var(--mono)",fill:v("muted")},`${P} jug.`);
-    ox+=W*5;});
+/* The printed 5-player strip (engine river_strip, #194): segments north to south +5, +3, base, +4. */
+const STRIP5=[[1,0],[0,1],[-1,2],[-1,3],[-2,4],[-2,5],[-3,6],[-3,7],[-4,8],[-4,9],[-4,10],[-5,11]];
+const SEGS=[{p:5,rows:[0,1],mark:"+5"},{p:3,rows:[2,3,4],mark:"+3"},{p:2,rows:[5,6,7,8,9],mark:""},{p:4,rows:[10,11],mark:"+4"}];
+(()=>{const s=document.getElementById("segments");const R=12,W=Math.sqrt(3)*R;let ox=10;
+  const minX=Math.min(...STRIP5.map(([q,r])=>W*(q+r/2)));
+  [2,3,4,5].forEach(P=>{let last=0;
+    SEGS.filter(g=>g.p<=P).forEach((g,k)=>g.rows.forEach((row,i)=>{const [q,r]=STRIP5[row],cx=ox+W*(q+r/2)-minX+W/2,cy=R+4+r*1.5*R;last=Math.max(last,r);
+      el(s,"polygon",{points:hexPts(cx,cy,R),fill:g.p%2?v("river2"):v("river"),stroke:v("paper"),"stroke-width":1.5});
+      if(i===0&&g.mark)el(s,"text",{x:cx,y:cy+4,"text-anchor":"middle","font-size":9,"font-family":"var(--mono)",fill:v("paper")},g.mark);}));
+    el(s,"text",{x:ox+W,y:R+4+12*1.5*R+12,"text-anchor":"middle","font-size":11,"font-family":"var(--mono)",fill:v("muted")},`${P} jug.`);
+    ox+=W*4;});
   s.setAttribute("viewBox",`0 0 ${ox} ${R+4+12*1.5*R+20}`);s.setAttribute("height",260);})();
 
 /* Canals + tokens */

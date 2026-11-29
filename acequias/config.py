@@ -193,6 +193,10 @@ class Blend:
 RIVER_HEXES_PER_SEGMENT = 5
 """River hexes in each segment of the river strip, by default (owner, #150)."""
 
+RIVER_SEGMENT_PLAYERS: tuple[int, ...] = (5, 3, 2, 4)
+"""The river strip's segments north to south, by the player count that adds them: the base
+(2 players) in the middle, the extensions on alternate ends, as printed (#150, #194)."""
+
 
 ACTION_DIE_FACES: tuple[DieFace, ...] = (
     DieFace.FLOODGATE,

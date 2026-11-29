@@ -1,11 +1,12 @@
 """The layout of the printed river segments (#150), with no CAD.
 
 The river hexes come from the engine (``acequias.board.river_strip``) for
-the most players (``RIVER_ROWS``, owner's river E: 5 / 8 / 10 / 12 river
-hexes for 2 / 3 / 4 / 5 players). The strip is cut into fixed segments
-north to south in ``SEGMENT_PLAYERS`` order: the base (2 players, 5 hexes)
-in the middle, the extensions on alternate ends (``+3`` north, ``+4``
-south, ``+5`` north). ``acequias.cad.river`` builds them;
+the most players (``V3_RIVER_ROWS``, owner's river E: 5 / 8 / 10 / 12
+river hexes for 2 / 3 / 4 / 5 players). The engine cuts the strip into
+fixed segments north to south in ``SEGMENT_PLAYERS`` order: the base
+(2 players, 5 hexes) in the middle, the extensions on alternate ends
+(``+3`` north, ``+4`` south, ``+5`` north); the strip for fewer players is
+the run of rows their segments cover (#194). ``acequias.cad.river`` builds them;
 ``acequias.cad.footprints`` reads their plate size from here.
 
 Frame: the strip's CAD frame, ``x`` east and ``y`` north in mm, the hex
@@ -17,14 +18,11 @@ from __future__ import annotations
 import math
 from functools import cache
 
-from acequias.board import river_strip
-from acequias.config import RIVER_HEXES_PER_SEGMENT
+from acequias.board import river_segment_rows, river_strip
+from acequias.config import RIVER_HEXES_PER_SEGMENT, RIVER_SEGMENT_PLAYERS, V3_RIVER_ROWS
 from acequias.hex import SQRT3, Hex
 
-RIVER_ROWS: dict[int, int] = {2: 5, 3: 8, 4: 10, 5: 12}
-"""River hexes in total by player count (owner's river E, #224)."""
-
-SEGMENT_PLAYERS: tuple[int, ...] = (5, 3, 2, 4)
+SEGMENT_PLAYERS: tuple[int, ...] = RIVER_SEGMENT_PLAYERS
 """The segments north to south, by the player count that adds them."""
 
 LABELS: dict[int, str] = {2: "", 3: "+3", 4: "+4", 5: "+5"}
@@ -59,20 +57,14 @@ def check_side(side: object) -> None:
 @cache
 def strip_hexes() -> tuple[Hex, ...]:
     """The river hexes of the full strip, north to south, from the engine."""
-    strip = river_strip(max(RIVER_ROWS), RIVER_HEXES_PER_SEGMENT, RIVER_ROWS)
+    strip = river_strip(max(V3_RIVER_ROWS), RIVER_HEXES_PER_SEGMENT, V3_RIVER_ROWS)
     return tuple(strip.river)
 
 
 @cache
 def segment_rows() -> dict[int, tuple[int, ...]]:
     """The strip rows (indexes into ``strip_hexes``) of each segment, by player count."""
-    sizes = {n: RIVER_ROWS[n] - RIVER_ROWS.get(n - 1, 0) for n in RIVER_ROWS}
-    rows: dict[int, tuple[int, ...]] = {}
-    start = 0
-    for n in SEGMENT_PLAYERS:
-        rows[n] = tuple(range(start, start + sizes[n]))
-        start += sizes[n]
-    return rows
+    return river_segment_rows(RIVER_HEXES_PER_SEGMENT, V3_RIVER_ROWS)
 
 
 def segment_river(players: int) -> tuple[Hex, ...]:

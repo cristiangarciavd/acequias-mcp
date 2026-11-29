@@ -35,18 +35,26 @@ import random
 from collections.abc import Mapping, Sequence
 from fractions import Fraction
 
-from acequias.config import BoardShape, PlantingRules, Preset, VarietalRules, _ceil_share
+from acequias.config import (
+    RIVER_SEGMENT_PLAYERS,
+    V3_RIVER_ROWS,
+    BoardShape,
+    PlantingRules,
+    Preset,
+    VarietalRules,
+    _ceil_share,
+)
 from acequias.config import preset as shipped_preset
 from acequias.hex import Direction, Hex, Vertex
-from acequias.model import Board, Mode, RiverStrip, Terrain, Tile, Varietal
+from acequias.model import MAX_PLAYERS, Board, Mode, RiverStrip, Terrain, Tile, Varietal
 
 # How many layouts the generator tries before it gives up on a preset.
 MAX_ATTEMPTS = 200
 
 RIVER_BEND = Fraction(1)
-"""How far east, in hex widths, the river strip's two ends sit from its
-middle: a slight inward curve (toward the table), the same for every
-player count, so a longer strip is flatter (owner, #150)."""
+"""How far east, in hex widths, the full river strip's two ends sit from
+its middle: a slight inward curve (toward the table, owner, #150). The
+strip for fewer players is a piece of it, like the printed segments (#194)."""
 
 
 def generate_board(
@@ -110,39 +118,101 @@ def generate_board(
 def river_strip(
     players: int, hexes_per_segment: int, river_rows: Mapping[int, int] | None = None
 ) -> RiverStrip:
-    """The river strip for ``players`` players: one segment for 2, one more per extra player.
+    """The river strip for ``players`` players: the printed segments for 2 to ``players`` players.
 
-    ``river_rows`` (#218), when given, maps player counts to total river
-    hexes and overrides ``hexes_per_segment``: the strip has
-    ``river_rows[players]`` rows, and a segment ends at the total of each
-    smaller player count it lists (the 2p total is the base segment).
+    The full strip is the one for ``MAX_PLAYERS`` players, cut into one
+    segment per player count, north to south in ``RIVER_SEGMENT_PLAYERS``
+    order: the base (2 players) in the middle and the extensions on
+    alternate ends (``+3`` north, ``+4`` south, ``+5`` north). The strip
+    for ``players`` players is the unbroken run of full-strip rows that the
+    segments for 2 to ``players`` players cover, moved so its first row is
+    ``r = 0``: the same hexes, in the same shape, as the printed segments.
 
-    Each segment has ``hexes_per_segment`` river hexes, one per row from
-    row 0 southward. The river bends slightly inward: its column follows a
-    parabola whose ends are ``RIVER_BEND`` hex widths east of its middle,
-    so the bend flattens as the strip gets longer. Each row the river steps
-    half a hex east or west (south-east or south-west), whichever lands
-    nearer the curve (west on a tie), so it stays one chain of hexes and
-    its east side keeps the hex outline. Deterministic: no seed.
+    Segment sizes (``river_segment_sizes``): ``hexes_per_segment`` each, or
+    from ``river_rows`` (#218) when given, which maps player counts to total
+    river hexes; it must list ``players``.
+
+    The full strip bends slightly inward, once: its column follows a
+    parabola whose ends are ``RIVER_BEND`` hex widths east of its middle.
+    Each row the river steps half a hex east or west (south-east or
+    south-west), whichever lands nearer the curve (west on a tie), so it
+    stays one chain of hexes and its east side keeps the hex outline. A
+    shorter strip is a piece of that curve, not a curve of its own.
+    Deterministic: no seed.
     """
     _check_int("players", players)
+    if not 2 <= players <= MAX_PLAYERS:
+        raise ValueError(f"players must be 2 to {MAX_PLAYERS}, got {players}")
+    if river_rows and players not in river_rows:
+        raise ValueError(f"river_rows has no total for {players} players")
+    sizes = river_segment_sizes(hexes_per_segment, river_rows)
+    full = _bent_river(sum(sizes.values()))
+    rows = river_segment_rows(hexes_per_segment, river_rows)
+    used = [n for n in RIVER_SEGMENT_PLAYERS if n <= players and rows[n]]
+    first = min(rows[n][0] for n in used)
+    shift = Hex(first // 2, -first)  # keeps the columns, give or take half a hex
+    return RiverStrip(tuple(tuple(full[r] + shift for r in rows[n]) for n in used))
+
+
+def river_segment_sizes(
+    hexes_per_segment: int, river_rows: Mapping[int, int] | None = None
+) -> dict[int, int]:
+    """River hexes in the segment each player count adds (2 is the base), for 2 to ``MAX_PLAYERS``.
+
+    Without ``river_rows`` every segment has ``hexes_per_segment`` hexes.
+    With it, a listed count's segment is its total minus the previous listed
+    total (an unlisted count in between adds no segment), and a count above
+    the largest listed one adds the printed extension (``V3_RIVER_ROWS``),
+    so a preset for fewer players (Flash) lays out the same printed pieces.
+    """
     _check_int("hexes_per_segment", hexes_per_segment)
-    if players < 2:
-        raise ValueError(f"players must be at least 2, got {players}")
     if hexes_per_segment < 1:
         raise ValueError(f"hexes_per_segment must be at least 1, got {hexes_per_segment}")
-    if river_rows:
-        if players not in river_rows:
-            raise ValueError(f"river_rows has no total for {players} players")
-        rows = river_rows[players]
-        _check_int(f"river_rows[{players}]", rows)
-        if rows < 1:
-            raise ValueError(f"river_rows[{players}] must be at least 1, got {rows}")
-        ends = sorted({min(v, rows) for n, v in river_rows.items() if 2 <= n < players and v >= 1})
-        ends = [e for e in ends if e < rows] + [rows]
-    else:
-        rows = (players - 1) * hexes_per_segment
-        ends = list(range(hexes_per_segment, rows + 1, hexes_per_segment))
+    counts = range(2, MAX_PLAYERS + 1)
+    if not river_rows:
+        return {n: hexes_per_segment for n in counts}
+    extra = [n for n in river_rows if n not in counts]
+    if extra:
+        raise ValueError(
+            f"river_rows gives player counts {extra}; only 2 to {MAX_PLAYERS} are allowed"
+        )
+    sizes: dict[int, int] = {}
+    total = 0
+    for n in counts:
+        if n in river_rows:
+            _check_int(f"river_rows[{n}]", river_rows[n])
+            if river_rows[n] <= total:
+                raise ValueError(
+                    "river_rows must grow with the player count and be at least 1, "
+                    f"got {dict(river_rows)}"
+                )
+            sizes[n], total = river_rows[n] - total, river_rows[n]
+        elif n > max(river_rows):
+            sizes[n] = V3_RIVER_ROWS[n] - V3_RIVER_ROWS[n - 1]
+        else:
+            sizes[n] = 0
+    return sizes
+
+
+def river_segment_rows(
+    hexes_per_segment: int, river_rows: Mapping[int, int] | None = None
+) -> dict[int, tuple[int, ...]]:
+    """The full strip's rows each player count's segment covers, by player count.
+
+    Segments run north to south in ``RIVER_SEGMENT_PLAYERS`` order; sizes
+    as in ``river_segment_sizes``.
+    """
+    sizes = river_segment_sizes(hexes_per_segment, river_rows)
+    rows: dict[int, tuple[int, ...]] = {}
+    start = 0
+    for n in RIVER_SEGMENT_PLAYERS:
+        rows[n] = tuple(range(start, start + sizes[n]))
+        start += sizes[n]
+    return rows
+
+
+def _bent_river(rows: int) -> list[Hex]:
+    """``rows`` river hexes from row 0 southward, bent inward by ``RIVER_BEND``."""
     middle = Fraction(rows - 1, 2)
 
     def curve(r: int) -> Fraction:
@@ -156,8 +226,7 @@ def river_strip(
         east, west = x + half, x - half
         x = east if abs(east - curve(r)) < abs(west - curve(r)) else west
         river.append(Hex(int(x - Fraction(r, 2)), r))
-    segments = tuple(tuple(river[a:b]) for a, b in zip([0, *ends], ends))
-    return RiverStrip(segments)
+    return river
 
 
 def planting_spots(tiles: Sequence[Tile]) -> tuple[Vertex, ...]:

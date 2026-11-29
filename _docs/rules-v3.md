@@ -34,10 +34,13 @@ There is no season die and no vineyard tiles under Rules v3.
 
 ## Setup
 
-1. **River strip.** Lay the river strip: a base segment of **5 river hexes** for
-   2 players, and one more segment for each extra player: **3** river hexes for the
-   3rd player, **2** for the 4th and **2** for the 5th (5 / 8 / 10 / 12 river hexes in
-   all). One river hex per row, with a slight inward bend. All water comes from the river.
+1. **River strip.** Lay the river strip from its printed segments, north to south:
+   **+5** (2 river hexes), **+3** (3), the **base** (5, no mark) and **+4** (2). Use
+   the base for 2 players and add the segment marked with each extra player count: +3
+   north of the base, +4 south of it, +5 north of +3 (5 / 8 / 10 / 12 river hexes in
+   all). The segments have no joints: they sit on the table and meet along the hex
+   outline. One river hex per row; the full 5-player strip has a slight inward bend, and
+   a shorter strip is its middle part. All water comes from the river.
 2. **Bag.** Fill the bag with **16 canal pieces per player**, split by the bag mix
    above, and shuffle it. The bag holds no floodgates.
 3. **Market.** Draw 4 pieces and lay them face up: the market.
