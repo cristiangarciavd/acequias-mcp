@@ -28,7 +28,7 @@ the most points when the game ends.
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
 | Vineyard supply | Shared vineyard pieces per varietal: 2 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (14 in all), or 3 and 1 (20 in all) in Normal with 4 or 5 players |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
-| Debt tokens | Track what each player paid for bribes: 20 of value 1, 15 of 2, 8 of 5 and 5 of 10. Make change freely (for example five 1s for a 5) |
+| Debt tokens | Track what each player paid for bribes: 20 of value 1, 15 of 2, 8 of 5 and 5 of 10, sized by value: 10, 12, 14 and 16 mm across. Make change freely (for example five 1s for a 5) |
 
 There is no season die and no vineyard tiles under Rules v3.
 

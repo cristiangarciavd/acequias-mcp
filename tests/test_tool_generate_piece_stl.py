@@ -20,7 +20,7 @@ from mcp import Client
 
 from server.app import app
 from server.output import OUTPUT_DIR_ENV, output_dir
-from server.schemas import PIECE_MODELS
+from server.schemas import DEBT_DIAMETERS as SCHEMA_DEBT_DIAMETERS, PIECE_MODELS
 from server.tools.pieces import CAD_EXTRA_MESSAGE, format_number, piece_file_name
 
 pytestmark = pytest.mark.anyio
@@ -152,7 +152,12 @@ async def test_every_field_has_a_description_and_every_size_a_default_in_mm():
         for name, field in shape["properties"].items():
             assert field.get("description"), (piece_type, name)
             if name in LENGTHS | FITS:
-                assert "default" in field, (piece_type, name)
+                if (piece_type, name) == ("debt_token", "diameter"):
+                    # No fixed default: it follows the value (#225).
+                    assert "default" not in field
+                    assert "10, 12, 14 or 16 mm" in field["description"]
+                else:
+                    assert "default" in field, (piece_type, name)
                 assert "mm" in field["description"], (piece_type, name)
                 assert field["type"] == "number"
                 assert field["maximum"] == (100 if name in LENGTHS else 2)
@@ -207,6 +212,9 @@ def test_defaults_are_the_cad_generators_defaults():
         "debt_token": debt_token,
         "qr_plate": qr_plate,
     }
+    from acequias.cad.piece_set import DEBT_DIAMETERS
+
+    assert SCHEMA_DEBT_DIAMETERS == DEBT_DIAMETERS
     for piece_type, model in PIECE_MODELS.items():
         generator = signatures.get(piece_type, GENERATORS[piece_type][0])
         parameters = inspect.signature(generator).parameters
@@ -281,7 +289,7 @@ async def test_file_name_follows_type_variant_and_every_parameter(out):
     names = [os.path.basename(r.structured_content["path"]) for r in (canal, debt, gate, token)]
     assert names == [
         "canal-symmetric_y-side16-height4-clearance0-groove_width6-groove_depth1.5.stl",
-        "debt_token-5-diameter12-thickness2.stl",
+        "debt_token-5-diameter14-thickness2.stl",
         "floodgate-tolerance0.15-groove_width6-groove_depth1.5-thickness3-fin_thickness1.6-height7.stl",
         "owner_token-tolerance0.2-cap_diameter7-cap_height1.stl",
     ]
@@ -314,7 +322,7 @@ async def test_same_request_overwrites_and_a_different_one_writes_a_new_file(out
         changed = await call(client, {**piece, "thickness": 2.5})
     assert changed.structured_content["path"] != path
     assert os.path.basename(changed.structured_content["path"]) == (
-        "debt_token-1-diameter12-thickness2.5.stl"
+        "debt_token-1-diameter10-thickness2.5.stl"
     )
     assert len(files_in(out)) == 2
 

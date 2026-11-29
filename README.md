@@ -240,7 +240,7 @@ All pieces are parametric build123d models printed on the Bambu Lab A1 (256 × 2
 | Owner token | hole 4 mm across, 2 mm deep; peg 3.60 mm across (0.20 mm fit tolerance per side); cap 7 mm across, 1.2 mm high |
 | Floodgate | 5.70 × 3.00 mm base (groove width minus a 0.15 mm fit tolerance per side, flush with the top), grip fin 1.6 mm thick, 7 mm total height; printed on its side, no supports |
 | Grape cluster | 14 mm base, 15 mm high, grapes at least 2 mm across |
-| Debt token | 12 mm across, 2 mm thick; the value (1, 2, 5 or 10) debossed 1.0 mm in the bundled font, em size 0.6 × the diameter (7.2 mm), centered |
+| Debt token | Sized by value (#225): 10, 12, 14 or 16 mm across for 1, 2, 5 or 10, 2 mm thick; the value debossed 1.0 mm in the bundled font, em size 0.6 × the diameter (6 to 9.6 mm), centered |
 | QR plate | 45 × 51 mm: a 45 mm square for the QR code (version 4, error correction M, 41 modules with the 4-module quiet zone, so 1.10 mm modules; at least 1 mm) and a 6 mm label band; base 1.0 mm, modules and label raised 0.6 mm (change filament at 1.0 mm) |
 | Action die (foldable, #202) | One printed cross net of 6 tiles that folds into a 21 mm rounded cube (2 mm edge radius), outer faces down; tiles 2 mm thick with 45° edges, 0.3 mm apart when folded; fold bridges 0.4 mm (2 layers) along the 5 fold lines; snap balls 1.4 mm across in sockets 0.15 mm wider (one of each per edge), and a central boss per tile that stops 1.6 mm from the center; icons drawn in code, flush inlays 0.6 mm deep for a second color, or debossed 0.8 mm. All tunable |
 | QR plate label | "REGLAS" / "RULES" in the bundled font, em size 0.9 × the label band (5.4 mm, capitals about 3.7 mm), centered in the band |

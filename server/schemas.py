@@ -1124,6 +1124,9 @@ MAX_FIT_MM = 2.0
 
 DebtValue = Literal[1, 2, 5, 10]
 
+DEBT_DIAMETERS: dict[int, float] = {1: 10.0, 2: 12.0, 5: 14.0, 10: 16.0}
+"""A debt token's diameter in mm by value, `acequias.cad.piece_set.DEBT_DIAMETERS` (#225)."""
+
 QrLanguage = Literal["reglas", "rules"]
 
 _LENGTH_LIMITS = f"above 0 and at most {MAX_LENGTH_MM:g}"
@@ -1228,6 +1231,13 @@ class GrapeClusterPieceJSON(BaseModel):
     height: float = _length(15.0, "Total height, stem included (at most 1.5 x base_diameter)")
 
 
+def _number_by_value(schema: dict[str, Any]) -> None:
+    """Show a size whose default depends on the variant as a plain number, no default."""
+    number = next(option for option in schema.pop("anyOf") if option["type"] == "number")
+    schema.pop("default", None)
+    schema.update(number)
+
+
 class DebtTokenPieceJSON(BaseModel):
     """A debt token: a round coin worth 1, 2, 5 or 10 points of bribe debt."""
 
@@ -1237,8 +1247,24 @@ class DebtTokenPieceJSON(BaseModel):
     value: Annotated[DebtValue, BeforeValidator(_reject_bool)] = Field(
         description="The debt the token is worth: 1, 2, 5 or 10, debossed on top."
     )
-    diameter: float = _length(12.0, "Diameter of the coin")
+    diameter: float | None = Field(
+        None,
+        gt=0,
+        le=MAX_LENGTH_MM,
+        description=(
+            "Diameter of the coin, in mm, "
+            f"{_LENGTH_LIMITS}; left out, it follows the value: 10, 12, 14 or 16 mm "
+            "for 1, 2, 5 or 10."
+        ),
+        json_schema_extra=_number_by_value,
+    )
     thickness: float = _length(2.0, "Thickness of the coin")
+
+    @model_validator(mode="after")
+    def _diameter_by_value(self) -> DebtTokenPieceJSON:
+        if self.diameter is None:
+            self.diameter = DEBT_DIAMETERS[self.value]
+        return self
 
 
 class QrPlatePieceJSON(BaseModel):

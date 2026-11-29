@@ -86,9 +86,9 @@ MIXED = {
     "floodgate-01": ("floodgate", None, RectFootprint(5.7, 7.0)),
     "owner-token-01": ("owner_token", None, CircleFootprint(7.0)),
     "grape-cluster-01": ("grape_cluster", None, CircleFootprint(14.0)),
-    "debt-token-1-01": ("debt_token", 1, CircleFootprint(12.0)),
-    "debt-token-5-01": ("debt_token", 5, CircleFootprint(12.0)),
-    "debt-token-10-01": ("debt_token", 10, CircleFootprint(12.0)),
+    "debt-token-1-01": ("debt_token", 1, CircleFootprint(10.0)),
+    "debt-token-5-01": ("debt_token", 5, CircleFootprint(14.0)),
+    "debt-token-10-01": ("debt_token", 10, CircleFootprint(16.0)),
 }
 
 

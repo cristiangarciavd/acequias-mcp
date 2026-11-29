@@ -54,6 +54,10 @@ DEBT_TOKENS_IN_SET: dict[int, int] = {1: 20, 2: 15, 5: 8, 10: 5}
 """Debt tokens in a set by value (#217): 140 debt in all, for a simulated
 maximum of 16 per player and 34 on the table; players make change freely."""
 
+DEBT_DIAMETERS: dict[int, float] = {1: 10.0, 2: 12.0, 5: 14.0, 10: 16.0}
+"""Diameter in mm of a debt token by value (#225): a larger value is a larger
+coin, so the values tell apart at a glance."""
+
 
 def cluster_entries() -> list[dict[str, Any]]:
     """The ``build_plate`` entries for every vineyard cluster of a set, by color."""
