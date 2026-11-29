@@ -9,8 +9,15 @@ from pathlib import Path
 
 import pytest
 
-from acequias.board import RIVER_BEND, generate_board, river_strip
+from acequias.board import (
+    RIVER_BEND,
+    generate_board,
+    river_segment_rows,
+    river_segment_sizes,
+    river_strip,
+)
 from acequias.config import (
+    RIVER_SEGMENT_PLAYERS,
     FLASH_V2,
     NORMAL_V2,
     RIVER_HEXES_PER_SEGMENT,
@@ -64,35 +71,48 @@ def test_strip_has_a_base_segment_and_one_per_extra_player(players, n):
     assert all(a.distance(b) == 1 for a, b in zip(river, river[1:]))
 
 
-def test_two_player_strip_is_a_slight_inward_crescent():
-    river = river_strip(2, 5).river
-    assert river == (Hex(1, 0), Hex(0, 1), Hex(-1, 2), Hex(-1, 3), Hex(-1, 4))
-    assert [x_of(h) for h in river] == [1, Fraction(1, 2), 0, Fraction(1, 2), 1]
-
-
-@pytest.mark.parametrize("players", [2, 3, 4, 5])
-def test_ends_bend_toward_the_table_and_the_bend_is_bounded(players):
-    xs = [x_of(h) for h in river_strip(players, 5).river]
+def test_full_strip_is_a_slight_inward_crescent():
+    xs = [x_of(h) for h in river_strip(5, 5).river]
     middle = xs[len(xs) // 2]
     assert xs[0] >= middle + Fraction(1, 2) and xs[-1] >= middle
     assert max(xs) - min(xs) <= RIVER_BEND + Fraction(1, 2)
 
 
-def test_bend_flattens_as_players_are_added():
-    # The same end-to-middle offset over a longer river: less bend per row.
-    def per_row(players):
-        river = river_strip(players, 5).river
-        return (x_of(river[0]) - min(x_of(h) for h in river)) / len(river)
+@pytest.mark.parametrize("rows", [None, {2: 5, 3: 8, 4: 10, 5: 12}, {2: 4, 3: 9, 4: 12, 5: 14}])
+def test_fewer_players_get_a_run_of_the_full_strip(rows):
+    """#194: the strip for n players is the rows its segments cover, base in the middle."""
+    full = river_strip(5, 5, rows).river
+    seg_rows = river_segment_rows(5, rows)
+    assert sum((seg_rows[n] for n in RIVER_SEGMENT_PLAYERS), ()) == tuple(range(len(full)))
+    for players in (2, 3, 4):
+        strip = river_strip(players, 5, rows)
+        used = [n for n in RIVER_SEGMENT_PLAYERS if n <= players]
+        cut = [full[r] for n in used for r in seg_rows[n]]
+        shift = strip.river[0] - cut[0]
+        assert strip.river == tuple(h + shift for h in cut)
+        assert [len(seg) for seg in strip.segments] == [len(seg_rows[n]) for n in used]
 
-    slopes = [per_row(p) for p in (2, 3, 4, 5)]
-    assert slopes == sorted(slopes, reverse=True) and slopes[0] > slopes[-1]
+
+def test_flash_rows_lay_out_the_printed_pieces():
+    """A preset that stops at 3 players still cuts its strip from the printed 5-player one."""
+    assert river_strip(3, 5, {2: 5, 3: 8}) == river_strip(3, 5, {2: 5, 3: 8, 4: 10, 5: 12})
+    assert river_segment_sizes(5, {2: 5, 3: 8}) == {2: 5, 3: 3, 4: 2, 5: 2}
+    assert river_segment_sizes(5, {2: 5, 4: 9}) == {2: 5, 3: 0, 4: 4, 5: 2}
 
 
 def test_strip_checks_its_input():
     with pytest.raises(ValueError):
         river_strip(1, 5)
     with pytest.raises(ValueError):
+        river_strip(6, 5)
+    with pytest.raises(ValueError):
         river_strip(2, 0)
+    with pytest.raises(ValueError, match="grow"):
+        river_strip(3, 5, {2: 5, 3: 5})
+    with pytest.raises(ValueError, match="player counts"):
+        river_strip(2, 5, {2: 5, 6: 9})
+    with pytest.raises(ValueError, match="no total"):
+        river_strip(4, 5, {2: 5, 3: 8})
     with pytest.raises(TypeError):
         river_strip(2, 5.0)
     with pytest.raises(ValueError, match="row"):
@@ -107,8 +127,8 @@ def test_land_is_every_hex_east_of_the_river_on_its_rows():
     strip = river_strip(2, 5)
     assert strip.is_land(Hex(2, 0)) and strip.is_land(Hex(10_000, 0))
     assert strip.is_land(Hex(0, 4)) and strip.is_land(Hex(10_000, 4))
-    assert not strip.is_land(Hex(1, 0))  # the river
-    assert not strip.is_land(Hex(0, 0))  # the mountain, west of the river
+    assert not strip.is_land(Hex(0, 0))  # the river
+    assert not strip.is_land(Hex(-1, 0))  # the mountain, west of the river
     assert not strip.is_land(Hex(5, -1)) and not strip.is_land(Hex(5, 5))  # off the strip's rows
     shore = strip.shore()
     assert shore == tuple(sorted(shore))

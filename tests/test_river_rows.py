@@ -14,6 +14,7 @@ from acequias.config import (
     FLASH_V3,
     NORMAL_V2,
     NORMAL_V3,
+    RIVER_SEGMENT_PLAYERS,
     RULES_V3,
     V3_RIVER_ROWS,
     BoardShape,
@@ -50,7 +51,7 @@ def test_shipped_presets_use_river_e():
     assert FLASH_V3.river_rows == {2: 5, 3: 8}
     assert NORMAL_V2.river_rows == {} and FLASH_V2.river_rows == {}
     assert dict(tune.V3RIVER_ROWS)["E"] == (5, 8, 10, 12)
-    for players, segments in ((2, [5]), (3, [5, 3]), (4, [5, 3, 2]), (5, [5, 3, 2, 2])):
+    for players, segments in ((2, [5]), (3, [3, 5]), (4, [3, 5, 2]), (5, [2, 3, 5, 2])):
         strip = generate_board(players, 1, Mode.NORMAL, preset=NORMAL_V3).strip
         assert [len(s) for s in strip.segments] == segments
 
@@ -59,12 +60,12 @@ def test_shipped_presets_use_river_e():
 def test_river_rows_set_the_total_and_the_segments(players):
     p = with_overrides(NORMAL_V3, river_rows=ROWS)
     strip = generate_board(players, 1, Mode.NORMAL, preset=p).strip
-    totals = [ROWS[n] for n in range(2, players + 1)]
-    assert [len(s) for s in strip.segments] == [b - a for a, b in zip([0, *totals], totals)]
+    sizes = {2: 5, 3: 4, 4: 3, 5: 2}  # ROWS, segment by segment
+    used = [n for n in RIVER_SEGMENT_PLAYERS if n <= players]
+    assert [len(s) for s in strip.segments] == [sizes[n] for n in used]
     river = strip.river
     assert len(river) == ROWS[players] and [h.r for h in river] == list(range(ROWS[players]))
-    assert strip == river_strip(players, 5, ROWS)  # the bend is the plain strip of that length
-    assert river == river_strip(2, ROWS[players]).river
+    assert strip == river_strip(players, 5, ROWS)
 
 
 def test_overrides_drop_the_shipped_rows_for_a_field_board_or_fewer_counts():
