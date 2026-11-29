@@ -15,6 +15,13 @@ you fold it once along them and the snap features click the cube shut:
 - a central boss on the inner face (a square pyramid frustum) whose tip
   stops ``boss_gap`` short of the cube's center, so the 6 bosses brace each
   other and the faces cannot be pushed in
+- two round posts (``post_diameter`` wide, #233) standing on the inner face
+  near each edge, at ``+POST_SPREAD`` and ``-(POST_SPREAD + g)`` along it,
+  ``g = post_diameter - post_interference``. Seen from either tile the
+  neighbor's posts land at the mirrored places, so along every edge the 4
+  posts alternate: two pairs cross each other ``g`` apart and press together
+  by ``post_interference`` (a friction fit that holds the cube shut). They
+  swing past each other sideways as the tile folds, so they never collide
 
 Icons for the 6 Rules v3 faces are drawn in code (no font) and sit flush in
 the outer face: ``action_die_net("inlay")`` has pockets ``inlay_depth``
@@ -24,7 +31,8 @@ second color (load both into the slicer as parts of one object);
 ``deboss_depth`` deep. The tiles differ only in the icon, so the die stays
 fair (its center of mass is at its center, see the tests).
 ``action_die_prototype()`` is 2 plain tiles and one fold bridge, to tune
-``bridge_thickness`` and ``snap_clearance`` before printing the whole net.
+``bridge_thickness``, ``snap_clearance`` and ``post_interference`` before
+printing the whole net.
 
 Frames: ``assembled_tiles`` gives the 6 tiles as the folded die, centered on
 the origin. The net is the same tiles unfolded about each fold line, with
@@ -40,10 +48,12 @@ import math
 from collections.abc import Callable
 
 from build123d import (
+    Align,
     Axis,
     Box,
     Circle,
     Compound,
+    Cone,
     Cylinder,
     Location,
     Plane,
@@ -85,6 +95,24 @@ BALL_INSET - fold_gap`` into the neighboring tile."""
 
 DEFAULT_BOSS_GAP = 1.6
 """Distance in mm from the cube's center to each boss tip."""
+
+DEFAULT_POST_DIAMETER = 2.0
+"""Diameter in mm of the round posts near each edge of a tile's inner face."""
+
+DEFAULT_POST_INTERFERENCE = 0.12
+"""How far in mm two crossing posts press into each other (tune 0.05-0.2)."""
+
+POST_SPREAD = 2.0
+"""Distance in mm along the edge from its middle to the first post."""
+
+POST_INSET = 0.5
+"""Gap in mm between a post's side and the neighboring tile's inner face."""
+
+POST_OVERRUN = 0.7
+"""How far in mm a post's tip reaches past the far side of the post it crosses."""
+
+POST_CHAMFER = 0.4
+"""Chamfer in mm on each post's tip, to guide it past its partner."""
 
 DEFAULT_INLAY_DEPTH = 0.6
 """Depth in mm of the icon pockets and inlays (3 layers at 0.2 mm)."""
@@ -154,6 +182,8 @@ def _check_params(
     ball_diameter: float,
     boss_gap: float,
     icon_depth: float,
+    post_diameter: float = DEFAULT_POST_DIAMETER,
+    post_interference: float = DEFAULT_POST_INTERFERENCE,
 ) -> None:
     _check("size", size, 16.0, 30.0)
     _check("wall", wall, 1.2, 3.0)
@@ -164,6 +194,16 @@ def _check_params(
     _check("ball_diameter", ball_diameter, 0.8, 1.8)
     _check("boss_gap", boss_gap, BOSS_TOP / 2 + 0.3, size / 2 - wall - 1.0)
     _check("icon_depth", icon_depth, 0.4, wall - MIN_FEATURE)
+    _check("post_diameter", post_diameter, 1.6, 2.4)
+    _check("post_interference", post_interference, 0.0, 0.3)
+    _, _, length = _post_layout(size, wall, post_diameter, post_interference)
+    reach = POST_SPREAD + 1.5 * post_diameter - post_interference
+    room = size / 2 - wall - length - 0.3
+    if reach > room:
+        raise ValueError(
+            f"post_diameter: the posts need {reach:.2f} mm from the middle of each edge "
+            f"but only {room:.2f} mm fit before the corner (a larger size or a thinner wall)"
+        )
     room = _ball_room(size, wall, edge_radius, fold_gap)
     if ball_diameter / 2 > room:
         raise ValueError(
@@ -175,6 +215,34 @@ def _check_params(
             "ball_diameter / 2 must reach at least 0.1 mm into the next tile "
             f"(past BALL_INSET + fold_gap), got {ball_diameter!r} and fold_gap {fold_gap!r}"
         )
+
+
+def _post_layout(size: float, wall: float, post_diameter: float, post_interference: float):
+    """``(d, spots, length)``: on the template's ``+x`` edge each post stands at
+    ``x = size / 2 - wall - d``, ``y`` in ``spots``, ``length`` tall from the
+    inner face."""
+    r = post_diameter / 2
+    d = r + POST_INSET
+    g = post_diameter - post_interference
+    return d, (POST_SPREAD, -(POST_SPREAD + g)), d + r + POST_OVERRUN
+
+
+def _posts(size: float, wall: float, post_diameter: float, post_interference: float) -> list[Solid]:
+    """The 8 posts of the template tile, standing on its inner face (``+z`` up)."""
+    c = size / 2 - wall
+    r = post_diameter / 2
+    d, spots, length = _post_layout(size, wall, post_diameter, post_interference)
+    bottom = (Align.CENTER, Align.CENTER, Align.MIN)
+    stem = length - POST_CHAMFER + 0.01
+    result = []
+    for k in range(4):
+        for y in spots:
+            post = Cylinder(r, stem, align=bottom).moved(Location((c - d, y, -c - 0.01)))
+            tip = Cone(r, r - POST_CHAMFER, POST_CHAMFER, align=bottom).moved(
+                Location((c - d, y, -c + length - POST_CHAMFER))
+            )
+            result.append((post + tip).rotate(Axis.Z, 90 * k))
+    return result
 
 
 def _ball_offsets(size: float, wall: float, edge_radius: float, fold_gap: float):
@@ -230,6 +298,8 @@ def _template(
     snap_clearance: float,
     ball_diameter: float,
     boss_gap: float,
+    post_diameter: float = DEFAULT_POST_DIAMETER,
+    post_interference: float = DEFAULT_POST_INTERFERENCE,
 ) -> Solid:
     """The bottom tile (outer face ``-z``) of the assembled die, without an icon."""
     h = size / 2
@@ -267,6 +337,8 @@ def _template(
             r + snap_clearance, plane=Plane(origin=(a + u, -s, -a + u), z_dir=(0, 1, 0))
         )
         tile = (tile + ball.rotate(Axis.Z, 90 * k)) - socket.rotate(Axis.Z, 90 * k)
+    for post in _posts(size, wall, post_diameter, post_interference):
+        tile = tile + post
     return _one_solid(tile)
 
 
@@ -375,9 +447,12 @@ def _tiles(
     ball_diameter: float,
     boss_gap: float,
     icon_depth: float | None,
+    post_diameter: float = DEFAULT_POST_DIAMETER,
+    post_interference: float = DEFAULT_POST_INTERFERENCE,
 ) -> dict[tuple[int, int, int], tuple[Solid, Solid | None]]:
     """Each face normal -> (tile, inlay or None), in the assembled frame."""
-    template = _template(size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap)
+    template = _template(size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap,
+                         post_diameter, post_interference)
     result = {}
     for normal, face, turn in _LAYOUT:
         if icon_depth is None:
@@ -401,6 +476,8 @@ def assembled_tiles(
     boss_gap: float = DEFAULT_BOSS_GAP,
     inlay_depth: float = DEFAULT_INLAY_DEPTH,
     deboss_depth: float = DEFAULT_DEBOSS_DEPTH,
+    post_diameter: float = DEFAULT_POST_DIAMETER,
+    post_interference: float = DEFAULT_POST_INTERFERENCE,
 ) -> dict[str, tuple[Solid, Solid | None]]:
     """The folded die: face name -> (tile, inlay or None), centered on the origin.
 
@@ -414,9 +491,11 @@ def assembled_tiles(
     _check_params(
         size, wall, edge_radius, DEFAULT_BRIDGE_THICKNESS, fold_gap, snap_clearance,
         ball_diameter, boss_gap, depth[part] if depth[part] is not None else DEFAULT_INLAY_DEPTH,
+        post_diameter, post_interference,
     )
     tiles = _tiles(
-        size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap, depth[part]
+        size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap, depth[part],
+        post_diameter, post_interference,
     )
     faces = {normal: face for normal, face, _ in _LAYOUT}
     return {faces[normal]: pair for normal, pair in tiles.items()}
@@ -507,6 +586,8 @@ def action_die_net(
     boss_gap: float = DEFAULT_BOSS_GAP,
     inlay_depth: float = DEFAULT_INLAY_DEPTH,
     deboss_depth: float = DEFAULT_DEBOSS_DEPTH,
+    post_diameter: float = DEFAULT_POST_DIAMETER,
+    post_interference: float = DEFAULT_POST_INTERFERENCE,
 ) -> Solid | Compound:
     """One printable part of the die, as laid on the plate (outer faces down).
 
@@ -518,7 +599,8 @@ def action_die_net(
     - ``"debossed"``: the whole net for a single-color printer, icons cut
       ``deboss_depth`` deep
     - ``"prototype"``: the bottom and ``+x`` tiles, no icons, with their
-      fold bridge, to tune ``bridge_thickness`` and ``snap_clearance``
+      fold bridge, to tune ``bridge_thickness``, ``snap_clearance`` and
+      ``post_interference`` (the posts on their shared edge cross as on the die)
 
     The net (and the prototype) is centered at ``x = y = 0`` with its outer
     faces on ``z = 0``; the inlays share its frame. Its footprint is
@@ -530,10 +612,10 @@ def action_die_net(
         raise ValueError(f"part must be one of {allowed}, got {part!r}")
     depth = deboss_depth if part == "debossed" else inlay_depth
     _check_params(size, wall, edge_radius, bridge_thickness, fold_gap, snap_clearance,
-                  ball_diameter, boss_gap, depth)
+                  ball_diameter, boss_gap, depth, post_diameter, post_interference)
     icon_depth = None if part == "prototype" else depth
     tiles = _tiles(size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap,
-                   icon_depth)
+                   icon_depth, post_diameter, post_interference)
     if part == "inlays":
         return Compound(
             [_unfold(normal, size, edge_radius)(inlay) for normal, (_, inlay) in tiles.items()]
