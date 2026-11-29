@@ -1561,3 +1561,18 @@ Findings:
 - B passes all three seatings at 4p but fails two at 5p
 
 Recommendation: E, alternative B. Pending the owner's decision; no preset changed.
+
+## Rules v3 river E spot check (#224)
+
+Sweep `v3held` on the shipped presets with river E (`river_rows` 5 / 8 / 10 / 12), `score_aware`, 500 games per row, seed 213001, 4 workers at low priority: `uv run python scripts/tune.py --sweep v3held --games 500`. Since #224 sweep `v3held` takes the shipped preset (`RULES_V3`) as its base, so it plays the river rows too. Raw output `output/tuning-224/v3held.md`.
+
+| Mode | Players | Advantage ± 95% | Verdict | Map W x H cm |
+| --- | --- | --- | --- | --- |
+| Normal | 2 | 0.006 ± 0.088 | pass | 12 x 13 |
+| Normal | 3 | 0.106 ± 0.124 | within margin | 12 x 20 |
+| Normal | 4 | 0.116 ± 0.152 | within margin | 13 x 25 |
+| Normal | 5 | 0.118 ± 0.175 | within margin | 12 x 30 |
+| Flash | 2 | 0.002 ± 0.088 | pass | 11 x 13 |
+| Flash | 3 | 0.025 ± 0.124 | pass | 11 x 20 |
+
+Every count is at most 0.10 or within margin, so river E ships.
