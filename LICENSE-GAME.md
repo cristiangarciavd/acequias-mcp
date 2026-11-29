@@ -10,7 +10,7 @@ The full legal code is at
 
 Game content means:
 
-- the game rules (`README.md` "Game rules", `_docs/rules-v3.md` and the other
+- the game rules (`_docs/rules-v3.md`, `_docs/rules-history.md` and the other
   rules documents under `_docs/`)
 - the player rulebooks under `site/` (`site/reglas/`, `site/rules/`) and their
   PDFs

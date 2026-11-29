@@ -107,7 +107,7 @@ def test_mode_has_two_members():
 
 # --- Canal shapes ----------------------------------------------------------
 
-README_EDGES = {
+DOC_EDGES = {
     PieceKind.STRAIGHT: {E, W},
     PieceKind.GENTLE_CURVE: {E, NW},
     PieceKind.SHARP_CURVE: {E, NE},
@@ -118,15 +118,15 @@ README_EDGES = {
 
 
 @pytest.mark.parametrize("kind", CANAL_SHAPES)
-def test_rotation_zero_matches_readme(kind):
+def test_rotation_zero_matches_rules_doc(kind):
     edges = kind.edges(0)
     assert isinstance(edges, frozenset)
     assert all(isinstance(d, Direction) for d in edges)
-    assert edges == README_EDGES[kind]
+    assert edges == DOC_EDGES[kind]
 
 
-def test_readme_table_matches_test_table():
-    text = Path(__file__).resolve().parent.parent.joinpath("README.md").read_text("utf-8")
+def test_rules_doc_table_matches_test_table():
+    text = Path(__file__).resolve().parent.parent.joinpath("_docs", "rules-history.md").read_text("utf-8")
     rows = {
         "Straight": PieceKind.STRAIGHT,
         "Gentle curve": PieceKind.GENTLE_CURVE,
@@ -139,7 +139,7 @@ def test_readme_table_matches_test_table():
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) == 2 and cells[0] in rows:
             names = cells[1].split("(")[0].replace(" ", "").split(",")
-            assert {Direction[n] for n in names} == README_EDGES[rows.pop(cells[0])]
+            assert {Direction[n] for n in names} == DOC_EDGES[rows.pop(cells[0])]
     assert rows == {}
 
 

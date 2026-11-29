@@ -3,7 +3,7 @@
 Rules v3 (#149) is the redesign of Acequias: every turn starts with a roll of the
 action die, and players **plant** their own vineyards where three hexes meet, next to
 canals they have brought water to. These are the rules for players. The technical
-summary is the README's [Rules v3](../README.md#rules-v3-the-shipped-game) section,
+summary is [Rules v3 in the engine](architecture.md#rules-v3-in-the-engine),
 and the engine is `acequias/` (`planting = vertices`, `board_shape = river_strip`).
 
 > **Status:** Rules v3 is the shipped game since #192. Its tuned values are the

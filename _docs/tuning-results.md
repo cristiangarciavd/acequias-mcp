@@ -1,14 +1,14 @@
 # Tuning results (issue #20)
 
 The simulation (`acequias/sim.py`) run against the open parameters of
-`README.md` (Open questions), for Normal and Flash and every player count from 2 to 5.
+`_docs/roadmap.md` (Open questions), for Normal and Flash and every player count from 2 to 5.
 `scripts/tune.py` produces every number below.
 
 **Status: final.** The owner decided on #20 (see [Approved values](#approved-values)):
 Normal uses 15 hexes per player (at most 75 terrain hexes) and 10 rounds at
 2 players, and the rest of the proposal was accepted. The final validation
 below was re-run with those values, and they are in `acequias/config.py`
-and `README.md`. Follow-ups for the missed targets: #103 and #104.
+and `_docs/roadmap.md`. Follow-ups for the missed targets: #103 and #104.
 
 ## Summary
 
@@ -65,7 +65,7 @@ Targets at the final validation (all 16 configurations, 2,000-6,400 games each):
   margin `1.96 × sqrt((P − 1) / n)` is printed next to each advantage (at
   most 0.049).
 - **Length:** turns per game × `MINUTES_PER_TURN` = 1 minute per turn (an
-  assumption from `README.md` > Quality criteria; #70 measures it at the
+  assumption from `_docs/roadmap.md` > Quality criteria; #70 measures it at the
   table). A pass counts as a full turn.
 - **Commands** (from the repo root):
   - `uv run python scripts/tune.py`: the final validation (every number in
@@ -80,7 +80,7 @@ Targets at the final validation (all 16 configurations, 2,000-6,400 games each):
     one configuration of the final validation.
 - Numbers are identical between runs. `--jobs` changes only the wall time,
   and wall times go to stderr. (Since #43 the flag is `--workers`, and runs
-  save resumable checkpoints; see `README.md` > Development > Tuning.)
+  save resumable checkpoints; see `_docs/roadmap.md` > Tuning sweeps.)
 
 ## Final validation
 
@@ -234,7 +234,7 @@ Distance is the strongest lever on turn order:
   20-50% (advantage 0.37-1.73). Flash 3-4: seat 2 dominates (0.09-0.75). Flash 4-4 is the only tested range near
   balance. At 7 hexes/player, 4-4 is infeasible ("only 2 hexes are at
   that distance from the river"), so 4-4 needs 10 or 14 hexes/player.
-- **The owner decides:** `README.md` describes Flash as "a denser board where
+- **The owner decides:** `README.md` then described Flash as "a denser board where
   vineyards connect in 1-2 pieces". The proposed distance 4-4 means 3 canals,
   the same as Normal's minimum. Flash would then be shorter only through fewer rounds, not through a denser board.
   Keeping 2-3 means a large first-player advantage with these bots.
@@ -306,7 +306,7 @@ Bodega sweep: Flash, 500 games per configuration, seed 20001.
 
 ### Score spread and shared wins
 
-`README.md` sets no target for these, so this section reports numbers and invents no threshold.
+`_docs/roadmap.md` sets no target for these, so this section reports numbers and invents no threshold.
 
 - Winning scores are tiny: mean 0.7-2.1 points (greedy) and 0.3-0.6 (mixed),
   with standard deviation about 1. Most players end with 0 or 1 watered vineyard
@@ -328,7 +328,7 @@ Bodega sweep: Flash, 500 games per configuration, seed 20001.
 
 The pass share is shown for every configuration above. At the final values it is
 0.47 / 0.64 / 0.52 / 0.42 (Normal, greedy) and 0.27 / 0.22 / 0.01 / 0.00 (Flash).
-There is no README target, and the owner set none. Normal passes a lot at every
+There is no roadmap target, and the owner set none. Normal passes a lot at every
 player count because the owner capped the board at 15 hexes/player. See
 [Length vs board size](#length-vs-board-size).
 

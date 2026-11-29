@@ -1,6 +1,6 @@
 """Water reach: which vineyards are watered, and the path the water takes.
 
-Rules come from ``README.md`` (Water flow, Floodgate, Water rights):
+Rules come from ``_docs/rules-history.md`` (Water flow, Floodgate, Water rights):
 
 - Water enters a canal through an open edge facing a river hex.
 - It crosses between two neighbouring canals only where both open the

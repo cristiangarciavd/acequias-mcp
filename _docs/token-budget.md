@@ -12,7 +12,7 @@ every running agent mid-task and wastes the work in flight.
 | Agent prompts point to the issue and `_docs/team/*.md` instead of restating them | Agents read those files anyway; restating costs tokens twice |
 | Ask agents to reply in at most 10 lines: verdict, PR/links, only notable problems | Long reports are read once and discarded |
 | Re-groom an issue only if its code context changed since it was groomed | Grooming is the most repeated step; a groomed issue usually stays valid |
-| Batch docs reviews: one per milestone or per 3-4 merged tasks | Each review re-reads the whole README; fewer, larger reviews cost less |
+| Batch docs reviews: one per milestone or per 3-4 merged tasks | Each review re-reads the docs it touches; fewer, larger reviews cost less |
 | QA trusts green CI for the full suite and runs locally only the tests and scripts it needs | The full local suite with the `cad` extra takes minutes and a lot of output |
 | Pick the model per role (table below) | Most of the cost is model size; several roles rarely need the top model |
 | Don't poll background work; wait for the completion notice | Each poll is a full turn |
@@ -29,7 +29,7 @@ Decided by the owner on 2026-11-09.
 
 | Role | Model | Why |
 |---|---|---|
-| Docs review | Sonnet | Reading diffs and summarizing them in the README is routine |
+| Docs review | Sonnet | Reading diffs and summarizing them in the docs is routine |
 | PM grooming | Sonnet; Opus when the issue involves a new dependency, an external API or a cross-task contract | Most grooming is routine; the exceptions need checking package versions, wheels or APIs |
 | QA, simple tasks (docs or templates, thin wrappers over tested code, test-only changes) | Sonnet | The checks are mechanical and CI covers the rest |
 | QA, algorithms and geometry (game rules, water flow, scoring, bots, performance, CAD) | Opus | These checks need independent reference implementations and careful reasoning; this is where real bugs were caught |

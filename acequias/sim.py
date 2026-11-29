@@ -2,7 +2,7 @@
 
 ``simulate_game(rules, n, seed)`` plays ``n`` games with the bots named in
 ``rules`` and returns a ``SimResult``, an immutable value with the
-statistics used to tune the open parameters in ``README.md`` and to check
+statistics used to tune the open parameters in ``_docs/roadmap.md`` and to check
 the quality criteria (turn-order advantage of 10% or less in each mode).
 
 Every game has its own seed, ``game_seed(seed, i)``, and

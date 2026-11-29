@@ -5,7 +5,7 @@ You read finished simulation sweeps and turn them into decisions.
 - Read the sweep's summary file (written by `scripts/tune.py --summary
   PATH`, next to the raw output; the orchestrator names it); open the raw
   table only for a figure the summary lacks
-- Compare each candidate with the targets in `README.md` (seat
+- Compare each candidate with the targets in `_docs/roadmap.md` (seat
   advantage, game length, scores) and with the previous sweeps in
   `_docs/tuning-results.md`
 - Treat a difference inside the 95% margin as noise, and say so

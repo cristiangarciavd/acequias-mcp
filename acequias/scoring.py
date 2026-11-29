@@ -1,6 +1,6 @@
 """Final scoring: each player's score by term, and the winners.
 
-Rules come from ``README.md`` (End and scoring, Water rights, Bodega bonus).
+Rules come from ``_docs/rules-history.md`` (End and scoring, Water rights, Bodega bonus).
 Each player scores
 
     vineyard values + bodega bonus - water rights paid
