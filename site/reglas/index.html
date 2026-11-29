@@ -346,7 +346,7 @@ const ink=c=>c===FLUO?"#1d2a0a":"#fff";
 /* Die icons */
 const ICONS={
   floodgate:g=>{el(g,"rect",{x:-14,y:-16,width:28,height:32,rx:2,fill:"none",stroke:"currentColor","stroke-width":4});el(g,"rect",{x:-5,y:-8,width:10,height:8,fill:"currentColor"});},
-  release:g=>{ICONS.floodgate(g);el(g,"line",{x1:-20,y1:20,x2:20,y2:-20,stroke:"currentColor","stroke-width":4.5,"stroke-linecap":"round"});},
+  release:g=>{el(g,"rect",{x:-10,y:1,width:20,height:16,rx:2,fill:"none",stroke:"currentColor","stroke-width":4});el(g,"rect",{x:-3.5,y:5,width:7,height:5,fill:"currentColor"});el(g,"line",{x1:0,y1:-3,x2:0,y2:-11,stroke:"currentColor","stroke-width":4});el(g,"path",{d:"M -8 -10 L 0 -19 L 8 -10 Z",fill:"currentColor"});},
   resow:g=>{for(let i=0;i<3;i++){const s=el(g,"g",{transform:`rotate(${i*120})`});el(s,"path",{d:"M -6 -15 A 16 16 0 0 1 13 -7",fill:"none",stroke:"currentColor","stroke-width":4,"stroke-linecap":"round"});el(s,"path",{d:"M 8 -12 L 16 -4 L 5 -2 Z",fill:"currentColor"});}},
   move:g=>{el(g,"rect",{x:-20,y:-12,width:24,height:18,rx:2,fill:"currentColor"});el(g,"path",{d:"M 6 -6 L 14 -6 L 20 1 L 20 6 L 6 6 Z",fill:"currentColor"});
     [-12,12].forEach(x=>el(g,"circle",{cx:x,cy:9,r:4.5,fill:"var(--paper)",stroke:"currentColor","stroke-width":3}));},

@@ -1333,7 +1333,7 @@ class ActionDieNetPieceJSON(BaseModel):
     boss_gap: float = _length(1.6, "Distance from the cube's center to each inner boss tip")
     post_diameter: float = _length(2.0, "Diameter of the round posts near each tile edge (1.6 to 2.4)")
     post_interference: float = _fit(
-        0.12, "How far two crossing posts press into each other when folded (0 to 0.3)"
+        0.16, "How far two crossing posts press into each other when folded (0 to 0.3)"
     )
     inlay_depth: float = _length(0.6, "Depth of the icon pockets and inlays")
     deboss_depth: float = _length(0.8, "Depth of the icons on the debossed net")
