@@ -68,7 +68,8 @@ The piece shape, read by `generate_piece_stl` (and `build_plate`): `PieceJSON`,
 one object per printable piece, told apart by `type` (`"terrain"`,
 `"canal"`, `"floodgate"`, `"owner_token"`, `"grape_cluster"`,
 `"debt_token"`, `"qr_plate"`, `"vineyard_cluster"`, `"bodega_token"`, `"action_die_net"`,
-`"roulette_base"`, `"roulette_wedge"`, `"roulette_pointer"`, `"roulette_pin"`, `"box_base"`,
+`"roulette_base"`, `"roulette_wedge"`, `"roulette_pointer"`, `"roulette_pin"`,
+`"river_segment"`, `"river_inlay"`, `"box_base"`,
 `"box_lid"`), with the sizes of its `acequias.cad` generator in mm.
 `piece_variant` and `piece_params` split one into the arguments of
 `acequias.cad.pieces.build_piece`. `build_plate` reads a list of
@@ -1398,6 +1399,40 @@ class RoulettePinPieceJSON(BaseModel):
     end_play: float = _fit(0.5, "Room between the cap and the pointer, so it spins freely")
 
 
+RiverPlayers = Literal[2, 3, 4, 5]
+
+
+def _river_players() -> Any:
+    return Field(
+        description=(
+            "The player count that adds the segment: 2 is the base (5 river hexes), "
+            "3, 4 and 5 the extensions (3, 2 and 2 hexes)."
+        )
+    )
+
+
+class RiverSegmentPieceJSON(BaseModel):
+    """One printed river segment: brown land with mountains, a recess for the water inlay."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["river_segment"] = Field(description='Piece type: "river_segment".')
+    players: RiverPlayers = _river_players()
+    side: float = _side()
+    height: float = _tile_height()
+
+
+class RiverInlayPieceJSON(BaseModel):
+    """The light-blue water inlay glued into a river segment's recess."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["river_inlay"] = Field(description='Piece type: "river_inlay".')
+    players: RiverPlayers = _river_players()
+    side: float = _side()
+    clearance: float = _fit(0.2, "Gap on every side between the inlay and its recess")
+
+
 def _box_wall() -> Any:
     return _length(1.2, "Thickness of every wall of the box (0.8 to 3; base and lid must match)")
 
@@ -1462,6 +1497,8 @@ PieceJSON = Annotated[
     | RouletteWedgePieceJSON
     | RoulettePointerPieceJSON
     | RoulettePinPieceJSON
+    | RiverSegmentPieceJSON
+    | RiverInlayPieceJSON
     | BoxBasePieceJSON
     | BoxLidPieceJSON,
     Field(discriminator="type"),
@@ -1483,6 +1520,8 @@ PIECE_MODELS: dict[str, type[BaseModel]] = {
     "roulette_wedge": RouletteWedgePieceJSON,
     "roulette_pointer": RoulettePointerPieceJSON,
     "roulette_pin": RoulettePinPieceJSON,
+    "river_segment": RiverSegmentPieceJSON,
+    "river_inlay": RiverInlayPieceJSON,
     "box_base": BoxBasePieceJSON,
     "box_lid": BoxLidPieceJSON,
 }
@@ -1497,6 +1536,8 @@ PIECE_VARIANT_FIELDS: dict[str, str] = {
     "action_die_net": "part",
     "roulette_wedge": "varietal",
     "roulette_pointer": "style",
+    "river_segment": "players",
+    "river_inlay": "players",
 }
 """The field that holds the variant, for the piece types that have one."""
 
@@ -1518,7 +1559,8 @@ class PlateEntryJSON(BaseModel):
             'The piece to print, chosen by its "type": "terrain", "canal", "floodgate", '
             '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", '
             '"bodega_token", "action_die_net", "roulette_base", "roulette_wedge", '
-            '"roulette_pointer", "roulette_pin", "box_base", or "box_lid". Sizes are in mm; '
+            '"roulette_pointer", "roulette_pin", "river_segment", "river_inlay", "box_base", '
+            'or "box_lid". Sizes are in mm; '
             "any left out take their default."
         )
     )
@@ -1544,7 +1586,8 @@ def piece_variant(piece: BaseModel) -> Terrain | PieceKind | Varietal | int | st
 
     A `Terrain` for a terrain, a canal `PieceKind` for a canal, the value for
     a debt token, the language for a QR plate, a `Varietal` for a vineyard
-    cluster or a roulette wedge, the style for a roulette pointer, and None
+    cluster or a roulette wedge, the style for a roulette pointer, the player count for a river
+    segment or inlay, and None
     for the other types.
     """
     field = PIECE_VARIANT_FIELDS.get(piece.type)  # type: ignore[attr-defined]

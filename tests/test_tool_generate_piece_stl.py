@@ -35,6 +35,7 @@ TYPES = [
     "vineyard_cluster", "bodega_token",
     "action_die_net",
     "roulette_base", "roulette_wedge", "roulette_pointer", "roulette_pin",
+    "river_segment", "river_inlay",
     "box_base", "box_lid",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
@@ -63,6 +64,8 @@ EVERY_PIECE = (
         {"type": "roulette_pointer", "style": "bottle"},
         {"type": "roulette_pointer", "style": "arrow", "length": 130},
         {"type": "roulette_pin"},
+        {"type": "river_segment", "players": 4},
+        {"type": "river_inlay", "players": 5, "clearance": 0.3},
         {"type": "box_base"},
         {"type": "box_lid"},
     ]
@@ -170,7 +173,7 @@ async def test_every_field_has_a_description_and_every_size_a_default_in_mm():
                 assert (field["minimum"], field["maximum"]) == LARGE[name], (piece_type, name)
             else:
                 assert name in {"type", "terrain", "kind", "value", "language", "varietal", "part",
-                                "style"}, (
+                                "style", "players"}, (
                     piece_type, name
                 )
     assert shapes["terrain"]["properties"]["terrain"]["enum"] == TERRAINS

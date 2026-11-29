@@ -99,7 +99,8 @@ def generate_piece_stl(
                 'The piece to print, chosen by its "type": "terrain", "canal", "floodgate", '
                 '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", '
                 '"bodega_token", "action_die_net", "roulette_base", "roulette_wedge", '
-                '"roulette_pointer", "roulette_pin", "box_base", or "box_lid". Sizes are in '
+                '"roulette_pointer", "roulette_pin", "river_segment", "river_inlay", '
+                '"box_base", or "box_lid". Sizes are in '
                 "mm; any left out take their default."
             )
         ),
@@ -116,7 +117,9 @@ def generate_piece_stl(
     "part": "inlay", "inlays", "debossed" or "prototype"), and the
     roulette: "roulette_base", "roulette_wedge" (needs "varietal"),
     "roulette_pointer" (needs "style": "cluster", "bottle", or "arrow"),
-    and "roulette_pin", and the storage box for a 5-player set:
+    and "roulette_pin", the printed river: "river_segment" and its water
+    "river_inlay" (each needs "players": 2 for the base, 3, 4 or 5 for
+    the extension that player count adds), and the storage box for a 5-player set:
     "box_base" and "box_lid" (a vine leaf with a grape cluster, two prints
     that each fit the bed). Every size is
     in mm and optional, with the defaults of the game's geometry profile.
