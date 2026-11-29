@@ -56,8 +56,8 @@ varietal names, `grape_clusters_per_player` as an int or null (no cap),
 `season_points`, `drought_points` and `season_roll_every` as an int or null,
 `planting` by value (`"hexes"` or `"vertices"`; left out of `simulate_game`'s
 JSON when `"hexes"`), `board_shape` by value (`"field"` or `"river_strip"`),
-`river_hexes_per_segment` as an int, and `bag_size` keyed by player count as a
-string (all three left out of `simulate_game`'s JSON at their defaults),
+`river_hexes_per_segment` as an int, and `river_rows` and `bag_size` keyed by player
+count as a string (all four left out of `simulate_game`'s JSON at their defaults),
 `multiple_bodegas` and `season_roll_personal_faces` as bools, `seat_bonus`
 keyed by player count as a string with a list of ints each, the rest as ints. `overrides_from_json` turns those keys
 back into `int`, `PieceKind`, and `Varietal`, the names into `VarietalRules`,
@@ -614,6 +614,10 @@ _BOARD_SHAPE_DESCRIPTION = (
     '"vertices" and a bag_size for every player count.'
 )
 _RIVER_HEXES_DESCRIPTION = "River hexes in each segment of the river strip board (default 5)."
+_RIVER_ROWS_DESCRIPTION = (
+    'Total river hexes of the river strip board per player count, keyed "2" to "5" (#218): '
+    "overrides river_hexes_per_segment; given for every player count and growing with it; {} is off."
+)
 _BAG_SIZE_DESCRIPTION = (
     'Pieces in the bag (market included) per player count, keyed "2" to "5". A player count '
     "not given gets one piece per empty hex of the board; {} is off."
@@ -773,6 +777,9 @@ class PresetJSON(BaseModel):
     river_hexes_per_segment: int | None = Field(
         default=None, exclude_if=_is_none,
         description=_RIVER_HEXES_DESCRIPTION + " Left out at the default.",
+    )
+    river_rows: dict[PlayerCountName, int] | None = Field(
+        default=None, exclude_if=_is_none, description=_RIVER_ROWS_DESCRIPTION + " Left out when {}."
     )
     bag_size: dict[PlayerCountName, int] | None = Field(
         default=None, exclude_if=_is_none, description=_BAG_SIZE_DESCRIPTION + " Left out when {}."
@@ -944,6 +951,10 @@ class PresetOverridesJSON(TypedDict, total=False):
     river_hexes_per_segment: Annotated[
         StrictInt, Field(description=_RIVER_HEXES_DESCRIPTION + " 1 or more.")
     ]
+    river_rows: Annotated[
+        dict[PlayerCountName, StrictInt],
+        Field(description=_RIVER_ROWS_DESCRIPTION + " Each value is 1 or more."),
+    ]
     bag_size: Annotated[
         dict[PlayerCountName, StrictInt],
         Field(description=_BAG_SIZE_DESCRIPTION + " Each value is 1 or more."),
@@ -1036,7 +1047,7 @@ def overrides_from_json(overrides: Mapping[str, Any]) -> dict[str, Any]:
             _lookup("bag_size key", key, _PLAYER_COUNT_BY_NAME): value
             for key, value in changes["bag_size"].items()
         }
-    for name in ("vineyard_markers", "score_target", "vineyard_supply"):
+    for name in ("river_rows", "vineyard_markers", "score_target", "vineyard_supply"):
         if isinstance(changes.get(name), Mapping):
             changes[name] = {
                 _lookup(f"{name} key", key, _PLAYER_COUNT_BY_NAME): value

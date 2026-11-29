@@ -485,7 +485,7 @@ def _preset_values(preset: Preset) -> Mapping[str, object]:
             if value != RIVER_HEXES_PER_SEGMENT:
                 values[f.name] = value
             continue
-        if f.name == "bag_size":
+        if f.name in ("river_rows", "bag_size"):
             if value:
                 values[f.name] = MappingProxyType(dict(value))
             continue

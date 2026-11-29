@@ -187,6 +187,15 @@ m1.5 = 14, 20, 22 pieces) x score targets at 3 spins, plus the control row: Norm
 
     uv run python scripts/tune.py --sweep v3end4 --mode normal --players 5 --games 1000
 
+Sweep ``v3river`` (#218) tries the river strip's total length per player count
+(``Preset.river_rows``, rows ``V3RIVER_ROWS``: the control 5 / 10 / 15 / 20 and five shorter
+strips) on the shipped Rules v3 presets, Normal 2p-5p and Flash 2p-3p, score_aware, seed
+``V3RIVER_SWEEP_SEED``. Its summary adds to ``v3end2``'s columns the map's bounding box (river
+and canals) in hexes and in cm at ``HEX_ACROSS_FLATS_MM``, and the canals placed per game; a
+row's label is the same in both modes, so ``--candidate v3river LABEL`` confirms it:
+
+    uv run python scripts/tune.py --sweep v3river --mode normal --players 5 --games 1000
+
 Sweep ``v3held`` (#213) plays the shipped presets (``V3HELD_LABEL``), Normal 2p-5p and Flash
 2p-3p, score_aware, seed ``V3HELD_SWEEP_SEED``, to compare bodega eligibility by held varietals
 with the rule before it: run it here, then with this ``tune.py`` on a checkout from before #213
@@ -1289,6 +1298,48 @@ def v3end4_sweeps() -> tuple[Sweep, ...]:
                   {mode: v3end2_base(mode) for mode in Mode}, V3END4_SWEEP_SEED),)
 
 
+# --- Rules v3 river length per player count (#218) -------------------------------
+
+V3RIVER_ROWS: tuple[tuple[str, tuple[int, int, int, int]], ...] = (
+    ("control", (5, 10, 15, 20)),
+    ("A", (5, 9, 12, 14)),
+    ("B", (5, 8, 11, 13)),
+    ("C", (5, 9, 13, 16)),
+    ("D", (6, 10, 13, 15)),
+    ("E", (5, 8, 10, 12)),
+)
+"""Sweep ``v3river``'s rows (#218): a name and the river strip's total river hexes at 2p / 3p /
+4p / 5p (``Preset.river_rows``). The control is the shipped strip (5 per segment); A adds +4, +3,
++2 per extra segment, B and E shorter, C +4 each, D a bigger base."""
+V3RIVER_SWEEP_SEED = 218_001
+"""The run seed of sweep ``v3river``; no earlier run used it."""
+HEX_ACROSS_FLATS_MM = 27.7
+"""The printed hex across its flats (16 mm side, README Geometry profile): the east-west spacing of
+hex centers; rows are 1.5 sides apart and a hex is 2 sides tall."""
+
+
+def v3river_label(name: str, totals: tuple[int, ...]) -> str:
+    """A ``v3river`` row label (the same in both modes, so ``--candidate`` finds it in each)."""
+    return f"{name}: river {' / '.join(map(str, totals))}"
+
+
+def v3river_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
+    """Sweep ``v3river``'s rows of ``mode``: ``river_rows`` for the mode's player counts (Flash 2p-3p)."""
+    counts = RULES_V3[mode].player_counts
+    return tuple(
+        (v3river_label(name, totals), {"river_rows": {n: totals[n - 2] for n in counts}})
+        for name, totals in V3RIVER_ROWS
+    )
+
+
+def v3river_sweeps() -> tuple[Sweep, ...]:
+    """Sweep ``v3river`` (#218): the river strip's total length per player count, on the shipped
+    Rules v3 presets (``RULES_V3``), Normal 2p-5p and Flash 2p-3p. Run one mode and player count
+    at a time: ``--sweep v3river --mode normal --players 5 --games 1000``."""
+    return (Sweep("v3river", "Rules v3 river length per player count (#218), on the shipped presets",
+                  {mode: v3river_candidates(mode) for mode in Mode}, ("score_aware",),
+                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode},
+                  V3RIVER_SWEEP_SEED),)
 V3HELD_SWEEP_SEED = 213_001
 """The run seed of sweep ``v3held``; no earlier run used it."""
 V3HELD_LABEL = "shipped preset"
@@ -1320,7 +1371,7 @@ V1_SWEEPS = SWEEPS
 """The sweeps of #20 (Rules v1, greedy and mixed seatings)."""
 SWEEPS = (V1_SWEEPS + v2_sweeps() + strip_sweeps() + v3_sweeps() + v3split_sweeps() + v3blends_sweeps()
           + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps()
-          + v3held_sweeps())
+          + v3held_sweeps() + v3river_sweeps())
 SWEEP_NAMES = tuple(s.name for s in SWEEPS)
 
 
@@ -1812,6 +1863,8 @@ def job_data(job: Job, games: list[GameRecord]) -> dict:
         data["blend_stats"] = blend_stats(games)
     if is_v3bribe(job.overrides):
         data["bribe_stats"] = bribe_stats(games)
+    if is_v3river(job.overrides):
+        data["river_stats"] = river_stats(games)
     if is_v3end2(job.overrides):
         data["end2_stats"] = end2_stats(games)
     elif is_v3end(job.overrides):
@@ -2016,6 +2069,27 @@ def end2_stats(records: list[GameRecord]) -> dict[str, object]:
     }
 
 
+def river_stats(records: list[GameRecord]) -> dict[str, float]:
+    """Map size figures (#218) from the final boards: the bounding box of the river and the placed
+    canals, ``width`` in hex widths and ``height`` in rows (mean per game, and ``width_max`` /
+    ``height_max``), and the mean box in cm at ``HEX_ACROSS_FLATS_MM`` (``width_cm``, ``height_cm``)."""
+    side = HEX_ACROSS_FLATS_MM / math.sqrt(3)
+    widths: list[float] = []
+    heights: list[int] = []
+    for record in records:
+        board = record.final.board
+        hexes = [t.hex for t in board.tiles] + [c.hex for c in board.canals]
+        xs = [h.q + h.r / 2 for h in hexes]
+        rows = [h.r for h in hexes]
+        widths.append(max(xs) - min(xs) + 1)
+        heights.append(max(rows) - min(rows) + 1)
+    width, height = sum(widths) / len(widths), sum(heights) / len(heights)
+    return {
+        "width": width, "height": height, "width_max": max(widths), "height_max": max(heights),
+        "width_cm": width * HEX_ACROSS_FLATS_MM / 10, "height_cm": ((height - 1) * 1.5 + 2) * side / 10,
+    }
+
+
 def turn_target_verdict(mode: Mode, players: int, turns: float) -> str:
     """``pass`` if ``turns`` per game (as displayed, 1 decimal) fall in ``V3END2_TURN_TARGETS``."""
     low, high = V3END2_TURN_TARGETS[(mode, players)]
@@ -2168,6 +2242,11 @@ def is_v3blends(overrides: Mapping[str, object]) -> bool:
 def is_v3bribe(overrides: Mapping[str, object]) -> bool:
     """Whether a job's overrides set ``bribe_optional`` (#168; off too, as sweep ``v3bribe`` does)."""
     return "bribe_optional" in overrides
+
+
+def is_v3river(overrides: Mapping[str, object]) -> bool:
+    """Whether a job is a #218 job: it sets ``river_rows`` (the ``v3river`` control row too)."""
+    return bool(overrides.get("river_rows"))
 
 
 def is_v3end2(overrides: Mapping[str, object]) -> bool:
@@ -2396,6 +2475,7 @@ SUMMARY_EXTRAS = {
     "bribe": ("Gates placed / released", "Gate rolls used", "Swing / use", "Debt"),
     "end": ("Cap ended", "Best / worst seat"),
     "end2": ("Turns / P", f"Minutes @ {SECONDS_PER_TURN} s", "Supply / target / dead / cap", "Lost turns / game"),
+    "river": ("Map W x H hexes (max)", "Map W x H cm", "Canals / game"),
 }
 """The extra summary columns of each sweep family, taken from the raw table's figures (short
 names, to keep the file small): v3 rows: the bodega rate, planted vineyards per player, the die
@@ -2404,7 +2484,9 @@ build, bodegas built per game; ``v3bribe``: floodgates placed / released per gam
 floodgate and release rolls used, the swing per floodgate use, the mean debt; ``v3end``: the
 share of games the round cap ended, the best / worst win rate by seat; ``v3end2``: turns per
 player, the minutes at ``SECONDS_PER_TURN``, the share of games each trigger ended, lost turns
-per game (its Turns and Length columns use the log's turns and ``V3END2_TURN_TARGETS``)."""
+per game (its Turns and Length columns use the log's turns and ``V3END2_TURN_TARGETS``);
+``v3river`` (#218): those of ``v3end2`` plus the map's mean bounding box (river and canals) in
+hexes (with the largest) and in cm, and the canals placed per game."""
 
 
 def advantage_verdict(advantage: float, m: float) -> str:
@@ -2429,6 +2511,8 @@ def summary_families(rows: list[tuple[Job, Outcome]], final: bool = False) -> tu
     if final or not rows:
         return ()
     overrides = rows[0][0].overrides
+    if is_v3river(overrides) and is_v3end2(overrides):
+        return ("v3", "end2", "river")
     if is_v3end2(overrides):
         return ("v3", "end2")
     if is_v3end(overrides):
@@ -2460,6 +2544,10 @@ def _summary_extras(family: str, job: Job, data: Mapping[str, object], end: bool
             return ["-"] * 4
         return [f"{b['placed']:.2f} / {b['released']:.2f}", _f(b["used"], 3), _f(b["swing"]),
                 f"{data['score_terms']['debt']['mean']:.2f}"]
+    if family == "river":
+        r = data["river_stats"]
+        return [f"{r['width']:.1f} x {r['height']:.1f} ({r['width_max']:g} x {r['height_max']})",
+                f"{r['width_cm']:.0f} x {r['height_cm']:.0f}", f"{data['actions_per_game']['canal']:.1f}"]
     if family == "end2":
         e = data["end2_stats"]
         return [f"{e['turns'] / job.players:.1f}", f"{e['turns'] * SECONDS_PER_TURN / 60:.0f}",
@@ -2744,7 +2832,8 @@ def main(argv: list[str] | None = None) -> int:
     sweeps = V1_SWEEPS + v2_sweeps(args.scale, args.rare_bonus, args.multiple_bodegas, args.season_global_only,
                                    args.seat_bonus, args.rounds) + strip_sweeps(args.river_hexes, args.bag_per_player) \
         + v3_sweeps(args.v3_river_hexes, args.v3_bag_per_player) + v3split_sweeps() + v3blends_sweeps() \
-        + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps()         + v3held_sweeps()
+        + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps() \
+        + v3held_sweeps() + v3river_sweeps()
     flags = "" if (args.scale, args.rare_bonus) == (1, 1) else f" --scale {args.scale} --rare-bonus {args.rare_bonus}"
     if args.multiple_bodegas:
         flags += " --multiple-bodegas"

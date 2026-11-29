@@ -483,6 +483,7 @@ class Preset:
     vertex_needs_three_canals: bool = False
     board_shape: BoardShape = BoardShape.FIELD
     river_hexes_per_segment: int = RIVER_HEXES_PER_SEGMENT
+    river_rows: Mapping[int, int] = field(default_factory=lambda: MappingProxyType({}))
     bag_size: Mapping[int, int] = field(default_factory=lambda: MappingProxyType({}))
     varietal_bodega: bool = True
     blends: tuple[Blend, ...] = ()
@@ -552,6 +553,9 @@ class Preset:
             raise ValueError("the action die's MOVE face needs vertex planting")
         _check_type("board_shape", self.board_shape, BoardShape)
         _check_count("river_hexes_per_segment", self.river_hexes_per_segment)
+        _set(self, "river_rows", _river_rows(self.river_rows, self.player_counts))
+        if self.river_rows and self.board_shape is not BoardShape.RIVER_STRIP:
+            raise ValueError("river_rows needs the river strip board")
         _set(self, "bag_size", _bag_size(self.bag_size, self.player_counts))
         if self.board_shape is BoardShape.RIVER_STRIP:
             if self.planting is not PlantingRules.VERTICES:
@@ -910,6 +914,20 @@ def _bag_size(value: object, counts: tuple[int, ...]) -> Mapping[int, int]:
         if players in value:
             _check_count(f"bag_size[{players}]", value[players])
     return MappingProxyType({n: value[n] for n in counts if n in value})
+
+
+def _river_rows(value: object, counts: tuple[int, ...]) -> Mapping[int, int]:
+    """``river_rows``: empty, or a total of 1 or more for every one of ``counts``, growing with it."""
+    rows = _per_count("river_rows", value, counts)
+    if not rows:
+        return rows
+    missing = [n for n in counts if n not in rows]
+    if missing:
+        raise ValueError(f"river_rows needs a total for every player count; none for {missing}")
+    totals = [rows[n] for n in counts]
+    if any(a >= b for a, b in zip(totals, totals[1:])):
+        raise ValueError(f"river_rows must grow with the player count, got {dict(rows)}")
+    return rows
 
 
 def _per_count(name: str, value: object, counts: tuple[int, ...]) -> Mapping[int, int]:

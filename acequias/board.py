@@ -32,7 +32,7 @@ made over lists in a fixed order, so the result never depends on hash order.
 from __future__ import annotations
 
 import random
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from fractions import Fraction
 
 from acequias.config import BoardShape, PlantingRules, Preset, VarietalRules, _ceil_share
@@ -89,7 +89,7 @@ def generate_board(
         )
 
     if preset.board_shape is BoardShape.RIVER_STRIP:
-        strip = river_strip(players, preset.river_hexes_per_segment)
+        strip = river_strip(players, preset.river_hexes_per_segment, preset.river_rows or None)
         return Board(tiles=tuple(Tile(h, Terrain.RIVER) for h in strip.river), strip=strip)
 
     rng = random.Random(seed)
@@ -107,8 +107,15 @@ def generate_board(
     )
 
 
-def river_strip(players: int, hexes_per_segment: int) -> RiverStrip:
+def river_strip(
+    players: int, hexes_per_segment: int, river_rows: Mapping[int, int] | None = None
+) -> RiverStrip:
     """The river strip for ``players`` players: one segment for 2, one more per extra player.
+
+    ``river_rows`` (#218), when given, maps player counts to total river
+    hexes and overrides ``hexes_per_segment``: the strip has
+    ``river_rows[players]`` rows, and a segment ends at the total of each
+    smaller player count it lists (the 2p total is the base segment).
 
     Each segment has ``hexes_per_segment`` river hexes, one per row from
     row 0 southward. The river bends slightly inward: its column follows a
@@ -124,7 +131,18 @@ def river_strip(players: int, hexes_per_segment: int) -> RiverStrip:
         raise ValueError(f"players must be at least 2, got {players}")
     if hexes_per_segment < 1:
         raise ValueError(f"hexes_per_segment must be at least 1, got {hexes_per_segment}")
-    rows = (players - 1) * hexes_per_segment
+    if river_rows:
+        if players not in river_rows:
+            raise ValueError(f"river_rows has no total for {players} players")
+        rows = river_rows[players]
+        _check_int(f"river_rows[{players}]", rows)
+        if rows < 1:
+            raise ValueError(f"river_rows[{players}] must be at least 1, got {rows}")
+        ends = sorted({min(v, rows) for n, v in river_rows.items() if 2 <= n < players and v >= 1})
+        ends = [e for e in ends if e < rows] + [rows]
+    else:
+        rows = (players - 1) * hexes_per_segment
+        ends = list(range(hexes_per_segment, rows + 1, hexes_per_segment))
     middle = Fraction(rows - 1, 2)
 
     def curve(r: int) -> Fraction:
@@ -138,9 +156,7 @@ def river_strip(players: int, hexes_per_segment: int) -> RiverStrip:
         east, west = x + half, x - half
         x = east if abs(east - curve(r)) < abs(west - curve(r)) else west
         river.append(Hex(int(x - Fraction(r, 2)), r))
-    segments = tuple(
-        tuple(river[i : i + hexes_per_segment]) for i in range(0, rows, hexes_per_segment)
-    )
+    segments = tuple(tuple(river[a:b]) for a, b in zip([0, *ends], ends))
     return RiverStrip(segments)
 
 

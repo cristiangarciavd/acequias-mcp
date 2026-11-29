@@ -1529,3 +1529,35 @@ Findings:
 - More players build a bodega (5p 0.617 to 0.833); Normal 3p-5p winning scores rise 0.6 to 1.3 points
 - End mix and cap hits are unchanged; games run up to 2 turns longer at 3p-5p
 - Normal 4p fails the length verdict by a hair (48.7 turns, about 28 min, same real time as before)
+## Rules v3 river length (#218)
+
+Sweep `v3river`, `score_aware`, 1000 games per row, seed 218001, raw output `output/tuning-218/v3river-*.md`: `uv run python scripts/tune.py --sweep v3river`. Each candidate sets the river rows for 2p / 3p / 4p / 5p (`Preset.river_rows`, opt-in; the shipped presets are unchanged). Margin: 2p +-0.062, 3p +-0.088, 4p +-0.107, 5p +-0.124.
+
+Advantage (map W x H cm in brackets for 4p / 5p):
+
+| Candidate (2p / 3p / 4p / 5p rows) | Flash 2p | Flash 3p | Normal 2p | Normal 3p | Normal 4p | Normal 5p |
+| --- | --- | --- | --- | --- | --- | --- |
+| control 5 / 10 / 15 / 20 | 0.004 | 0.061 | 0.053 | 0.023 | 0.112 FAIL (13 x 37) | 0.110 FAIL (12 x 49) |
+| A 5 / 9 / 12 / 14 | 0.004 | 0.064 | 0.053 | 0.050 | 0.024 (12 x 30) | 0.147 FAIL (12 x 34) |
+| B 5 / 8 / 11 / 13 | 0.004 | 0.077 | 0.053 | 0.048 | 0.028 (13 x 27) | 0.072 (12 x 32) |
+| C 5 / 9 / 13 / 16 | 0.004 | 0.064 | 0.053 | 0.050 | 0.054 (12 x 32) | 0.085 (12 x 39) |
+| D 6 / 10 / 13 / 15 | 0.052 | 0.061 | 0.029 | 0.023 | 0.054 (12 x 32) | 0.102 FAIL (13 x 37) |
+| E 5 / 8 / 10 / 12 | 0.004 | 0.077 | 0.053 | 0.048 | 0.052 (13 x 25) | 0.082 (12 x 30) |
+
+All FAILs are within margin. Confirmation of B and E at Normal 4p / 5p (`confirm-normal-{4,5}p-{B,E}.md`, 1000 games per seating, seed 20002):
+
+| Row | score_aware | lookahead | greedy |
+| --- | --- | --- | --- |
+| E 4p | 0.052 | 0.100 | 0.152 FAIL (within margin) |
+| E 5p | 0.068 | 0.078 | 0.075 |
+| B 4p | 0.030 | 0.070 | 0.098 |
+| B 5p | 0.095 | 0.168 FAIL (within margin) | 0.119 FAIL (within margin) |
+
+Findings:
+
+- River length barely moves balance at 2p, 3p and Flash (all rows pass)
+- The control (5 / 10 / 15 / 20) fails 4p (0.112) and 5p (0.110) and needs 37 / 49 cm boards
+- E has the smallest maps (4p 25 cm, 5p 30 cm) and passes all three seatings at 5p; at 4p `greedy` is 0.152 (within margin)
+- B passes all three seatings at 4p but fails two at 5p
+
+Recommendation: E, alternative B. Pending the owner's decision; no preset changed.
