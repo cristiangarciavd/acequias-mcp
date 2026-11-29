@@ -67,7 +67,9 @@ back into `int`, `PieceKind`, and `Varietal`, the names into `VarietalRules`,
 The piece shape, read by `generate_piece_stl` (and `build_plate`): `PieceJSON`,
 one object per printable piece, told apart by `type` (`"terrain"`,
 `"canal"`, `"floodgate"`, `"owner_token"`, `"grape_cluster"`,
-`"debt_token"`, `"qr_plate"`, `"vineyard_cluster"`, `"bodega_token"`), with the sizes of its `acequias.cad` generator in mm.
+`"debt_token"`, `"qr_plate"`, `"vineyard_cluster"`, `"bodega_token"`, `"action_die_net"`,
+`"roulette_base"`, `"roulette_wedge"`, `"roulette_pointer"`, `"roulette_pin"`, `"box_base"`,
+`"box_lid"`), with the sizes of its `acequias.cad` generator in mm.
 `piece_variant` and `piece_params` split one into the arguments of
 `acequias.cad.pieces.build_piece`. `build_plate` reads a list of
 `PlateEntryJSON`: `{"piece": PieceJSON, "count": int, "color": str}`.
@@ -1268,6 +1270,146 @@ class BodegaTokenPieceJSON(BaseModel):
     height: float = _length(12.0, "Height, base to the top of the vault")
 
 
+DieNetPart = Literal["inlay", "inlays", "debossed", "prototype"]
+
+
+class ActionDieNetPieceJSON(BaseModel):
+    """The foldable action die: one cross net of 6 tiles that folds into a snap-fit cube."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["action_die_net"] = Field(description='Piece type: "action_die_net".')
+    part: DieNetPart = Field(
+        description=(
+            '"inlay" (the net with icon pockets), "inlays" (the icon bodies for a second '
+            'color, same frame), "debossed" (single-color net) or "prototype" (2 tiles and '
+            "one fold bridge, to tune the fit)."
+        )
+    )
+    size: float = _length(21.0, "Edge of the folded cube (16 to 30)")
+    wall: float = _length(2.0, "Thickness of each tile (1.2 to 3)")
+    edge_radius: float = _length(2.0, "Radius of the cube's rounded edges (1 to 3)")
+    bridge_thickness: float = _length(0.4, "Thickness of the fold bridges (0.2 to 0.8)")
+    fold_gap: float = _fit(0.3, "Gap between the tiles' 45 degree edges when folded (0.1 to 1)")
+    snap_clearance: float = _fit(0.15, "How much wider each socket is than its ball (0.05 to 0.3)")
+    ball_diameter: float = _length(1.4, "Diameter of the edge snap balls (0.8 to 1.8)")
+    boss_gap: float = _length(1.6, "Distance from the cube's center to each inner boss tip")
+    inlay_depth: float = _length(0.6, "Depth of the icon pockets and inlays")
+    deboss_depth: float = _length(0.8, "Depth of the icons on the debossed net")
+
+
+RoulettePointerStyle = Literal["cluster", "bottle", "arrow"]
+
+
+def _wheel_diameter() -> Any:
+    return Field(
+        160.0, ge=120, le=240,
+        description="Diameter of the roulette base, in mm, 120 to 240 (wedges must match the base).",
+    )
+
+
+class RouletteBasePieceJSON(BaseModel):
+    """The roulette's black base: pockets between raised ridges, a boss with the pin hole."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["roulette_base"] = Field(description='Piece type: "roulette_base".')
+    wheel_diameter: float = _wheel_diameter()
+    pin_fit: float = _fit(0.1, "How much wider the boss hole is than the pin (snug; glue if loose)")
+
+
+class RouletteWedgePieceJSON(BaseModel):
+    """One colored roulette wedge with the varietal's initials, glued into a pocket of the base."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["roulette_wedge"] = Field(description='Piece type: "roulette_wedge".')
+    varietal: VarietalName = Field(description="The varietal whose initials it shows (lowercase ASCII).")
+    wheel_diameter: float = _wheel_diameter()
+    clearance: float = _fit(0.2, "Gap on every side between the wedge and its pocket")
+    thickness: float = _length(1.6, "Thickness of the wedge under its initials (0.8 to 2)")
+
+
+class RoulettePointerPieceJSON(BaseModel):
+    """The roulette's pointer, its hub at its center of mass."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["roulette_pointer"] = Field(description='Piece type: "roulette_pointer".')
+    style: RoulettePointerStyle = Field(
+        default="cluster",
+        description=(
+            '"cluster" (grape cluster tip, vine leaf tail), "bottle" (slim wine bottle, neck '
+            'pointing), or "arrow" (plain arrow, leaf tail).'
+        )
+    )
+    length: float = Field(
+        150.0, ge=120, le=200,
+        description="Length of the pointer, tail to tip, in mm, 120 to 200 (a little less than the base).",
+    )
+    thickness: float = _length(3.0, "Thickness of the flat pointer (2 to 6)")
+    hub_clearance: float = _fit(0.4, "How much wider the hub hole is than the pin (spins freely)")
+
+
+class RoulettePinPieceJSON(BaseModel):
+    """The roulette's capped pivot pin: through the pointer's hub into the boss."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["roulette_pin"] = Field(description='Piece type: "roulette_pin".')
+    pointer_thickness: float = _length(3.0, "Thickness of the pointer it holds (2 to 6)")
+    end_play: float = _fit(0.5, "Room between the cap and the pointer, so it spins freely")
+
+
+def _box_wall() -> Any:
+    return _length(1.2, "Thickness of every wall of the box (0.8 to 3; base and lid must match)")
+
+
+def _box_pocket_clearance() -> Any:
+    return _fit(0.75, "Gap between a canal hex's corners and its grape pocket (base and lid must match)")
+
+
+def _box_well_clearance() -> Any:
+    return _fit(1.0, "Gap between the roulette's rim and the well (base and lid must match)")
+
+
+class BoxBasePieceJSON(BaseModel):
+    """The storage box's base: a vine leaf with a grape cluster, for a full 5-player set."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["box_base"] = Field(description='Piece type: "box_base".')
+    wall: float = _box_wall()
+    floor: float = _length(1.2, "Thickness of the floor (0.8 to 3)")
+    depth: float = _length(41.0, "Height of the walls over the floor (30 to 60)")
+    pocket_clearance: float = _box_pocket_clearance()
+    well_clearance: float = _box_well_clearance()
+    river_length: float = Field(
+        132.0, ge=60, le=160,
+        description=(
+            "Length of the river pocket in the well, in mm, 60 to 160 (the river segments "
+            "are not designed yet: 5 segments of about 130 x 60 x 4 mm, stacked)."
+        ),
+    )
+    river_width: float = _length(62.0, "Width of the river pocket (at most its length)")
+    river_height: float = _length(21.0, "Height of the river pocket's walls; the roulette rests on them")
+
+
+class BoxLidPieceJSON(BaseModel):
+    """The storage box's lid: "ACEQUIAS" and the leaf's veins engraved, QR plate spots inside."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["box_lid"] = Field(description='Piece type: "box_lid".')
+    wall: float = _box_wall()
+    pocket_clearance: float = _box_pocket_clearance()
+    well_clearance: float = _box_well_clearance()
+    lid_fit: float = _fit(0.2, "Gap between the base's wall and the lid's skirt (a friction fit)")
+    top: float = _length(1.2, "Thickness of the lid's top (0.8 to 3)")
+    skirt: float = _length(8.0, "How far the skirt reaches down over the base (3 to 20)")
+    engrave_depth: float = _length(0.4, "Depth of the engraved title and veins (leaves at least 0.8 of top)")
+
+
 PieceJSON = Annotated[
     TerrainPieceJSON
     | CanalPieceJSON
@@ -1277,7 +1419,14 @@ PieceJSON = Annotated[
     | DebtTokenPieceJSON
     | QrPlatePieceJSON
     | VineyardClusterPieceJSON
-    | BodegaTokenPieceJSON,
+    | BodegaTokenPieceJSON
+    | ActionDieNetPieceJSON
+    | RouletteBasePieceJSON
+    | RouletteWedgePieceJSON
+    | RoulettePointerPieceJSON
+    | RoulettePinPieceJSON
+    | BoxBasePieceJSON
+    | BoxLidPieceJSON,
     Field(discriminator="type"),
 ]
 """One printable piece, by `type`."""
@@ -1292,6 +1441,13 @@ PIECE_MODELS: dict[str, type[BaseModel]] = {
     "qr_plate": QrPlatePieceJSON,
     "vineyard_cluster": VineyardClusterPieceJSON,
     "bodega_token": BodegaTokenPieceJSON,
+    "action_die_net": ActionDieNetPieceJSON,
+    "roulette_base": RouletteBasePieceJSON,
+    "roulette_wedge": RouletteWedgePieceJSON,
+    "roulette_pointer": RoulettePointerPieceJSON,
+    "roulette_pin": RoulettePinPieceJSON,
+    "box_base": BoxBasePieceJSON,
+    "box_lid": BoxLidPieceJSON,
 }
 """Each piece type and its shape, in the order of `acequias.cad.pieces.PIECE_TYPES`."""
 
@@ -1301,6 +1457,9 @@ PIECE_VARIANT_FIELDS: dict[str, str] = {
     "debt_token": "value",
     "qr_plate": "language",
     "vineyard_cluster": "varietal",
+    "action_die_net": "part",
+    "roulette_wedge": "varietal",
+    "roulette_pointer": "style",
 }
 """The field that holds the variant, for the piece types that have one."""
 
@@ -1320,9 +1479,10 @@ class PlateEntryJSON(BaseModel):
     piece: PieceJSON = Field(
         description=(
             'The piece to print, chosen by its "type": "terrain", "canal", "floodgate", '
-            '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", or '
-            '"bodega_token". Sizes are in mm; any left '
-            "out take their default."
+            '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", '
+            '"bodega_token", "action_die_net", "roulette_base", "roulette_wedge", '
+            '"roulette_pointer", "roulette_pin", "box_base", or "box_lid". Sizes are in mm; '
+            "any left out take their default."
         )
     )
     count: int = Field(
@@ -1347,7 +1507,8 @@ def piece_variant(piece: BaseModel) -> Terrain | PieceKind | Varietal | int | st
 
     A `Terrain` for a terrain, a canal `PieceKind` for a canal, the value for
     a debt token, the language for a QR plate, a `Varietal` for a vineyard
-    cluster, and None for the other types.
+    cluster or a roulette wedge, the style for a roulette pointer, and None
+    for the other types.
     """
     field = PIECE_VARIANT_FIELDS.get(piece.type)  # type: ignore[attr-defined]
     if field is None:

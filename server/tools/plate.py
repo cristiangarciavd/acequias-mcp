@@ -241,7 +241,7 @@ def build_plate(
 
     Each entry is a piece (the same objects as generate_piece_stl: "terrain",
     "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate",
-    "vineyard_cluster", or "bodega_token",
+    "vineyard_cluster", "bodega_token", or "action_die_net",
     sizes in mm with their defaults), a count, and a color. Each plate holds
     one color and one kind of grid (hexes, or round and flat pieces), so it
     prints with one filament.
