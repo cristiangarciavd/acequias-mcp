@@ -127,24 +127,25 @@ V3END_MAIN = {
     ('FLASH', 2, 'score_target x1 (2=14,3=14), ends at once'): '3a3c8b45c128',
     ('FLASH', 2, 'score_target x1.5 (2=21,3=21), ends at once'): 'e0ff57198a40',
     ('FLASH', 2, 'score_target x2 (2=28,3=28), ends at once'): '723cf0a1dd34',
-    ('NORMAL', 4, 'base'): '70ca2552eac1',
-    ('NORMAL', 4, 'seats rotated'): '70ca2552eac1',
-    ('NORMAL', 4, 'seats shuffled'): '16c0923d7ee8',
-    ('NORMAL', 4, 'unlimited bag'): '70ca2552eac1',
-    ('NORMAL', 4, 'bag_empty, finish round'): 'ed0e896fc9f7',
-    ('NORMAL', 4, 'vineyards_out, finish round'): '6103463df3a9',
-    ('NORMAL', 4, 'score_target x1 (2=30,3=51,4=43,5=37), finish round'): '78f7788cff6c',
-    ('NORMAL', 4, 'score_target x1.5 (2=45,3=77,4=65,5=56), finish round'): 'ed0e896fc9f7',
-    ('NORMAL', 4, 'score_target x2 (2=60,3=102,4=86,5=74), finish round'): 'ed0e896fc9f7',
-    ('NORMAL', 4, 'bag_empty, ends at once'): 'ed0e896fc9f7',
-    ('NORMAL', 4, 'vineyards_out, ends at once'): 'df5cb5997c40',
-    ('NORMAL', 4, 'score_target x1 (2=30,3=51,4=43,5=37), ends at once'): 'aab33ba19e39',
-    ('NORMAL', 4, 'score_target x1.5 (2=45,3=77,4=65,5=56), ends at once'): 'ed0e896fc9f7',
-    ('NORMAL', 4, 'score_target x2 (2=60,3=102,4=86,5=74), ends at once'): 'ed0e896fc9f7',
+    ('NORMAL', 4, 'base'): 'f66617f4df50',
+    ('NORMAL', 4, 'seats rotated'): 'f66617f4df50',
+    ('NORMAL', 4, 'seats shuffled'): '53d338356119',
+    ('NORMAL', 4, 'unlimited bag'): 'f66617f4df50',
+    ('NORMAL', 4, 'bag_empty, finish round'): '2d2ee8c89db3',
+    ('NORMAL', 4, 'vineyards_out, finish round'): '30bbd9adb28e',
+    ('NORMAL', 4, 'score_target x1 (2=30,3=51,4=43,5=37), finish round'): '9982b4d27131',
+    ('NORMAL', 4, 'score_target x1.5 (2=45,3=77,4=65,5=56), finish round'): '2d2ee8c89db3',
+    ('NORMAL', 4, 'score_target x2 (2=60,3=102,4=86,5=74), finish round'): '2d2ee8c89db3',
+    ('NORMAL', 4, 'bag_empty, ends at once'): '2d2ee8c89db3',
+    ('NORMAL', 4, 'vineyards_out, ends at once'): 'dcf767a35c0d',
+    ('NORMAL', 4, 'score_target x1 (2=30,3=51,4=43,5=37), ends at once'): '9fecc2d33698',
+    ('NORMAL', 4, 'score_target x1.5 (2=45,3=77,4=65,5=56), ends at once'): '2d2ee8c89db3',
+    ('NORMAL', 4, 'score_target x2 (2=60,3=102,4=86,5=74), ends at once'): '2d2ee8c89db3',
 }
 """A digest of the log, totals and winners of game seed 11 of every ``v3end`` row (greedy seats,
 Flash 2p and Normal 4p), recorded on ``main`` before #181; re-recorded in #208 (rare Merlot
-changes the roulette and points of the v3 sweep base)."""
+changes the roulette and points of the v3 sweep base) and in #213 (bodega eligibility by held
+varietals changes the bots' bodega builds)."""
 
 
 def test_v3end_rows_play_the_same_games_as_before_181():

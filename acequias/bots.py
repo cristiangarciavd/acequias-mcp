@@ -142,8 +142,8 @@ in the plan) counts for no blend, as for the bodega bonus. A
 spot with the most of its own watered thirds (``rng.choice`` on a tie).
 Every bot adds a requirement potential to a player's total
 (``_requirement``): ``REQUIREMENT_SHARE`` of ``bodega_building_points``
-times the chance that their own planted
-vineyards meet the requirement, a blank vineyard (planted or resown in
+times the chance that the vineyards they hold
+(a watered third via their own canal, #213) meet the requirement, a blank vineyard (planted or resown in
 the plan) counted at the roulette's odds, never its result. So a resow of
 an own vineyard that may complete the requirement when it is close gains,
 and one that may break a met requirement loses. Once a player has built
@@ -167,7 +167,7 @@ from typing import TypeVar
 
 from acequias.config import PlantingRules, Preset, VarietalRules
 from acequias.config import preset as shipped_preset
-from acequias.flow import _graph, _reach, _watered, vertex_thirds, wet_canals
+from acequias.flow import _graph, _reach, _watered, held_vineyards, vertex_thirds, wet_canals
 from acequias.game import Bot, _next_turn, act, game_over
 from acequias.hex import Direction, Hex, Vertex
 from acequias.model import ActionsLeft, Board, DieFace, GameState, SeasonRoll, Terrain
@@ -692,8 +692,12 @@ def _requirement_chance(
     return sum((c for found, c in states.items() if met(found)), Fraction(0))
 
 
-def _requirement(preset: Preset, board: Board, player: str, blanks: Iterable[Vertex]) -> Fraction:
-    """The requirement potential of ``player`` on ``board`` (#166; see the module docstring)."""
+def _requirement(
+    preset: Preset, board: Board, player: str, blanks: Iterable[Vertex],
+    wet: frozenset[Hex] | None = None,
+) -> Fraction:
+    """The requirement potential of ``player`` on ``board`` (#166; see the module docstring),
+    from the vineyards they hold (#213); ``wet`` is ``wet_canals(board)`` when known."""
     if not preset.bodega_building:
         return Fraction(0)
     worth = REQUIREMENT_SHARE * preset.bodega_building_points
@@ -701,7 +705,7 @@ def _requirement(preset: Preset, board: Board, player: str, blanks: Iterable[Ver
     if cap is not None and sum(1 for b in board.bodegas if b.owner == player) >= cap:
         return worth  # kept once built, so building is never a loss
     blanks = set(blanks)
-    mine = [v for v in board.planted if v.owner == player]
+    mine = held_vineyards(board, player, wet)
     known = [v.varietal for v in mine if v.vertex not in blanks]
     chance = _requirement_chance(
         preset.roulette, preset.bodega_min_reds, preset.bodega_min_whites,
@@ -725,9 +729,10 @@ def _resolve_face_v3(
                 return mean * thirds / 3
             return Fraction(split_points(points[vineyard.varietal], thirds))
 
-        totals = _split_values(board, value_of, wet_canals(board))
+        wet = wet_canals(board)
+        totals = _split_values(board, value_of, wet)
         own = totals.pop(player, Fraction(0))
-        own += _requirement(preset, board, player, () if blank is None else (blank,))
+        own += _requirement(preset, board, player, () if blank is None else (blank,), wet)
         return own - sum(totals.values(), Fraction(0))
 
     before = swing(state.board, None)
@@ -916,10 +921,10 @@ class _Evaluator:
         else:
             totals = {pid: Fraction(s.total) for pid, s in full.items()}
         if self.potential:
-            _, spots = self._spots(board)
+            wet, spots = self._spots(board)
             for pid in totals:
                 totals[pid] += self._potential(board, pid, len(spots.get(pid, ())))
-                totals[pid] += _requirement(self.preset, board, pid, blanks)
+                totals[pid] += _requirement(self.preset, board, pid, blanks, wet)
         return self._less_extra(totals)
 
     def _plant(self, state: GameState, action: Plant) -> Fraction | None:
@@ -996,7 +1001,8 @@ class _Evaluator:
         watered third, its owner's, of each vineyard on its vertices (split
         scoring, #160), and its owner's bodega is counted again. Equal to
         scoring the board in full (``tests/test_bots_v3.py``); other canals
-        are scored in full.
+        are scored in full, and so is one that makes its owner hold a new
+        vineyard while the bodega requirement potential is on (#213).
         """
         board = state.board
         if board is not self.state.board or not self.fast:
@@ -1017,6 +1023,11 @@ class _Evaluator:
                 )
         if wet:
             touched = [v for v in map(board.planted_at, _vertices(hex)) if v is not None]
+            if touched and self.potential and self.preset.bodega_building and not all(
+                any(h in self.wet and self.owner_of[h] == self.player for h in v.vertex.hexes)
+                for v in touched
+            ):
+                return None  # a newly held vineyard changes the requirement potential (#213)
             if touched:
                 self._rewater(touched, delta)
             if board.bodegas:

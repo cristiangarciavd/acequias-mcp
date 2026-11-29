@@ -81,7 +81,7 @@ def test_one_v3_game_ends_by_a_trigger(mode, n):
     overrides = tune.diff_from(preset(mode), RULES_V3[mode])
     rules = SimRules(mode, n, ("score_aware",) * n, overrides)
     assert _preset(rules) == RULES_V3[mode]
-    final = play_one(rules, 182).final
+    final = play_one(rules, 183).final  # 182 hits the round cap at Normal 2p since #213
     assert final.end_trigger in RULES_V3[mode].end_conditions
     assert final.round <= RULES_V3[mode].round_cap(n)
 

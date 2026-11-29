@@ -250,20 +250,35 @@ def test_a_bodega_and_a_vineyard_cannot_share_a_vertex():
 
 
 READY = planted(MA, CS, TO, CH)  # 2 distinct reds and 2 distinct whites
+P1_HELD = [v for v in FREE if M in v.hexes or N in v.hexes]  # p1 holds these under TWO_ONE too
+READY_TWO_ONE = planted(MA, CS, TO, CH, spots=P1_HELD)
 
 
-def test_build_needs_two_distinct_reds_and_whites_of_own_planted_vineyards():
+def test_build_needs_two_distinct_reds_and_whites_of_held_vineyards():
     assert can_build_bodega(board(ALL, READY), "p1", BUILD)
     assert not can_build_bodega(board(ALL, READY), "p1", V3)  # option off
     assert not can_build_bodega(board(ALL, planted(MA, MA, TO, CH)), "p1", BUILD)
     assert not can_build_bodega(board(ALL, planted(MA, CS, TO, TO)), "p1", BUILD)
     rival = planted(MA, CS, TO, CH, owner="p2")  # watered by p1's canals, planted by p2
-    assert not can_build_bodega(board(ALL, rival), "p1", BUILD)
+    assert can_build_bodega(board(ALL, rival), "p1", BUILD)  # held counts, not planted (#213)
+    assert not can_build_bodega(board(ALL, rival), "p2", BUILD)  # p2 holds no third
     assert can_build_bodega(board(ALL, planted(MA, TO)), "p1",
                             with_overrides(BUILD, bodega_min_reds=1, bodega_min_whites=1))
     assert not can_build_bodega(board(ALL, planted(MA, TO)), "p1",
                                 with_overrides(BUILD, bodega_min_reds=0, bodega_min_whites=0,
                                                bodega_min_vineyards=3))
+
+
+def test_build_counts_only_vineyards_held_now_via_own_wet_canals():
+    rivals = {h: "p2" for h in ALL}  # p1 planted them all, only p2's canals water them
+    assert not can_build_bodega(board(rivals, READY), "p1", BUILD)
+    assert can_build_bodega(board(rivals, READY), "p2", BUILD)
+    dry = Board(tiles=TILES, canals=(), planted=READY)  # no canal: nobody holds anything
+    assert not can_build_bodega(dry, "p1", BUILD)
+    on_r = (PlantedVineyard(V, "p2", TO),)  # V: M and N are p1's, R is p2's in TWO_ONE
+    b = board(TWO_ONE, planted(MA, CS, spots=P1_HELD) + on_r)
+    assert can_build_bodega(b, "p1", with_overrides(BUILD, bodega_min_whites=1))
+    assert not can_build_bodega(b, "p1", BUILD)  # one white held, two needed
 
 
 def test_build_on_a_new_spot_is_one_action_and_capped():
@@ -325,12 +340,12 @@ def test_a_bodega_is_never_moved_or_resown():
 
 @pytest.mark.parametrize("bot", [greedy_bot, score_aware_bot])
 def test_bots_build_a_bodega_when_they_may(bot):
-    s = replace(state(board(TWO_ONE, READY), BUILD), market=())  # no canal to weigh against
+    s = replace(state(board(TWO_ONE, READY_TWO_ONE), BUILD), market=())  # no canal to weigh against
     assert isinstance(bot(s, "p1", random.Random(0)), BuildBodega)
 
 
 def test_lookahead_values_a_bodega_build():
-    s = replace(state(board(TWO_ONE, READY), BUILD), market=())
+    s = replace(state(board(TWO_ONE, READY_TWO_ONE), BUILD), market=())
     assert isinstance(lookahead_bot(s, "p1", random.Random(0), depth=1), BuildBodega)
     options = dict(bots._Lookahead(s, "p1", 3).options(s, {}, 2))
     builds = [v for a, v in options.items() if isinstance(a, BuildBodega)]

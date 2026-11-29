@@ -1509,3 +1509,23 @@ Findings:
 - Real time at 35 s: Flash 11 / 17 min, Normal 2p 17, 3p 20, 4p 27, 5p 28 min
 
 Decision (owner, 2026-11-28): approved final table: Flash 2p m 1 / 30, 3p m 1 / 35; Normal 2p m 1 / 50, 3p m 1 / 50, 4p m 1.25 (20 pieces) / 55, 5p m 1.25 / 40; 3 spins. Adopted as opt-in v3 presets in #182. The shipped presets are unchanged until #182 lands.
+
+## Rules v3 bodega eligibility by held varietals (#213, sweep `v3held`)
+
+Shipped v3 presets, `score_aware`, 1000 games per row, seed 213001. New: the bodega rule of #213 (varietals your canals water at build time). Old: the rule before it (main at 5aaaba6 run with this branch's `tune.py`). Command: `uv run python scripts/tune.py --sweep v3held --games 1000`.
+
+| Count | Advantage new / old | Margin | Bodega rate new / old | Turns new / old | Minutes new / old | Cap hits new / old |
+| --- | --- | --- | --- | --- | --- | --- |
+| Normal 2p | 0.007 / 0.027 | +-0.062 | 0.758 / 0.744 | 28.9 / 28.9 | 17 / 17 | 0.10 / 0.10 |
+| Normal 3p | 0.058 / 0.115 | +-0.088 | 0.786 / 0.683 | 35.3 / 34.6 | 21 / 20 | 0.00 / 0.00 |
+| Normal 4p | 0.070 / 0.145 | +-0.107 | 0.829 / 0.746 | 48.7 (FAIL) / 47.2 | 28 / 28 | 0.00 / 0.00 |
+| Normal 5p | 0.094 / 0.130 | +-0.124 | 0.833 / 0.617 | 49.3 / 47.1 | 29 / 27 | 0.00 / 0.00 |
+| Flash 2p | 0.017 / 0.029 | +-0.062 | 0.723 / 0.638 | 18.9 / 18.8 | 11 / 11 | 0.17 / 0.17 |
+| Flash 3p | 0.042 / 0.097 | +-0.088 | 0.777 / 0.650 | 29.4 / 29.2 | 17 / 17 | 0.15 / 0.16 |
+
+Findings:
+
+- The new rule lowers the seat advantage in every count; all six rows now pass 0.10 (old: Normal 3p-5p fail, within margin)
+- More players build a bodega (5p 0.617 to 0.833); Normal 3p-5p winning scores rise 0.6 to 1.3 points
+- End mix and cap hits are unchanged; games run up to 2 turns longer at 3p-5p
+- Normal 4p fails the length verdict by a hair (48.7 turns, about 28 min, same real time as before)

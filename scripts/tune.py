@@ -187,6 +187,13 @@ m1.5 = 14, 20, 22 pieces) x score targets at 3 spins, plus the control row: Norm
 
     uv run python scripts/tune.py --sweep v3end4 --mode normal --players 5 --games 1000
 
+Sweep ``v3held`` (#213) plays the shipped presets (``V3HELD_LABEL``), Normal 2p-5p and Flash
+2p-3p, score_aware, seed ``V3HELD_SWEEP_SEED``, to compare bodega eligibility by held varietals
+with the rule before it: run it here, then with this ``tune.py`` on a checkout from before #213
+(the engine there counts planted varietals):
+
+    uv run python scripts/tune.py --sweep v3held --games 1000
+
 Turns and minutes count turns (rounds x P), not log records: under action
 die rules a die turn is 2 records, so ``turns_per_game`` would overcount. A candidate the preset or the board
 generator rejects is printed as infeasible with its error, and the run goes
@@ -253,7 +260,7 @@ from acequias.config import (
     with_overrides,
 )
 from acequias.config import ROULETTE_SECTORS, players_text
-from acequias.config import RULES_V2
+from acequias.config import RULES_V2, RULES_V3
 from acequias.config import preset as default_preset
 from acequias.model import DieFace, GameState, Mode, PieceKind, Varietal
 from acequias.sim import GameRecord, SimRules, game_seed, play_one, summarize
@@ -1282,10 +1289,38 @@ def v3end4_sweeps() -> tuple[Sweep, ...]:
                   {mode: v3end2_base(mode) for mode in Mode}, V3END4_SWEEP_SEED),)
 
 
+V3HELD_SWEEP_SEED = 213_001
+"""The run seed of sweep ``v3held``; no earlier run used it."""
+V3HELD_LABEL = "shipped preset"
+"""Sweep ``v3held``'s one row: the shipped Rules v3 preset of each mode."""
+
+
+def v3held_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
+    """Sweep ``v3held``'s row of ``mode``: ``v3end2_base`` with the shipped supply, targets and spins,
+    so the shipped preset (``acequias.config.RULES_V3``)."""
+    shipped = RULES_V3[mode]
+    return ((V3HELD_LABEL, {
+        "vineyard_supply": dict(shipped.vineyard_supply),
+        "score_target": dict(shipped.score_target),
+        "max_spins": shipped.max_spins,
+    }),)
+
+
+def v3held_sweeps() -> tuple[Sweep, ...]:
+    """Sweep ``v3held`` (#213): the shipped presets, Normal 2p-5p and Flash 2p-3p, score_aware, to
+    compare the bodega rule (held varietals) against the rule before it (planted varietals): run it
+    here and, for the baseline, with this ``tune.py`` on a checkout from before #213."""
+    return (Sweep("v3held", "Rules v3 bodega eligibility (#213): the shipped presets, Normal 2p-5p and "
+                            "Flash 2p-3p",
+                  {mode: v3held_candidates(mode) for mode in Mode}, ("score_aware",),
+                  {mode: v3end2_base(mode) for mode in Mode}, V3HELD_SWEEP_SEED),)
+
+
 V1_SWEEPS = SWEEPS
 """The sweeps of #20 (Rules v1, greedy and mixed seatings)."""
 SWEEPS = (V1_SWEEPS + v2_sweeps() + strip_sweeps() + v3_sweeps() + v3split_sweeps() + v3blends_sweeps()
-          + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps())
+          + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps()
+          + v3held_sweeps())
 SWEEP_NAMES = tuple(s.name for s in SWEEPS)
 
 
@@ -2709,7 +2744,7 @@ def main(argv: list[str] | None = None) -> int:
     sweeps = V1_SWEEPS + v2_sweeps(args.scale, args.rare_bonus, args.multiple_bodegas, args.season_global_only,
                                    args.seat_bonus, args.rounds) + strip_sweeps(args.river_hexes, args.bag_per_player) \
         + v3_sweeps(args.v3_river_hexes, args.v3_bag_per_player) + v3split_sweeps() + v3blends_sweeps() \
-        + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps()
+        + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps()         + v3held_sweeps()
     flags = "" if (args.scale, args.rare_bonus) == (1, 1) else f" --scale {args.scale} --rare-bonus {args.rare_bonus}"
     if args.multiple_bodegas:
         flags += " --multiple-bodegas"

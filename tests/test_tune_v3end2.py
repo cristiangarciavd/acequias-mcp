@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from acequias.config import EndCondition
+from acequias.config import RULES_V3, EndCondition
 from acequias.model import Mode
 from acequias.sim import _preset
 from test_split_scoring import _tune
@@ -158,3 +158,14 @@ def test_v3end4_rows_build_presets():
         assert sum(p.supply_for(job.players).values()) == tune.supply_pieces(m)
         assert f"({tune.supply_pieces(m)} pieces)" in job.label
     assert [tune.supply_pieces(m) for m in tune.V3END4_SUPPLY] == [14, 20, 22]
+
+
+def test_v3held_rows_are_the_shipped_presets():
+    """#213: sweep ``v3held`` plays exactly the shipped Rules v3 presets, every player count."""
+    sweep = _sweep("v3held")
+    assert sweep.seed == 213_001 and sweep.seatings == ("score_aware",)
+    jobs = tune.sweep_jobs(sweep, list(Mode), 10)
+    assert len(jobs) == 4 + 2
+    for job in jobs:
+        assert job.label == tune.V3HELD_LABEL
+        assert _preset(tune.rules_of(job)) == RULES_V3[job.mode]

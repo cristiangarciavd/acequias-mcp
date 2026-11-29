@@ -28,7 +28,8 @@ stone and empty hexes, so it also fits a board without fixed bounds.
 With ``three_canals`` (``Preset.vertex_needs_three_canals``, #160) the
 vertex must also have a canal, any owner's, wet or dry, on each of its 3
 hexes. ``vertex_thirds`` gives the split scoring's watered thirds
-(``acequias.scoring``).
+(``acequias.scoring``), and ``held_vineyards`` the vineyards a player
+holds (one watered third of their own, #213).
 
 This module is pure: it reads ``acequias.model`` and ``acequias.hex``,
 changes nothing, and has no randomness.
@@ -145,6 +146,27 @@ def vertex_thirds(
                 thirds[owner] = thirds.get(owner, 0) + 1
         result[vertex] = MappingProxyType(thirds)
     return MappingProxyType(result)
+
+
+def held_vineyards(board: Board, player: str, wet: frozenset[Hex] | None = None) -> list:
+    """The planted vineyards ``player`` holds, in ``Board.planted`` order (#213).
+
+    A player holds a vineyard when they own at least one of its watered
+    thirds (``vertex_thirds``): a canal of theirs that carries water on one
+    of its hexes, whoever planted it; the same test as the blends'.
+    ``wet`` is ``wet_canals(board)`` when known.
+    """
+    if not isinstance(board, Board):
+        raise TypeError(f"held_vineyards needs a Board, got {board!r}")
+    if not board.planted:
+        return []
+    if wet is None:
+        wet = wet_canals(board)
+    canal_at = board._canal_index.get
+    return [
+        v for v in board.planted
+        if any(h in wet and canal_at(h).owner == player for h in v.vertex.hexes)
+    ]
 
 
 def plantable_spots(board: Board, player: str, three_canals: bool = False) -> tuple[Vertex, ...]:
