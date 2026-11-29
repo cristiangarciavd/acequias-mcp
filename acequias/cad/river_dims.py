@@ -27,8 +27,8 @@ RIVER_ROWS: dict[int, int] = {2: 5, 3: 8, 4: 10, 5: 12}
 SEGMENT_PLAYERS: tuple[int, ...] = (5, 3, 2, 4)
 """The segments north to south, by the player count that adds them."""
 
-LABELS: dict[int, str] = {2: "BASE", 3: "+3", 4: "+4", 5: "+5"}
-"""What each segment has embossed: when it is used."""
+LABELS: dict[int, str] = {2: "", 3: "+3", 4: "+4", 5: "+5"}
+"""What each segment has embossed: when it is used. The base has no mark (owner, test print 3)."""
 
 LAND_WIDTH = 1.5
 """How far the west edge sits west of the westmost river hex center, in hex widths."""

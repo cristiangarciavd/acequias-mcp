@@ -194,3 +194,10 @@ def test_bad_sizes_raise():
         river_inlay(2, clearance=-0.1)
     with pytest.raises(ValueError, match="players"):
         build_piece("river_segment", 6)
+
+
+def test_base_segment_has_no_mark():
+    """Owner (test print 3): the base segment carries no 'BASE' word; extensions keep +3/+4/+5."""
+    from acequias.cad.river_dims import LABELS
+
+    assert LABELS == {2: "", 3: "+3", 4: "+4", 5: "+5"}
