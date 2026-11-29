@@ -102,7 +102,7 @@ DEFAULT_POST_DIAMETER = 2.0
 DEFAULT_POST_INTERFERENCE = 0.12
 """How far in mm two crossing posts press into each other (tune 0.05-0.2)."""
 
-POST_SPREAD = 2.0
+POST_SPREAD = 1.6
 """Distance in mm along the edge from its middle to the first post."""
 
 POST_INSET = 0.5
