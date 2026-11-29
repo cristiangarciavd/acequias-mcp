@@ -126,7 +126,7 @@ a{color:var(--accent)}
   <h2 id="components-list">Componentes</h2>
   <div class="box">
     <h3>La tira de río</h3>
-    <p>Un tramo base para 2 jugadores y un tramo que encastra por cada jugador extra. Cada tramo tiene 5 hexágonos de río. El resto de la mesa queda libre: no hay piedras ni parcelas impresas.</p>
+    <p>Un tramo base de 5 hexágonos de río para 2 jugadores, y un tramo que encastra por cada jugador extra: 3 hexágonos de río para el 3.º jugador, 2 para el 4.º y 2 para el 5.º (5 / 8 / 10 / 12 hexágonos de río para 2 / 3 / 4 / 5 jugadores). El resto de la mesa queda libre: no hay piedras ni parcelas impresas.</p>
     <div class="scroll"><svg id="segments" role="img" aria-label="Tramos de río para 2 a 5 jugadores"></svg></div>
   </div>
   <div class="box">
@@ -408,11 +408,11 @@ function riverPath(rows,amp){const mid=(rows-1)/2;let q=0,x=0;const out=[[0,0]];
     const useSE=Math.abs(se-target)<Math.abs(sw-target)||(Math.abs(se-target)===Math.abs(sw-target)&&r%2===1);
     if(useSE)x+=1;else{x-=1;q-=1;}out.push([q,r]);}return out;}
 (()=>{const s=document.getElementById("segments");const R=12,W=Math.sqrt(3)*R;let ox=10;const parts=[];
-  [2,3,4,5].forEach(P=>{const rows=(P-1)*5,path=riverPath(rows,[0,0,2.2,3,3.6,4][P]);const minX=Math.min(...path.map(([q,r])=>W*(q+r/2)));
-    path.forEach(([q,r],i)=>el(s,"polygon",{points:hexPts(ox+W*(q+r/2)-minX+W/2,R+4+r*1.5*R,R),fill:Math.floor(i/5)%2?v("river2"):v("river"),stroke:v("paper"),"stroke-width":1.5}));
+  [2,3,4,5].forEach(P=>{const ENDS=[5,8,10,12],rows=ENDS[P-2],path=riverPath(rows,[0,0,2.2,3,3.6,4][P]);const minX=Math.min(...path.map(([q,r])=>W*(q+r/2)));
+    path.forEach(([q,r],i)=>el(s,"polygon",{points:hexPts(ox+W*(q+r/2)-minX+W/2,R+4+r*1.5*R,R),fill:ENDS.filter(e=>e<=i).length%2?v("river2"):v("river"),stroke:v("paper"),"stroke-width":1.5}));
     el(s,"text",{x:ox+W,y:R+4+rows*1.5*R+12,"text-anchor":"middle","font-size":11,"font-family":"var(--mono)",fill:v("muted")},`${P} jug.`);
     ox+=W*5;});
-  s.setAttribute("viewBox",`0 0 ${ox} ${R+4+20*1.5*R+20}`);s.setAttribute("height",260);})();
+  s.setAttribute("viewBox",`0 0 ${ox} ${R+4+12*1.5*R+20}`);s.setAttribute("height",260);})();
 
 /* Canals + tokens */
 const SHAPES=[["Recta",["E","W"]],["Curva suave",["E","NW"]],["Curva cerrada",["E","NE"]],["Y simétrica",["E","NW","SW"]],["T",["E","W","NE"]],["Garra",["E","NE","NW"]]];

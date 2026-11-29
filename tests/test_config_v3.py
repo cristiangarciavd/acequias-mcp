@@ -66,12 +66,15 @@ def test_flash_v3_rejects_4_and_5_players():
 @pytest.mark.parametrize("mode", list(Mode))
 def test_v3_presets_match_the_tuned_setup(mode):
     """One source of truth: the presets are ``tune.py``'s ``v3_best_base`` with sweep ``v3end4``'s
-    combined end at the approved supply and targets, each a value the sweep tried."""
+    combined end at the approved supply and targets, each a value the sweep tried, and sweep
+    ``v3river``'s row E (#224)."""
     for n, m in SUPPLY[mode].items():
         assert m in tune.V3END4_SUPPLY
         levels = tune.V3END4_TARGETS[n] if mode is Mode.NORMAL else tune.V3END4_FLASH_TARGETS
         assert TARGET[mode][n] in levels
-    row = {"vineyard_supply": SUPPLY[mode], "score_target": TARGET[mode], "max_spins": tune.V3END4_SPINS}
+    river = dict(tune.V3RIVER_ROWS)["E"]  # #224: sweep v3river's row E
+    row = {"vineyard_supply": SUPPLY[mode], "score_target": TARGET[mode], "max_spins": tune.V3END4_SPINS,
+           "river_rows": {n: river[n - 2] for n in SUPPLY[mode]}}
     tuned = with_overrides(preset(mode), **{**tune.V1_OVERRIDES[mode], **tune.v3end2_base(mode), **row})
     assert tuned == RULES_V3[mode]
 
