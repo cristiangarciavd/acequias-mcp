@@ -27,12 +27,14 @@ from acequias.cad.tokens import (  # noqa: E402
 # (name, builder, footprint diameter, height, z tolerance of the bbox)
 PIECES = {
     "grape": (lambda: grape_cluster(), 14.0, 15.0, 0.05),
-    "debt1": (lambda: debt_token(1), 12.0, 2.0, 0.01),
+    "debt1": (lambda: debt_token(1), 10.0, 2.0, 0.01),
     "debt2": (lambda: debt_token(2), 12.0, 2.0, 0.01),
-    "debt5": (lambda: debt_token(5), 12.0, 2.0, 0.01),
-    "debt10": (lambda: debt_token(10), 12.0, 2.0, 0.01),
+    "debt5": (lambda: debt_token(5), 14.0, 2.0, 0.01),
+    "debt10": (lambda: debt_token(10), 16.0, 2.0, 0.01),
 }
 DEBT_VALUES = (1, 2, 5, 10)
+# Diameter in mm of each value's token (#225).
+DEBT_SIZES = {1: 10.0, 2: 12.0, 5: 14.0, 10: 16.0}
 # Other grape sizes across the allowed range: the smallest base and height,
 # the tallest for the smallest base, a wide one, exactly 1.5 x the base.
 GRAPE_SIZES = [(8, 6), (8, 12), (20, 10), (10, 15)]
@@ -245,9 +247,20 @@ def test_debt_constants():
     assert VALUE_FONT_RATIO == 0.6
     assert tokens.MIN_DEBT_THICKNESS == pytest.approx(1.8)
     assert tokens.MIN_DEBT_DIAMETER == 9.0
+    assert tokens.DEBT_DIAMETERS == DEBT_SIZES
+    assert min(DEBT_SIZES.values()) >= tokens.MIN_DEBT_DIAMETER
 
 
-def _digit_area(value, diameter=12.0):
+@pytest.mark.parametrize("value", DEBT_VALUES)
+def test_each_value_has_its_own_diameter(built, value):
+    box = built[f"debt{value}"][0].bounding_box()
+    assert box.size.X == pytest.approx(DEBT_SIZES[value], abs=0.01)
+    assert box.size.Y == pytest.approx(DEBT_SIZES[value], abs=0.01)
+    # An explicit diameter still wins.
+    assert debt_token(value, diameter=12.0).bounding_box().size.X == pytest.approx(12.0, abs=0.01)
+
+
+def _digit_area(value, diameter):
     from acequias.cad.text import text_faces
 
     return sum(face.area for face in text_faces(str(value), VALUE_FONT_RATIO * diameter))
@@ -255,8 +268,9 @@ def _digit_area(value, diameter=12.0):
 
 @pytest.mark.parametrize("value", DEBT_VALUES)
 def test_volume_is_disc_minus_the_debossed_value(built, value):
-    disc = math.pi * 6.0**2 * 2.0
-    formula = disc - _digit_area(value) * VALUE_DEPTH
+    radius = DEBT_SIZES[value] / 2
+    disc = math.pi * radius**2 * 2.0
+    formula = disc - _digit_area(value, DEBT_SIZES[value]) * VALUE_DEPTH
     solid, mesh = built[f"debt{value}"]
     assert solid.volume == pytest.approx(formula, rel=0.002)
     assert mesh.volume == pytest.approx(formula, rel=0.005)
@@ -268,17 +282,20 @@ def test_value_is_debossed_with_a_solid_floor_and_rim(built, value):
     from acequias.cad.text import text_faces
 
     solid = built[f"debt{value}"][0]
+    radius = DEBT_SIZES[value] / 2
     grid = [(-4.0 + 0.25 * i, -4.0 + 0.25 * j) for i in range(33) for j in range(33)]
+    grid = [(x, y) for x, y in grid if math.hypot(x, y) < radius - 0.5]  # on the disc
     cut = [(x, y) for x, y in grid if not solid.is_inside((x, y, 2.0 - VALUE_DEPTH / 2))]
     assert len(cut) >= 10
     for x, y in cut:
         assert solid.is_inside((x, y, 2.0 - VALUE_DEPTH - 0.1)), (x, y)
-    # The digits stay inside a full-height rim of at least MIN_WALL.
-    faces = text_faces(str(value), VALUE_FONT_RATIO * 12.0)
-    assert max(math.hypot(v.X, v.Y) for f in faces for v in f.vertices()) < 6.0 - 0.8
+    # The digits scale with the token and stay inside a full-height rim of at
+    # least MIN_WALL.
+    faces = text_faces(str(value), VALUE_FONT_RATIO * DEBT_SIZES[value])
+    assert max(math.hypot(v.X, v.Y) for f in faces for v in f.vertices()) < radius - 0.8
     for angle in range(0, 360, 30):
         a = math.radians(angle)
-        assert solid.is_inside((5.6 * math.cos(a), 5.6 * math.sin(a), 1.9))
+        assert solid.is_inside(((radius - 0.4) * math.cos(a), (radius - 0.4) * math.sin(a), 1.9))
 
 
 def test_values_differ_in_shape(built):

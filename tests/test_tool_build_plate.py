@@ -380,7 +380,7 @@ async def test_same_request_overwrites_and_different_ones_get_their_own_folder(o
     path = first["plates"][0]["path"]
     with open(path, "wb") as stale:
         stale.write(b"stale")
-    explicit = [{**SMALL[0], "piece": {**SMALL[0]["piece"], "diameter": 12, "thickness": 2.0}}]
+    explicit = [{**SMALL[0], "piece": {**SMALL[0]["piece"], "diameter": 10, "thickness": 2.0}}]
     again = (await build(explicit, bed_width=256, margin=5.0)).structured_content
     assert again == first
     assert os.path.getsize(path) > len(b"stale")  # overwritten

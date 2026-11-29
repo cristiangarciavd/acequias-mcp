@@ -17,6 +17,7 @@ import math
 
 from build123d import Axis, Face, Plane, Pos, Sketch, Solid, Vector, Wire, extrude
 
+from acequias.cad.piece_set import DEBT_DIAMETERS
 from acequias.cad.text import text_faces
 
 # Grape cluster
@@ -220,9 +221,6 @@ def _grapes(
 
 # Debt token
 
-DEFAULT_DEBT_DIAMETER = 12.0
-"""Diameter in mm of a debt token (provisional)."""
-
 DEFAULT_DEBT_THICKNESS = 2.0
 """Thickness in mm of a debt token (provisional)."""
 
@@ -235,7 +233,7 @@ VALUE_DEPTH = 1.0
 
 VALUE_FONT_RATIO = 0.6
 """Em size of the value's digits as a share of the diameter (the same for
-every value, so "10" is as tall as "1")."""
+every value, so the digits grow with the token's diameter)."""
 
 MIN_WALL = 0.8
 """Thinnest wall in mm: the rim around the value and the floor under it (two
@@ -253,10 +251,14 @@ MIN_DEBT_THICKNESS = VALUE_DEPTH + MIN_WALL
 
 def debt_token(
     value: int,
-    diameter: float = DEFAULT_DEBT_DIAMETER,
+    diameter: float | None = None,
     thickness: float = DEFAULT_DEBT_THICKNESS,
 ) -> Solid:
     """A flat disc with ``value`` (1, 2, 5 or 10) debossed on top, in mm.
+
+    ``diameter`` left out (``None``) takes the value's size in
+    ``DEBT_DIAMETERS``: 10, 12, 14 or 16 mm, so the values tell apart at a
+    glance (#225).
 
     The digits come from the bundled font (``acequias.cad.text``), em size
     ``VALUE_FONT_RATIO * diameter``, centered, ``VALUE_DEPTH`` deep and
@@ -269,6 +271,8 @@ def debt_token(
     """
     if type(value) is not int or value not in DEBT_VALUES:
         raise ValueError(f"value must be the int 1, 2, 5 or 10, got {value!r}")
+    if diameter is None:
+        diameter = DEBT_DIAMETERS[value]
     _check_size("diameter", diameter)
     _check_size("thickness", thickness)
     if diameter < MIN_DEBT_DIAMETER:
