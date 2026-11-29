@@ -68,7 +68,8 @@ The piece shape, read by `generate_piece_stl` (and `build_plate`): `PieceJSON`,
 one object per printable piece, told apart by `type` (`"terrain"`,
 `"canal"`, `"floodgate"`, `"owner_token"`, `"grape_cluster"`,
 `"debt_token"`, `"qr_plate"`, `"vineyard_cluster"`, `"bodega_token"`, `"action_die_net"`,
-`"roulette_base"`, `"roulette_wedge"`, `"roulette_pointer"`, `"roulette_pin"`), with the sizes of its `acequias.cad` generator in mm.
+`"roulette_base"`, `"roulette_wedge"`, `"roulette_pointer"`, `"roulette_pin"`, `"box_base"`,
+`"box_lid"`), with the sizes of its `acequias.cad` generator in mm.
 `piece_variant` and `piece_params` split one into the arguments of
 `acequias.cad.pieces.build_piece`. `build_plate` reads a list of
 `PlateEntryJSON`: `{"piece": PieceJSON, "count": int, "color": str}`.
@@ -1360,6 +1361,55 @@ class RoulettePinPieceJSON(BaseModel):
     end_play: float = _fit(0.5, "Room between the cap and the pointer, so it spins freely")
 
 
+def _box_wall() -> Any:
+    return _length(1.2, "Thickness of every wall of the box (0.8 to 3; base and lid must match)")
+
+
+def _box_pocket_clearance() -> Any:
+    return _fit(0.75, "Gap between a canal hex's corners and its grape pocket (base and lid must match)")
+
+
+def _box_well_clearance() -> Any:
+    return _fit(1.0, "Gap between the roulette's rim and the well (base and lid must match)")
+
+
+class BoxBasePieceJSON(BaseModel):
+    """The storage box's base: a vine leaf with a grape cluster, for a full 5-player set."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["box_base"] = Field(description='Piece type: "box_base".')
+    wall: float = _box_wall()
+    floor: float = _length(1.2, "Thickness of the floor (0.8 to 3)")
+    depth: float = _length(41.0, "Height of the walls over the floor (30 to 60)")
+    pocket_clearance: float = _box_pocket_clearance()
+    well_clearance: float = _box_well_clearance()
+    river_length: float = Field(
+        132.0, ge=60, le=160,
+        description=(
+            "Length of the river pocket in the well, in mm, 60 to 160 (the river segments "
+            "are not designed yet: 5 segments of about 130 x 60 x 4 mm, stacked)."
+        ),
+    )
+    river_width: float = _length(62.0, "Width of the river pocket (at most its length)")
+    river_height: float = _length(21.0, "Height of the river pocket's walls; the roulette rests on them")
+
+
+class BoxLidPieceJSON(BaseModel):
+    """The storage box's lid: "ACEQUIAS" and the leaf's veins engraved, QR plate spots inside."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    type: Literal["box_lid"] = Field(description='Piece type: "box_lid".')
+    wall: float = _box_wall()
+    pocket_clearance: float = _box_pocket_clearance()
+    well_clearance: float = _box_well_clearance()
+    lid_fit: float = _fit(0.2, "Gap between the base's wall and the lid's skirt (a friction fit)")
+    top: float = _length(1.2, "Thickness of the lid's top (0.8 to 3)")
+    skirt: float = _length(8.0, "How far the skirt reaches down over the base (3 to 20)")
+    engrave_depth: float = _length(0.4, "Depth of the engraved title and veins (leaves at least 0.8 of top)")
+
+
 PieceJSON = Annotated[
     TerrainPieceJSON
     | CanalPieceJSON
@@ -1374,7 +1424,9 @@ PieceJSON = Annotated[
     | RouletteBasePieceJSON
     | RouletteWedgePieceJSON
     | RoulettePointerPieceJSON
-    | RoulettePinPieceJSON,
+    | RoulettePinPieceJSON
+    | BoxBasePieceJSON
+    | BoxLidPieceJSON,
     Field(discriminator="type"),
 ]
 """One printable piece, by `type`."""
@@ -1394,6 +1446,8 @@ PIECE_MODELS: dict[str, type[BaseModel]] = {
     "roulette_wedge": RouletteWedgePieceJSON,
     "roulette_pointer": RoulettePointerPieceJSON,
     "roulette_pin": RoulettePinPieceJSON,
+    "box_base": BoxBasePieceJSON,
+    "box_lid": BoxLidPieceJSON,
 }
 """Each piece type and its shape, in the order of `acequias.cad.pieces.PIECE_TYPES`."""
 
@@ -1427,8 +1481,8 @@ class PlateEntryJSON(BaseModel):
             'The piece to print, chosen by its "type": "terrain", "canal", "floodgate", '
             '"owner_token", "grape_cluster", "debt_token", "qr_plate", "vineyard_cluster", '
             '"bodega_token", "action_die_net", "roulette_base", "roulette_wedge", '
-            '"roulette_pointer", or "roulette_pin". Sizes are in mm; any left out take '
-            "their default."
+            '"roulette_pointer", "roulette_pin", "box_base", or "box_lid". Sizes are in mm; '
+            "any left out take their default."
         )
     )
     count: int = Field(

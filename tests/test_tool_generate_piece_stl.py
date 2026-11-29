@@ -35,6 +35,7 @@ TYPES = [
     "vineyard_cluster", "bodega_token",
     "action_die_net",
     "roulette_base", "roulette_wedge", "roulette_pointer", "roulette_pin",
+    "box_base", "box_lid",
 ]
 TERRAINS = ["river", "vineyard", "stone", "empty"]
 KINDS = ["straight", "gentle_curve", "sharp_curve", "symmetric_y", "t_branch", "claw"]
@@ -60,17 +61,20 @@ EVERY_PIECE = (
         {"type": "roulette_pointer", "style": "bottle"},
         {"type": "roulette_pointer", "style": "arrow", "length": 130},
         {"type": "roulette_pin"},
+        {"type": "box_base"},
+        {"type": "box_lid"},
     ]
 )
 LENGTHS = {"side", "height", "groove_width", "groove_depth", "thickness", "fin_thickness",
            "cap_diameter",
            "cap_height", "base_diameter", "diameter", "size", "base_height", "module_height",
            "label_band", "wall", "edge_radius", "bridge_thickness", "ball_diameter", "boss_gap",
-           "inlay_depth", "deboss_depth", "pointer_thickness"}
+           "inlay_depth", "deboss_depth", "pointer_thickness", "wall", "floor", "depth",
+           "river_width", "river_height", "top", "skirt", "engrave_depth"}
 FITS = {"clearance", "tolerance", "fold_gap", "snap_clearance", "pin_fit", "hub_clearance",
-        "end_play"}
-LARGE = {"wheel_diameter": (120, 240), "length": (120, 200)}
-"""The roulette's sizes over 100 mm, with their own limits."""
+        "end_play", "pocket_clearance", "well_clearance", "lid_fit"}
+LARGE = {"wheel_diameter": (120, 240), "length": (120, 200), "river_length": (60, 160)}
+"""The roulette's and the box's sizes over 100 mm, with their own limits."""
 
 
 @pytest.fixture
