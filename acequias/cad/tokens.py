@@ -1,7 +1,8 @@
 """The small printed pieces: the grape cluster and the debt token.
 
 Both are plain (the filament gives the player's color), print without
-supports, and have a round footprint centered on the z axis.
+supports, and have a round footprint centered on the z axis. The debt token
+shows its value in the bundled font (``acequias.cad.text``).
 
 CAD frame (as in ``acequias.cad.hex_tile``): ``x`` east, ``y`` north, ``z``
 up, in mm. Each piece is centered at ``x = y = 0`` with its bottom face on
@@ -14,7 +15,9 @@ from __future__ import annotations
 
 import math
 
-from build123d import Axis, Face, Plane, Pos, Solid, Vector, Wire
+from build123d import Axis, Face, Plane, Pos, Sketch, Solid, Vector, Wire, extrude
+
+from acequias.cad.text import text_faces
 
 # Grape cluster
 
@@ -223,28 +226,29 @@ DEFAULT_DEBT_DIAMETER = 12.0
 DEFAULT_DEBT_THICKNESS = 2.0
 """Thickness in mm of a debt token (provisional)."""
 
-DEBT_VALUES = (1, 5)
-"""The values a debt token can show."""
+DEBT_VALUES = (1, 2, 5, 10)
+"""The values a debt token can show (#217)."""
 
-PIP_DIAMETER = 2.0
-"""Diameter in mm of a debossed pip."""
+VALUE_DEPTH = 1.0
+"""Depth in mm of the debossed value, flat-bottomed. 1.0 from test print 1
+(#34): 0.6 was too shallow to read well."""
 
-PIP_DEPTH = 1.0
-"""Depth in mm of a debossed pip; each pip has a flat bottom. 1.0 from test
-print 1 (#34): 0.6 was too shallow to read well."""
-
-PIP_OFFSET = 0.2
-"""The outer pips of a 5 sit at (+-PIP_OFFSET, +-PIP_OFFSET) x diameter."""
+VALUE_FONT_RATIO = 0.6
+"""Em size of the value's digits as a share of the diameter (the same for
+every value, so "10" is as tall as "1")."""
 
 MIN_WALL = 0.8
-"""Thinnest wall in mm: between pips and under a pip (two nozzle widths)."""
+"""Thinnest wall in mm: the rim around the value and the floor under it (two
+nozzle widths)."""
 
-MIN_DEBT_DIAMETER = 9.9
-"""Below this diameter the gap between the center and an outer pip of a 5
-drops under ``MIN_WALL``."""
+MIN_DEBT_DIAMETER = 9.0
+"""Below this diameter the digits' strokes (about 0.15 em in Atkinson
+Hyperlegible Bold) get thinner than ``MIN_WALL``. The widest value, "10",
+reaches about 0.56 em from the center, so a rim of at least 0.16 x diameter
+stays around it."""
 
-MIN_DEBT_THICKNESS = PIP_DEPTH + MIN_WALL
-"""Below this thickness the floor under a pip is thinner than ``MIN_WALL``."""
+MIN_DEBT_THICKNESS = VALUE_DEPTH + MIN_WALL
+"""Below this thickness the floor under the value is thinner than ``MIN_WALL``."""
 
 
 def debt_token(
@@ -252,52 +256,37 @@ def debt_token(
     diameter: float = DEFAULT_DEBT_DIAMETER,
     thickness: float = DEFAULT_DEBT_THICKNESS,
 ) -> Solid:
-    """A flat disc with ``value`` (1 or 5) as debossed pips on top, in mm.
+    """A flat disc with ``value`` (1, 2, 5 or 10) debossed on top, in mm.
 
-    Pips are ``PIP_DIAMETER`` round, ``PIP_DEPTH`` deep, flat-bottomed, laid
-    out like a die face (see ``pip_positions``). No text: system fonts
-    differ between machines.
+    The digits come from the bundled font (``acequias.cad.text``), em size
+    ``VALUE_FONT_RATIO * diameter``, centered, ``VALUE_DEPTH`` deep and
+    flat-bottomed, reading upright from the south (``-y``).
 
     Raises ``ValueError`` naming the parameter if ``value`` is not exactly
-    the int 1 or 5, a size is not finite or not above 0, ``diameter`` is
-    below ``MIN_DEBT_DIAMETER``, or ``thickness`` is below
+    one of the ints in ``DEBT_VALUES``, a size is not finite or not above 0,
+    ``diameter`` is below ``MIN_DEBT_DIAMETER``, or ``thickness`` is below
     ``MIN_DEBT_THICKNESS``.
     """
     if type(value) is not int or value not in DEBT_VALUES:
-        raise ValueError(f"value must be the int 1 or 5, got {value!r}")
+        raise ValueError(f"value must be the int 1, 2, 5 or 10, got {value!r}")
     _check_size("diameter", diameter)
     _check_size("thickness", thickness)
     if diameter < MIN_DEBT_DIAMETER:
         raise ValueError(
-            f"diameter must be >= {MIN_DEBT_DIAMETER} mm to keep "
-            f"{MIN_WALL} mm between pips, got {diameter!r}"
+            f"diameter must be >= {MIN_DEBT_DIAMETER} mm to keep the digits' "
+            f"strokes {MIN_WALL} mm wide, got {diameter!r}"
         )
     if thickness < MIN_DEBT_THICKNESS:
         raise ValueError(
             f"thickness must be >= {MIN_DEBT_THICKNESS:g} mm to keep "
-            f"{MIN_WALL} mm under the pips, got {thickness!r}"
+            f"{MIN_WALL} mm under the value, got {thickness!r}"
         )
 
     disc = Solid.make_cylinder(diameter / 2, thickness)
-    # Each pip cutter starts at the pip's floor and pokes out above the top.
-    pips = [
-        Pos(x, y, thickness - PIP_DEPTH)
-        * Solid.make_cylinder(PIP_DIAMETER / 2, PIP_DEPTH + 1.0)
-        for x, y in pip_positions(value, diameter)
-    ]
-    return _single_solid(disc.cut(*pips).clean(), "debt_token")
-
-
-def pip_positions(value: int, diameter: float) -> list[tuple[float, float]]:
-    """The ``(x, y)`` pip centers in mm for ``value`` 1 or 5, like a die.
-
-    One pip at the center, and for a 5 four more at
-    ``(+-PIP_OFFSET * diameter, +-PIP_OFFSET * diameter)``.
-    """
-    if value == 1:
-        return [(0.0, 0.0)]
-    d = PIP_OFFSET * diameter
-    return [(0.0, 0.0), (d, d), (-d, d), (-d, -d), (d, -d)]
+    digits = text_faces(str(value), VALUE_FONT_RATIO * diameter)
+    # The cutter starts at the value's floor and pokes out above the top.
+    cutter = Pos(0, 0, thickness - VALUE_DEPTH) * extrude(Sketch() + digits, VALUE_DEPTH + 1.0)
+    return _single_solid(disc.cut(cutter).clean(), "debt_token")
 
 
 # Shared helpers

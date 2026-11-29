@@ -17,20 +17,22 @@ from acequias.cad.hex_tile import export_stl, hex_tile  # noqa: E402
 from acequias.cad.tokens import (  # noqa: E402
     MIN_GRAPE_DIAMETER,
     MIN_GRAPE_TIERS,
-    PIP_DEPTH,
-    PIP_DIAMETER,
+    VALUE_DEPTH,
+    VALUE_FONT_RATIO,
     debt_token,
     grape_cluster,
     grape_radius,
-    pip_positions,
 )
 
 # (name, builder, footprint diameter, height, z tolerance of the bbox)
 PIECES = {
     "grape": (lambda: grape_cluster(), 14.0, 15.0, 0.05),
     "debt1": (lambda: debt_token(1), 12.0, 2.0, 0.01),
+    "debt2": (lambda: debt_token(2), 12.0, 2.0, 0.01),
     "debt5": (lambda: debt_token(5), 12.0, 2.0, 0.01),
+    "debt10": (lambda: debt_token(10), 12.0, 2.0, 0.01),
 }
+DEBT_VALUES = (1, 2, 5, 10)
 # Other grape sizes across the allowed range: the smallest base and height,
 # the tallest for the smallest base, a wide one, exactly 1.5 x the base.
 GRAPE_SIZES = [(8, 6), (8, 12), (20, 10), (10, 15)]
@@ -132,9 +134,9 @@ def test_grape_cluster_other_sizes_print(grape_sizes, size):
         (lambda v: grape_cluster(base_diameter=v), "base_diameter"),
         (lambda v: grape_cluster(height=v), "height"),
         (lambda v: debt_token(1, diameter=v), "diameter"),
-        (lambda v: debt_token(5, diameter=v), "diameter"),
+        (lambda v: debt_token(10, diameter=v), "diameter"),
         (lambda v: debt_token(1, thickness=v), "thickness"),
-        (lambda v: debt_token(5, thickness=v), "thickness"),
+        (lambda v: debt_token(10, thickness=v), "thickness"),
     ],
 )
 def test_sizes_not_finite_or_not_positive_raise_naming_them(build, name, value):
@@ -235,65 +237,67 @@ def test_grape_cluster_limits_raise_naming_the_parameter(kwargs, name):
 # Debt token
 
 
-def test_pip_constants():
+def test_debt_constants():
     from acequias.cad import tokens
 
-    assert PIP_DIAMETER == 2
-    assert PIP_DEPTH == 1.0
+    assert tokens.DEBT_VALUES == DEBT_VALUES
+    assert VALUE_DEPTH == 1.0
+    assert VALUE_FONT_RATIO == 0.6
     assert tokens.MIN_DEBT_THICKNESS == pytest.approx(1.8)
+    assert tokens.MIN_DEBT_DIAMETER == 9.0
 
 
-def test_pip_positions_are_a_die_face():
-    assert pip_positions(1, 12) == [(0.0, 0.0)]
-    five = pip_positions(5, 12)
-    assert len(five) == 5
-    assert (0.0, 0.0) in five
-    expected = {(2.4, 2.4), (-2.4, 2.4), (-2.4, -2.4), (2.4, -2.4)}
-    actual = {(round(x, 9), round(y, 9)) for x, y in five if (x, y) != (0.0, 0.0)}
-    assert actual == expected
+def _digit_area(value, diameter=12.0):
+    from acequias.cad.text import text_faces
+
+    return sum(face.area for face in text_faces(str(value), VALUE_FONT_RATIO * diameter))
 
 
-OUTER = [(2.4, 2.4), (-2.4, 2.4), (-2.4, -2.4), (2.4, -2.4)]
-
-
-@pytest.mark.parametrize("value", [1, 5])
-def test_probes_find_pips_and_solid_floor(built, value):
-    solid = built[f"debt{value}"][0]
-    thickness, diameter = 2.0, 12.0
-    z_pip = thickness - PIP_DEPTH / 2
-    z_floor = thickness - PIP_DEPTH - 0.1
-    pips = [(0.0, 0.0)] + (OUTER if value == 5 else [])
-    for x, y in pips:
-        assert not solid.is_inside((x, y, z_pip)), (x, y)
-        assert solid.is_inside((x, y, z_floor)), (x, y)
-    if value == 1:
-        for x, y in OUTER:
-            assert solid.is_inside((x, y, z_pip)), (x, y)
-    assert solid.is_inside((0.2 * diameter, 0.0, z_pip))
-
-
-@pytest.mark.parametrize(("value", "expected"), [(1, 223.05), (5, 210.49)])
-def test_volume_is_disc_minus_pips(built, value, expected):
-    pips = 1 if value == 1 else 5
-    formula = math.pi * 6.0**2 * 2.0 - pips * math.pi * 1.0**2 * PIP_DEPTH
-    assert formula == pytest.approx(expected, abs=0.01)
+@pytest.mark.parametrize("value", DEBT_VALUES)
+def test_volume_is_disc_minus_the_debossed_value(built, value):
+    disc = math.pi * 6.0**2 * 2.0
+    formula = disc - _digit_area(value) * VALUE_DEPTH
     solid, mesh = built[f"debt{value}"]
-    assert solid.volume == pytest.approx(formula, rel=0.005)
+    assert solid.volume == pytest.approx(formula, rel=0.002)
     assert mesh.volume == pytest.approx(formula, rel=0.005)
+    assert disc - solid.volume > 2.0  # the value is cut, not just drawn
 
 
-@pytest.mark.parametrize("value", [0, 2, 6, -1, 1.0, "1", True, None, 5.0])
-def test_value_must_be_int_1_or_5(value):
+@pytest.mark.parametrize("value", DEBT_VALUES)
+def test_value_is_debossed_with_a_solid_floor_and_rim(built, value):
+    from acequias.cad.text import text_faces
+
+    solid = built[f"debt{value}"][0]
+    grid = [(-4.0 + 0.25 * i, -4.0 + 0.25 * j) for i in range(33) for j in range(33)]
+    cut = [(x, y) for x, y in grid if not solid.is_inside((x, y, 2.0 - VALUE_DEPTH / 2))]
+    assert len(cut) >= 10
+    for x, y in cut:
+        assert solid.is_inside((x, y, 2.0 - VALUE_DEPTH - 0.1)), (x, y)
+    # The digits stay inside a full-height rim of at least MIN_WALL.
+    faces = text_faces(str(value), VALUE_FONT_RATIO * 12.0)
+    assert max(math.hypot(v.X, v.Y) for f in faces for v in f.vertices()) < 6.0 - 0.8
+    for angle in range(0, 360, 30):
+        a = math.radians(angle)
+        assert solid.is_inside((5.6 * math.cos(a), 5.6 * math.sin(a), 1.9))
+
+
+def test_values_differ_in_shape(built):
+    volumes = [built[f"debt{v}"][0].volume for v in DEBT_VALUES]
+    assert len({round(v, 1) for v in volumes}) == len(DEBT_VALUES)
+
+
+@pytest.mark.parametrize("value", [0, 3, 6, 20, -1, 1.0, "1", True, None, 5.0, 10.0])
+def test_value_must_be_int_1_2_5_or_10(value):
     with pytest.raises(ValueError, match="value"):
         debt_token(value)
 
 
-@pytest.mark.parametrize("value", [1, 5])
+@pytest.mark.parametrize("value", [1, 10])
 @pytest.mark.parametrize(
     ("kwargs", "name", "ok"),
     [
-        ({"diameter": 9.89}, "diameter", False),
-        ({"diameter": 9.91}, "diameter", True),
+        ({"diameter": 8.99}, "diameter", False),
+        ({"diameter": 9.01}, "diameter", True),
         ({"thickness": 1.79}, "thickness", False),
         ({"thickness": 1.81}, "thickness", True),
     ],
@@ -308,7 +312,7 @@ def test_debt_token_size_limits(value, kwargs, name, ok):
 
 
 def test_debt_token_other_size_prints(tmp_path):
-    mesh = trimesh.load_mesh(export_stl(debt_token(5, 20, 3), tmp_path / "d.stl"))
+    mesh = trimesh.load_mesh(export_stl(debt_token(10, 20, 3), tmp_path / "d.stl"))
     _check_printable(mesh, 20)
     _check_bbox(mesh, 20, 3, 0.01)
 

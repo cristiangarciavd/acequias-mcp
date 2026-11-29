@@ -12,7 +12,7 @@ their variants:
   (``printed_floodgate``), so it needs no supports
 - ``"owner_token"``: no variant, ``owner_token``
 - ``"grape_cluster"``: no variant, ``grape_cluster``
-- ``"debt_token"``: the token value, 1 or 5, ``debt_token``
+- ``"debt_token"``: the token value, 1, 2, 5 or 10, ``debt_token``
 - ``"qr_plate"``: the rulebook language, ``"reglas"`` or ``"rules"``,
   ``qr_plate``
 - ``"vineyard_cluster"``: the ``Varietal``, ``vineyard_cluster`` (Rules v3)

@@ -5,8 +5,11 @@
   (``CLUSTER_COLORS``: violet, red, fluorescent green)
 - per player, in the player's color: ``OWNER_PEGS_PER_PLAYER`` owner pegs
   (``owner_token``, spares included) and ``BODEGAS_PER_PLAYER`` bodega
+- shared (#217): ``FLOODGATES_IN_SET`` floodgates and ``DEBT_TOKENS_IN_SET``
+  debt tokens by value (players make change freely)
 
-``cluster_entries()`` and ``player_entries(color)`` give those counts as
+``cluster_entries()``, ``player_entries(color)`` and
+``shared_entries(color)`` give those counts as
 ``build_plate`` entries (``{"piece": ..., "count": ..., "color": ...}``),
 pieces at their default sizes. Like ``acequias.cad.footprints`` this module
 imports no CAD, so it runs without the ``cad`` extra.
@@ -43,6 +46,14 @@ OWNER_PEGS_PER_PLAYER = 28
 BODEGAS_PER_PLAYER = 1
 """Bodega tokens per player."""
 
+FLOODGATES_IN_SET = 20
+"""Floodgates in a set (#217): a 150-game simulation per player count saw at
+most 9 on the board at once; the rest are spares for lost pieces."""
+
+DEBT_TOKENS_IN_SET: dict[int, int] = {1: 20, 2: 15, 5: 8, 10: 5}
+"""Debt tokens in a set by value (#217): 140 debt in all, for a simulated
+maximum of 16 per player and 34 on the table; players make change freely."""
+
 
 def cluster_entries() -> list[dict[str, Any]]:
     """The ``build_plate`` entries for every vineyard cluster of a set, by color."""
@@ -62,4 +73,15 @@ def player_entries(color: str) -> list[dict[str, Any]]:
     return [
         {"piece": {"type": "owner_token"}, "count": OWNER_PEGS_PER_PLAYER, "color": color},
         {"piece": {"type": "bodega_token"}, "count": BODEGAS_PER_PLAYER, "color": color},
+    ]
+
+
+def shared_entries(color: str) -> list[dict[str, Any]]:
+    """The ``build_plate`` entries for the set's floodgates and debt tokens in ``color``."""
+    return [
+        {"piece": {"type": "floodgate"}, "count": FLOODGATES_IN_SET, "color": color},
+        *(
+            {"piece": {"type": "debt_token", "value": value}, "count": count, "color": color}
+            for value, count in DEBT_TOKENS_IN_SET.items()
+        ),
     ]

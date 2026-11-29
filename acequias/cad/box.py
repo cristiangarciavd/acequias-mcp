@@ -47,7 +47,6 @@ from acequias.cad.box_dims import (
     BED,
     CANALS_IN_SET,
     COMPARTMENTS,
-    DEBT_TOKENS_IN_SET,
     DEFAULT_DEPTH,
     DEFAULT_ENGRAVE_DEPTH,
     DEFAULT_FLOOR,
@@ -61,7 +60,6 @@ from acequias.cad.box_dims import (
     DEFAULT_WALL,
     DEFAULT_WELL_CLEARANCE,
     DIE_GRAPE,
-    FLOODGATES_IN_SET,
     LOBES,
     LOOSE_FACTOR,
     MAX_DEPTH,
@@ -87,7 +85,12 @@ from acequias.cad.box_dims import (
     stacks_needed,
 )
 from acequias.cad.markers import _check_range
-from acequias.cad.piece_set import CLUSTERS_PER_VARIETAL, OWNER_PEGS_PER_PLAYER
+from acequias.cad.piece_set import (
+    CLUSTERS_PER_VARIETAL,
+    DEBT_TOKENS_IN_SET,
+    FLOODGATES_IN_SET,
+    OWNER_PEGS_PER_PLAYER,
+)
 from acequias.cad.qr_plate import DEFAULT_QR_LABEL_BAND, DEFAULT_QR_SIZE
 from acequias.cad.roulette_dims import DEFAULT_ROULETTE_DIAMETER
 from acequias.cad.text import text_faces
