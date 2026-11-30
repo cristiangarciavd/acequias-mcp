@@ -233,7 +233,7 @@ def plain(p):
 
 
 @pytest.mark.parametrize("mode", list(Mode), ids=lambda m: m.name)
-def test_rules_v2_values_match_readme(mode):
+def test_rules_v2_values_match_rules_history(mode):
     p = RULES_V2[mode]
     assert p.mode is mode
     assert plain(p) == DOC_VALUES[mode]
@@ -252,7 +252,7 @@ def test_shipped_points_are_the_roulette_points_at_scale_3_with_rare_plus_1():
     assert dict(SHIPPED_POINTS) == {v: 6 + (v in rare) for v in ROULETTE_POINTS}
 
 
-def test_readme_distances_need_the_readme_canal_counts():
+def test_rules_v2_distances_need_three_canals():
     # A vineyard at distance d needs d - 1 canals: 3 in both modes (tuned in #20).
     assert tuple(d - 1 for d in NORMAL_V2.vineyard_distance) == (3, 3)
     assert tuple(d - 1 for d in FLASH_V2.vineyard_distance) == (3, 3)

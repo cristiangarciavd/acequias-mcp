@@ -4,7 +4,7 @@
 
 Acequias is a competitive board game for 2 to 5 players (Flash: 2 or 3) with 3D-printed hex pieces. Players build canals to carry water from the mountains to the vineyards of Mendoza. This repo holds an MCP server that generates balanced boards, scores games, simulates them with bots to tune the rules, and outputs printable STL pieces for a Bambu Lab A1.
 
-> **Status:** the MVP (milestones 1 to 5) is done: the game logic, the MCP server with all 5 tools, the simulation that tuned the rules (#20, [results](_docs/roadmap.md#tuning-results)), every MVP piece as STL, and A1 plates as 3MF, confirmed by the first test print (#34, [report](_docs/test-print-1.md)). After the MVP, the `score_aware` and `lookahead` bots (#67, #42) and a parallel, resumable `scripts/tune.py` (#43) are done. The remaining work is milestone 6, After the MVP. Rules v3 (#149) is the shipped game since #192. Rules v2 (#114, shipped from #126 until #192) stays in the engine as `NORMAL_V2` / `FLASH_V2` (`RULES_V2`), and the Rules v1 values as `RULES_V1` ([rules history](_docs/rules-history.md)). Progress is tracked in the [GitHub issues](../../issues) and [milestones](../../milestones).
+> **Status:** the MVP (milestones 1 to 5) is done: the game logic, the MCP server with all 5 tools, the simulation that tuned the rules (#20, [results](_docs/roadmap.md#tuning-results)), every MVP piece as STL, and A1 plates as 3MF, confirmed by the first test print (#34, [report](_docs/test-print-1.md)). After the MVP, the `score_aware` and `lookahead` bots (#67, #42) and a parallel, resumable `scripts/tune.py` (#43) are done. Rules v3 (#149) is the shipped game since #192; its pieces are final after the test prints, the printed set was trimmed in #248, and its balance is confirmed at 4000 games per count (advantage at most 0.06, [results](_docs/tuning-results.md#rules-v3-final-balance-at-4000-games-2026-11-29-and-2026-11-30)). The remaining work is milestone 6, After the MVP. Rules v2 (#114, shipped from #126 until #192) stays in the engine as `NORMAL_V2` / `FLASH_V2` (`RULES_V2`), and the Rules v1 values as `RULES_V1` ([rules history](_docs/rules-history.md)). Progress is tracked in the [GitHub issues](../../issues) and [milestones](../../milestones).
 
 Project goals: practice MCP with a real use case (a portfolio project toward AI Solutions Architect), produce something printable on the Bambu Lab A1 and potentially sellable, and apply QA practices (automated tests, plus simulation to balance the game). No deadline: under 1 hour of work per day.
 
@@ -57,8 +57,11 @@ Read only what the task needs:
 | [`_docs/pieces.md`](_docs/pieces.md) | Physical pieces: geometry profile, plates, printing, CAD pieces |
 | [`_docs/print-budget.md`](_docs/print-budget.md) | Filament, weight and print time of a 5-player set by piece type, real usage from simulation, and where to cut |
 | [`_docs/roadmap.md`](_docs/roadmap.md) | Roadmap, MVP, quality criteria, tuning results and sweeps, open questions |
-| [`_docs/tuning-results.md`](_docs/tuning-results.md) | The full tuning report of #20 and #103 |
+| [`_docs/tuning-results.md`](_docs/tuning-results.md) | The full tuning report: #20 (v1), #103 (v2), and the Rules v3 sweeps up to the final 4000-game balance |
 | [`_docs/test-print-1.md`](_docs/test-print-1.md) | The first test print report |
+| [`_docs/similar-games.md`](_docs/similar-games.md) | Similar games and the novelty of Acequias (research, #170) |
+| [`_docs/token-budget.md`](_docs/token-budget.md) | Keeping agent token use low |
+| [`_docs/team/`](_docs/team/) | Role instructions for agents (PM, researcher, QA, ...) |
 | [`_docs/process.md`](_docs/process.md) | How work is organized |
 | [`_docs/task-template.md`](_docs/task-template.md) | The shape every issue follows |
 | [`AGENTS.md`](AGENTS.md) | Instructions for coding agents |
@@ -67,7 +70,7 @@ The player rulebooks are published at <https://cristiangarciavd.github.io/acequi
 
 ## Roadmap
 
-One milestone per phase, worked in order. Milestones 1 to 5 are the MVP (done but for the turn-order bound, see [MVP](_docs/roadmap.md#mvp)); milestone 6 holds everything after it.
+One milestone per phase, worked in order. Milestones 1 to 5 are the MVP (done, see [MVP](_docs/roadmap.md#mvp)); milestone 6 holds everything after it.
 
 1. **Game logic:** hex model, board generation with modes, scoring with bodega bonus and bribe debt.
 2. **MCP server:** expose those tools with FastMCP and test them from Claude.

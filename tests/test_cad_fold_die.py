@@ -1,4 +1,4 @@
-"""The foldable snap-fit action die (#202): `acequias.cad.fold_die`."""
+"""The foldable action die (#202, posts #233): `acequias.cad.fold_die`."""
 
 from __future__ import annotations
 

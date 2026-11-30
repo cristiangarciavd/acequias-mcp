@@ -150,7 +150,7 @@ def test_grooves_open_exactly_the_kinds_edges(kind, clearance):
 
 
 @pytest.mark.parametrize("clearance", CLEARANCES)
-def test_grooves_match_the_readme_table_not_a_mirror(clearance):
+def test_grooves_match_the_rules_history_table_not_a_mirror(clearance):
     mids = edge_midpoints(SIDE, clearance)
 
     def empty(kind, d):
