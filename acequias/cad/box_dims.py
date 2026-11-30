@@ -94,6 +94,9 @@ TITLE = "ACEQUIAS"
 TITLE_SIZE = 24.0
 """Em size in mm of the title (capitals about 16 mm high)."""
 
+TITLE_Y = -70.0
+"""Where in mm the title's center lies on the lid (``y``, top view, lid centered): under the leaf."""
+
 QR_PLATES = 2
 """QR plates glued inside the lid: "reglas" and "rules"."""
 
@@ -295,3 +298,163 @@ def lid_size(layout: BoxLayout, lid_fit: float = DEFAULT_LID_FIT) -> tuple[float
     """The lid's ``(x, y)`` extent in mm: the base's, grown by the fit and the skirt's wall."""
     grow = 2 * (lid_fit + layout.wall)
     return layout.size[0] + grow, layout.size[1] + grow
+
+
+# --- The vine leaf engraved on the lid (#255) ------------------------------------
+
+LEAF_CENTER = (0.0, 0.0)
+"""Where in mm the leaf's veins meet on the lid (top view, lid centered); the tip points north."""
+
+LEAF_SCALE = 0.9
+"""Scale of the leaf on the lid: at 1, ``LEAF_SINUS``, ``LEAF_LOBES``, ``LEAF_TOOTH`` and ``PETIOLE_LENGTH`` are in mm."""
+
+LEAF_SINUS = 42.0
+"""Distance (at scale 1) from the leaf's center to the sinuses between its lobes."""
+
+
+@dataclass(frozen=True)
+class Lobe:
+    """One lobe of the leaf: its direction, reach and half width.
+
+    ``angle`` is in degrees clockwise from the tip (north), ``reach`` how far
+    (at scale 1) the lobe's point lies past ``LEAF_SINUS``, and
+    ``half_width`` the angle in degrees from the point to its sinus.
+    """
+
+    name: str
+    angle: float
+    reach: float
+    half_width: float
+
+
+LEAF_LOBES: tuple[Lobe, ...] = (
+    Lobe("tip", 0.0, 46.0, 40.0),
+    Lobe("right", 62.0, 42.0, 38.0),
+    Lobe("left", -62.0, 42.0, 38.0),
+    Lobe("lower_right", 124.0, 28.0, 32.0),
+    Lobe("lower_left", -124.0, 28.0, 32.0),
+)
+"""The five lobes of a vine leaf, seen from above with the tip north: a broad
+tip, two large side lobes, two smaller lower lobes."""
+
+LOBE_EXPONENT = 1.3
+"""Shape of a lobe's sides (above 1: they bulge out, as a vine leaf's do)."""
+
+LEAF_TOOTH = 3.5
+"""Height (at scale 1) of the teeth along a lobe's edge."""
+
+LEAF_TOOTH_STEP = 9.0
+"""Angle in degrees between two teeth along a lobe's edge."""
+
+LEAF_NOTCH = (26.0, 0.75)
+"""The petiole's notch between the lower lobes: its half width in degrees and
+the share of ``LEAF_SINUS`` it cuts in."""
+
+LEAF_STEP = 2.0
+"""Angle in degrees between the points of the leaf's outline polygon (and a pair at each tooth)."""
+
+TOOTH_SIDE = 0.8
+"""Angle in degrees across a tooth's steep side on the outline polygon."""
+
+LEAF_STROKE = 1.6
+"""Width in mm of the leaf's engraved outline."""
+
+VEIN_WIDTH = 1.2
+"""Width in mm of the main veins and the petiole engraved on the lid."""
+
+SIDE_VEIN_WIDTH = 1.0
+"""Width in mm of the side veins engraved on the lid (at least ``MIN_WALL``)."""
+
+VEIN_STOP = 0.85
+"""A main vein stops at this share of its lobe's point's distance from the leaf's center."""
+
+SIDE_VEINS = ((0.4, 40.0, 0.35), (0.65, 35.0, 0.25))
+"""The side veins off each main vein, a pair each: where they leave it (share
+of its length), their angle off it in degrees, and their length (share of it)."""
+
+PETIOLE_LENGTH = 50.0
+"""Length (at scale 1) of the petiole, south from the leaf's center through the notch."""
+
+
+def leaf_radius(phi: float) -> float:
+    """Distance (at scale 1) from the leaf's center to its edge, ``phi`` degrees clockwise from north."""
+    best = LEAF_SINUS
+    for lobe in LEAF_LOBES:
+        off = abs((phi - lobe.angle + 180.0) % 360.0 - 180.0)
+        if off < lobe.half_width:
+            edge = LEAF_SINUS + lobe.reach * (1 - (off / lobe.half_width) ** LOBE_EXPONENT)
+            saw = ((off + LEAF_TOOTH_STEP / 2) / LEAF_TOOTH_STEP) % 1.0  # teeth point to the lobe's tip
+            fade = min(1.0, (lobe.half_width - off) / 8.0)  # no teeth in the sinuses
+            best = max(best, edge + LEAF_TOOTH * (1 - saw) * fade)
+    half, share = LEAF_NOTCH
+    off = abs(phi % 360.0 - 180.0)
+    if off < half:
+        best = min(best, LEAF_SINUS * (1 - share * (1 - (off / half) ** 2)))  # a round bottom
+    return best
+
+
+def _on_lid(x: float, y: float) -> tuple[float, float]:
+    return LEAF_CENTER[0] + LEAF_SCALE * x, LEAF_CENTER[1] + LEAF_SCALE * y
+
+
+def _toward(phi: float, r: float) -> tuple[float, float]:
+    a = math.radians(phi)
+    return r * math.sin(a), r * math.cos(a)
+
+
+def leaf_outline() -> tuple[tuple[float, float], ...]:
+    """The leaf's outline on the lid in mm (top view, lid centered), clockwise from north.
+
+    Along a lobe's teeth, a point at each tooth's tip and each notch, so the
+    teeth come out crisp and straight; elsewhere a point every ``LEAF_STEP``
+    degrees.
+    """
+    angles: list[float] = []
+    toothed: list[tuple[float, float]] = []  # (from, to) in degrees, each side of each lobe
+    for lobe in LEAF_LOBES:
+        jumps = []
+        off = LEAF_TOOTH_STEP / 2
+        while off < lobe.half_width:
+            jumps.append(off)
+            off += LEAF_TOOTH_STEP
+        for side in (-1, 1):
+            for jump in jumps:  # the notch just before the jump, the tip just after
+                angles += [lobe.angle + side * (jump - TOOTH_SIDE / 2),
+                           lobe.angle + side * (jump + TOOTH_SIDE / 2)]
+            ends = sorted(lobe.angle + side * (j + d * TOOTH_SIDE) for j in (jumps[0], lobe.half_width)
+                          for d in (-1, 1))
+            toothed.append((ends[0], ends[-1]))
+
+    def in_teeth(a: float) -> bool:
+        return any(abs((a - (lo + hi) / 2 + 180.0) % 360.0 - 180.0) <= (hi - lo) / 2 for lo, hi in toothed)
+
+    angles += [a for a in (i * LEAF_STEP for i in range(round(360 / LEAF_STEP))) if not in_teeth(a)]
+    angles = sorted(a % 360.0 for a in angles)
+    return tuple(_on_lid(*_toward(a, leaf_radius(a))) for a in angles)
+
+
+Segment = tuple[tuple[float, float], tuple[float, float], float]
+"""A straight engraved stroke in mm: start, end, width."""
+
+
+def leaf_veins() -> tuple[Segment, ...]:
+    """The leaf's veins on the lid in mm (top view, lid centered).
+
+    A main vein toward each lobe's point with ``SIDE_VEINS``. Side veins may
+    reach past the outline: the lid clips them to the leaf.
+    """
+    veins: list[Segment] = []
+    for lobe in LEAF_LOBES:
+        length = VEIN_STOP * (LEAF_SINUS + lobe.reach)
+        veins.append((_on_lid(0.0, 0.0), _on_lid(*_toward(lobe.angle, length)), VEIN_WIDTH))
+        for share, angle, size in SIDE_VEINS:
+            x, y = _toward(lobe.angle, share * length)
+            for side in (-1, 1):
+                dx, dy = _toward(lobe.angle + side * angle, size * length)
+                veins.append((_on_lid(x, y), _on_lid(x + dx, y + dy), SIDE_VEIN_WIDTH))
+    return tuple(veins)
+
+
+def leaf_petiole() -> Segment:
+    """The leaf's stalk on the lid in mm: from the leaf's center south, out through the notch."""
+    return _on_lid(0.0, 0.0), _on_lid(0.0, -PETIOLE_LENGTH), VEIN_WIDTH

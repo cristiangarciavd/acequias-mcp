@@ -8,7 +8,8 @@ Two prints, each at most ``BOX_MAX`` mm on a side:
   compartments for the loose pieces; the assembled roulette lies flat on
   them, over everything, under the lid
 - ``box_lid()``: a thin top with a skirt that slides over the base's wall
-  (a friction fit), "ACEQUIAS" engraved on top, and inside two framed spots
+  (a friction fit), a vine leaf and "ACEQUIAS" engraved on top (#255), and
+  inside two framed spots
   for the QR plates. Printed top down, so it needs no supports
 
 ``box_fit_report()`` checks that every piece of the set fits, from the
@@ -31,8 +32,10 @@ from build123d import (
     Axis,
     Circle,
     Kind,
+    Polygon,
     Pos,
     Rectangle,
+    Rot,
     Sketch,
     Solid,
     extrude,
@@ -57,6 +60,7 @@ from acequias.cad.box_dims import (
     DEFAULT_WALL,
     DEFAULT_WELL_CLEARANCE,
     DIE_GRAPE,
+    LEAF_STROKE,
     LOOSE_FACTOR,
     MAX_DEPTH,
     MAX_FIT,
@@ -71,8 +75,12 @@ from acequias.cad.box_dims import (
     ROULETTE_HEADROOM,
     TITLE,
     TITLE_SIZE,
+    TITLE_Y,
     BoxLayout,
     box_layout,
+    leaf_outline,
+    leaf_petiole,
+    leaf_veins,
     lid_size,
     per_stack,
     stacks_needed,
@@ -224,9 +232,10 @@ def box_lid(
     ``wall``, ``pocket_clearance``, ``well_clearance`` and ``inner_wall``
     must match the base. A top ``top`` thick over the base's outline grown by ``lid_fit``
     and ``wall``; a skirt ``wall`` thick reaches ``skirt`` down outside the
-    base's wall with ``lid_fit`` between them. On top, ``TITLE`` (bundled
-    font) is engraved ``engrave_depth`` deep; inside, ``QR_PLATES`` frames
-    ``QR_SPOT_RIM`` high hold the QR plates.
+    base's wall with ``lid_fit`` between them. On top, a vine leaf and
+    ``TITLE`` (bundled font) under it are engraved ``engrave_depth`` deep
+    (``lid_engraving()``); inside, ``QR_PLATES`` frames ``QR_SPOT_RIM`` high
+    hold the QR plates.
 
     Raises ``ValueError`` naming the parameter for a bad size, an
     engraving that leaves under ``MIN_WALL`` of top, or a lid over ``BOX_MAX``.
@@ -254,8 +263,7 @@ def box_lid(
     shell = Pos(0, 0, -skirt) * extrude(outer, skirt + top)
     lid = shell.cut(Pos(0, 0, -skirt - _OVERSHOOT) * extrude(inner, skirt + _OVERSHOOT))
 
-    engraving = Sketch() + text_faces(TITLE, TITLE_SIZE)
-    cut = Pos(0, 0, top - engrave_depth) * extrude(engraving, engrave_depth + _OVERSHOOT)
+    cut = Pos(0, 0, top - engrave_depth) * extrude(lid_engraving(), engrave_depth + _OVERSHOOT)
 
     frames = Pos(0, 0, -QR_SPOT_RIM) * extrude(_qr_frames(layout), QR_SPOT_RIM)
     lid = lid.cut(cut).fuse(frames).clean()
@@ -263,6 +271,32 @@ def box_lid(
     flipped = _single_solid(lid, "box_lid").rotate(Axis.X, 180)
     box = flipped.bounding_box()
     return flipped.translate((-box.center().X, -box.center().Y, -box.min.Z))
+
+
+def _strip(start: tuple[float, float], end: tuple[float, float], width: float) -> Sketch:
+    """A straight strip ``width`` wide from ``start`` to ``end``, with round ends."""
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    mid = ((start[0] + end[0]) / 2, (start[1] + end[1]) / 2)
+    strip = Pos(*mid) * Rot(0, 0, math.degrees(math.atan2(dy, dx))) * Rectangle(math.hypot(dx, dy), width)
+    return strip + Pos(*start) * Circle(width / 2) + Pos(*end) * Circle(width / 2)
+
+
+@lru_cache(maxsize=1)
+def lid_engraving() -> Sketch:
+    """What the lid's top engraves, top view in the base's frame: the vine leaf and the title.
+
+    The leaf (``box_dims.leaf_outline``) is an outline ``LEAF_STROKE`` wide
+    (centered on it) with its veins (``box_dims.leaf_veins``) clipped to it and its stalk
+    (``box_dims.leaf_petiole``); ``TITLE`` lies
+    under it, centered at ``y = TITLE_Y``.
+    """
+    points = leaf_outline()
+    leaf = Sketch() + Polygon(*points, align=None)
+    # A strip along each edge, not an offset: OpenCASCADE's offset fails on the teeth.
+    outline = Sketch() + [_strip(a, b, LEAF_STROKE) for a, b in zip(points, points[1:] + points[:1])]
+    veins = Sketch() + [_strip(start, end, width) for start, end, width in leaf_veins()]
+    title = Pos(0, TITLE_Y) * (Sketch() + text_faces(TITLE, TITLE_SIZE))
+    return (outline + (veins & leaf) + _strip(*leaf_petiole()) + title).clean()
 
 
 def qr_spot_size() -> tuple[float, float]:
