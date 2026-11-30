@@ -194,10 +194,11 @@ def test_the_fit_report_uses_the_built_pieces():
 @cad
 def test_the_old_depth_leaves_no_room_for_the_river_under_the_roulette():
     # #193's 41 mm walls predate the printed river (#194): the proposal is 51 mm (#227).
+    # Since #248 the 6 canal grapes need 11 hexes each, so 41 mm also misses the canal count.
     from acequias.cad.box import box_fit_report
 
     failing = [(r.space, r.holds) for r in box_fit_report(depth=41.0) if not r.fits]
-    assert failing == [("well", "roulette over the river")]
+    assert failing == [("grapes", "canal hexes"), ("well", "roulette over the river")]
 
 
 @cad

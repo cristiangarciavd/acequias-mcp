@@ -630,7 +630,7 @@ async def test_a_full_rules_v3_marker_set_gets_one_plate_per_color(out):
     assert data["summary"]["plates_per_color"] == {
         "violet": 1, "red": 1, "fluorescent_green": 1, "blue": 1
     }
-    assert data["summary"]["pieces"] == 20 + 28 + 1
+    assert data["summary"]["pieces"] == 20 + 22 + 1
     ids = [p["id"] for plate in data["plates"] for p in plate["placements"]]
     assert "vineyard_cluster-cabernet_sauvignon-03" in ids
     assert "bodega_token-01" in ids

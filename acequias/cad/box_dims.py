@@ -119,8 +119,8 @@ QR_SPOT_GAP = 6.0
 PLAYERS = 5
 """The box holds a set for this many players."""
 
-CANALS_IN_SET = 80
-"""Canal hexes in a 5-player set: the bag of 16 pieces per player (``bag_size``)."""
+CANALS_IN_SET = 64
+"""Canal hexes in a 5-player set: the bag of 16 pieces per player, at most 64 (``bag_size``, #248)."""
 
 CANAL_SIDE = 16.0
 """Side in mm of a canal hex (``acequias.cad.hex_tile.DEFAULT_SIDE``)."""
@@ -193,10 +193,11 @@ LOBE_EXPONENT = 0.7
 LEAF_POINTS = 360
 """Points on the leaf's outline polygon, one per degree."""
 
-CLUSTER_ROWS = (4, 3, 2)
-"""Grapes in each row of the cluster, from the leaf down."""
+CLUSTER_ROWS = (4, 3)
+"""Grapes in each row of the cluster, from the leaf down: six canal stacks and
+the die (#248: the 64-canal set dropped the third row of two grapes)."""
 
-DIE_GRAPE = 8
+DIE_GRAPE = 6
 """The grape (index in ``GRAPES`` order) that holds the folded action die."""
 
 COMPARTMENTS: dict[str, str] = {

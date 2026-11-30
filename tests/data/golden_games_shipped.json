@@ -3696,7 +3696,7 @@
      "2": 32,
      "3": 48,
      "4": 64,
-     "5": 80
+     "5": 64
     },
     "blends": [
      {
@@ -8969,7 +8969,7 @@
      "2": 32,
      "3": 48,
      "4": 64,
-     "5": 80
+     "5": 64
     },
     "blends": [
      {
@@ -12199,7 +12199,7 @@
      "2": 32,
      "3": 48,
      "4": 64,
-     "5": 80
+     "5": 64
     },
     "blends": [
      {
@@ -12442,112 +12442,67 @@
    {
     "final": {
      "bag": [
-      "GENTLE_CURVE",
-      "STRAIGHT",
-      "STRAIGHT",
-      "STRAIGHT",
-      "SHARP_CURVE",
-      "STRAIGHT",
-      "SYMMETRIC_Y",
-      "GENTLE_CURVE",
-      "GENTLE_CURVE",
-      "SHARP_CURVE",
-      "SHARP_CURVE",
-      "STRAIGHT",
       "T_BRANCH",
-      "CLAW",
-      "GENTLE_CURVE",
-      "SHARP_CURVE",
-      "STRAIGHT",
       "STRAIGHT",
       "GENTLE_CURVE",
-      "SHARP_CURVE",
-      "STRAIGHT",
       "GENTLE_CURVE",
-      "T_BRANCH",
-      "SHARP_CURVE",
-      "STRAIGHT",
-      "STRAIGHT",
-      "STRAIGHT",
-      "STRAIGHT",
-      "STRAIGHT",
-      "CLAW",
-      "SHARP_CURVE",
+      "GENTLE_CURVE",
       "GENTLE_CURVE",
       "STRAIGHT",
-      "GENTLE_CURVE",
-      "SHARP_CURVE",
-      "CLAW",
       "STRAIGHT",
       "SYMMETRIC_Y",
       "STRAIGHT",
-      "SHARP_CURVE",
+      "T_BRANCH",
       "STRAIGHT",
+      "STRAIGHT",
+      "SHARP_CURVE",
+      "T_BRANCH",
+      "GENTLE_CURVE",
+      "SHARP_CURVE",
+      "SHARP_CURVE",
+      "GENTLE_CURVE",
       "SYMMETRIC_Y",
       "STRAIGHT",
+      "CLAW",
+      "STRAIGHT",
       "SHARP_CURVE",
       "STRAIGHT",
       "GENTLE_CURVE",
       "STRAIGHT",
+      "STRAIGHT",
+      "CLAW",
+      "STRAIGHT",
+      "SHARP_CURVE",
+      "GENTLE_CURVE",
+      "GENTLE_CURVE",
+      "SHARP_CURVE",
+      "STRAIGHT",
+      "GENTLE_CURVE",
+      "T_BRANCH",
+      "SHARP_CURVE",
+      "SYMMETRIC_Y",
+      "STRAIGHT",
+      "STRAIGHT",
+      "GENTLE_CURVE",
       "GENTLE_CURVE",
       "STRAIGHT",
-      "T_BRANCH",
-      "STRAIGHT",
-      "GENTLE_CURVE",
-      "T_BRANCH",
-      "T_BRANCH",
       "STRAIGHT",
       "STRAIGHT",
-      "STRAIGHT",
-      "GENTLE_CURVE"
+      "SHARP_CURVE"
      ],
      "bodegas": [
       [
        [
         [
-         -5,
-         12
-        ],
-        [
-         -4,
-         11
-        ],
-        [
-         -4,
-         12
-        ]
-       ],
-       "p4"
-      ],
-      [
-       [
-        [
-         -3,
-         9
-        ],
-        [
          -2,
-         8
-        ],
-        [
-         -2,
-         9
-        ]
-       ],
-       "p3"
-      ],
-      [
-       [
-        [
-         -1,
          4
         ],
         [
          -1,
-         5
+         3
         ],
         [
-         0,
+         -1,
          4
         ]
        ],
@@ -12557,32 +12512,15 @@
        [
         [
          0,
-         2
+         1
         ],
         [
          0,
-         3
+         2
         ],
         [
          1,
-         2
-        ]
-       ],
-       "p5"
-      ],
-      [
-       [
-        [
-         2,
-         -1
-        ],
-        [
-         2,
-         0
-        ],
-        [
-         3,
-         -1
+         1
         ]
        ],
        "p1"
@@ -12594,9 +12532,9 @@
         -4,
         11
        ],
-       "kind": "STRAIGHT",
-       "owner": "p4",
-       "rotation": 2
+       "kind": "SHARP_CURVE",
+       "owner": "p5",
+       "rotation": 3
       },
       {
        "hex": [
@@ -12604,43 +12542,34 @@
         8
        ],
        "kind": "STRAIGHT",
-       "owner": "p1",
-       "rotation": 2
+       "owner": "p4",
+       "rotation": 0
       },
       {
        "hex": [
         -3,
         9
        ],
-       "kind": "STRAIGHT",
-       "owner": "p3",
-       "rotation": 2
-      },
-      {
-       "hex": [
-        -3,
-        10
-       ],
-       "kind": "GENTLE_CURVE",
+       "kind": "SHARP_CURVE",
        "owner": "p1",
        "rotation": 3
       },
       {
        "hex": [
         -3,
-        11
+        10
        ],
        "kind": "STRAIGHT",
-       "owner": "p1",
-       "rotation": 2
+       "owner": "p2",
+       "rotation": 0
       },
       {
        "hex": [
         -2,
         6
        ],
-       "kind": "STRAIGHT",
-       "owner": "p1",
+       "kind": "GENTLE_CURVE",
+       "owner": "p4",
        "rotation": 1
       },
       {
@@ -12648,9 +12577,18 @@
         -2,
         7
        ],
-       "kind": "SHARP_CURVE",
-       "owner": "p3",
-       "rotation": 2
+       "kind": "STRAIGHT",
+       "owner": "p1",
+       "rotation": 0
+      },
+      {
+       "hex": [
+        -2,
+        8
+       ],
+       "kind": "STRAIGHT",
+       "owner": "p1",
+       "rotation": 0
       },
       {
        "hex": [
@@ -12664,11 +12602,11 @@
       {
        "hex": [
         -1,
-        5
+        8
        ],
-       "kind": "SHARP_CURVE",
+       "kind": "CLAW",
        "owner": "p4",
-       "rotation": 2
+       "rotation": 1
       },
       {
        "hex": [
@@ -12676,57 +12614,21 @@
         2
        ],
        "kind": "STRAIGHT",
-       "owner": "p2",
-       "rotation": 2
+       "owner": "p1",
+       "rotation": 0
       },
       {
        "hex": [
         0,
         3
        ],
-       "kind": "CLAW",
-       "owner": "p5",
-       "rotation": 3
-      },
-      {
-       "hex": [
-        0,
-        4
-       ],
-       "kind": "GENTLE_CURVE",
-       "owner": "p2",
-       "rotation": 0
-      },
-      {
-       "hex": [
-        1,
-        1
-       ],
-       "kind": "STRAIGHT",
-       "owner": "p4",
-       "rotation": 0
-      },
-      {
-       "hex": [
-        1,
-        4
-       ],
-       "kind": "STRAIGHT",
-       "owner": "p1",
-       "rotation": 0
-      },
-      {
-       "hex": [
-        2,
-        0
-       ],
        "kind": "SHARP_CURVE",
-       "owner": "p1",
+       "owner": "p3",
        "rotation": 3
       },
       {
        "hex": [
-        2,
+        1,
         1
        ],
        "kind": "SYMMETRIC_Y",
@@ -12735,29 +12637,20 @@
       },
       {
        "hex": [
-        2,
-        4
+        1,
+        2
        ],
-       "kind": "GENTLE_CURVE",
-       "owner": "p5",
-       "rotation": 1
-      },
-      {
-       "hex": [
-        3,
-        3
-       ],
-       "kind": "GENTLE_CURVE",
+       "kind": "STRAIGHT",
        "owner": "p2",
        "rotation": 2
       }
      ],
-     "current_player": "p4",
+     "current_player": "p3",
      "end_trigger": "SCORE_TARGET",
-     "end_triggered": 9,
+     "end_triggered": 5,
      "floodgates": [
       {
-       "direction": "SE",
+       "direction": "SW",
        "hex": [
         -4,
         11
@@ -12766,35 +12659,14 @@
       {
        "direction": "W",
        "hex": [
-        0,
-        3
-       ]
-      },
-      {
-       "direction": "NW",
-       "hex": [
-        0,
-        2
-       ]
-      },
-      {
-       "direction": "W",
-       "hex": [
-        2,
-        0
-       ]
-      },
-      {
-       "direction": "E",
-       "hex": [
-        1,
-        1
+        -3,
+        8
        ]
       }
      ],
      "market": [
-      "SYMMETRIC_Y",
-      "GENTLE_CURVE",
+      "STRAIGHT",
+      "STRAIGHT",
       "STRAIGHT",
       "STRAIGHT"
      ],
@@ -12803,6 +12675,24 @@
       [
        [
         [
+         -5,
+         11
+        ],
+        [
+         -5,
+         12
+        ],
+        [
+         -4,
+         11
+        ]
+       ],
+       "p5",
+       "SYRAH"
+      ],
+      [
+       [
+        [
          -4,
          9
         ],
@@ -12815,238 +12705,22 @@
          9
         ]
        ],
-       "p3",
-       "MALBEC"
-      ],
-      [
-       [
-        [
-         -4,
-         11
-        ],
-        [
-         -3,
-         10
-        ],
-        [
-         -3,
-         11
-        ]
-       ],
-       "p4",
-       "BONARDA"
-      ],
-      [
-       [
-        [
-         -3,
-         7
-        ],
-        [
-         -3,
-         8
-        ],
-        [
-         -2,
-         7
-        ]
-       ],
-       "p3",
-       "TORRONTES"
-      ],
-      [
-       [
-        [
-         -3,
-         7
-        ],
-        [
-         -2,
-         6
-        ],
-        [
-         -2,
-         7
-        ]
-       ],
-       "p3",
-       "SYRAH"
-      ],
-      [
-       [
-        [
-         -3,
-         8
-        ],
-        [
-         -2,
-         7
-        ],
-        [
-         -2,
-         8
-        ]
-       ],
-       "p3",
-       "BONARDA"
-      ],
-      [
-       [
-        [
-         -2,
-         5
-        ],
-        [
-         -1,
-         4
-        ],
-        [
-         -1,
-         5
-        ]
-       ],
-       "p2",
-       "MALBEC"
-      ],
-      [
-       [
-        [
-         -2,
-         7
-        ],
-        [
-         -2,
-         8
-        ],
-        [
-         -1,
-         7
-        ]
-       ],
-       "p3",
-       "SYRAH"
-      ],
-      [
-       [
-        [
-         -2,
-         7
-        ],
-        [
-         -1,
-         6
-        ],
-        [
-         -1,
-         7
-        ]
-       ],
-       "p3",
-       "CABERNET_FRANC"
-      ],
-      [
-       [
-        [
-         -1,
-         2
-        ],
-        [
-         0,
-         1
-        ],
-        [
-         0,
-         2
-        ]
-       ],
-       "p2",
+       "p1",
        "CHARDONNAY"
       ],
       [
        [
         [
-         -1,
-         3
+         -4,
+         10
         ],
         [
-         -1,
-         4
+         -4,
+         11
         ],
         [
-         0,
-         3
-        ]
-       ],
-       "p5",
-       "MALBEC"
-      ],
-      [
-       [
-        [
-         -1,
-         3
-        ],
-        [
-         0,
-         2
-        ],
-        [
-         0,
-         3
-        ]
-       ],
-       "p5",
-       "TORRONTES"
-      ],
-      [
-       [
-        [
-         -1,
-         4
-        ],
-        [
-         0,
-         3
-        ],
-        [
-         0,
-         4
-        ]
-       ],
-       "p5",
-       "CABERNET_SAUVIGNON"
-      ],
-      [
-       [
-        [
-         0,
-         1
-        ],
-        [
-         1,
-         0
-        ],
-        [
-         1,
-         1
-        ]
-       ],
-       "p4",
-       "TORRONTES"
-      ],
-      [
-       [
-        [
-         0,
-         3
-        ],
-        [
-         0,
-         4
-        ],
-        [
-         1,
-         3
+         -3,
+         10
         ]
        ],
        "p5",
@@ -13055,110 +12729,254 @@
       [
        [
         [
-         0,
-         3
+         -4,
+         10
         ],
         [
-         1,
-         2
+         -3,
+         9
         ],
         [
-         1,
-         3
+         -3,
+         10
         ]
        ],
-       "p5",
-       "BONARDA"
+       "p1",
+       "TORRONTES"
       ],
       [
        [
         [
-         1,
-         0
+         -4,
+         11
         ],
         [
-         1,
-         1
+         -4,
+         12
         ],
         [
-         2,
-         0
+         -3,
+         11
         ]
        ],
-       "p1",
+       "p5",
        "CABERNET_SAUVIGNON"
       ],
       [
        [
         [
-         1,
-         4
+         -4,
+         11
         ],
         [
-         1,
-         5
+         -3,
+         10
         ],
         [
-         2,
-         4
+         -3,
+         11
         ]
        ],
        "p5",
+       "CABERNET_SAUVIGNON"
+      ],
+      [
+       [
+        [
+         -3,
+         6
+        ],
+        [
+         -3,
+         7
+        ],
+        [
+         -2,
+         6
+        ]
+       ],
+       "p4",
+       "CHARDONNAY"
+      ],
+      [
+       [
+        [
+         -3,
+         8
+        ],
+        [
+         -3,
+         9
+        ],
+        [
+         -2,
+         8
+        ]
+       ],
+       "p4",
+       "BONARDA"
+      ],
+      [
+       [
+        [
+         -3,
+         9
+        ],
+        [
+         -3,
+         10
+        ],
+        [
+         -2,
+         9
+        ]
+       ],
+       "p1",
+       "BONARDA"
+      ],
+      [
+       [
+        [
+         -3,
+         10
+        ],
+        [
+         -2,
+         9
+        ],
+        [
+         -2,
+         10
+        ]
+       ],
+       "p2",
        "MERLOT"
       ],
       [
        [
         [
-         2,
-         3
-        ],
-        [
-         2,
+         -2,
          4
         ],
         [
-         3,
+         -2,
+         5
+        ],
+        [
+         -1,
+         4
+        ]
+       ],
+       "p2",
+       "BONARDA"
+      ],
+      [
+       [
+        [
+         -1,
+         3
+        ],
+        [
+         -1,
+         4
+        ],
+        [
+         0,
          3
         ]
        ],
-       "p5",
+       "p3",
+       "MALBEC"
+      ],
+      [
+       [
+        [
+         -1,
+         4
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         4
+        ]
+       ],
+       "p3",
        "CHARDONNAY"
       ],
       [
        [
         [
-         2,
-         4
+         0,
+         1
         ],
         [
-         2,
-         5
+         1,
+         0
         ],
         [
-         3,
-         4
+         1,
+         1
         ]
        ],
-       "p5",
-       "CHARDONNAY"
+       "p4",
+       "MALBEC"
+      ],
+      [
+       [
+        [
+         0,
+         2
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         1,
+         2
+        ]
+       ],
+       "p3",
+       "SYRAH"
+      ],
+      [
+       [
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         3
+        ]
+       ],
+       "p3",
+       "CABERNET_SAUVIGNON"
       ]
      ],
      "players": [
       {
-       "dead_turns": 1,
-       "debt": 10,
+       "dead_turns": 0,
+       "debt": 0,
        "drought": 0,
        "id": "p1",
-       "lost_turns": 1,
+       "lost_turns": 0,
        "season": 0,
        "seat": 1
       },
       {
-       "dead_turns": 1,
-       "debt": 2,
+       "dead_turns": 0,
+       "debt": 0,
        "drought": 0,
        "id": "p2",
-       "lost_turns": 1,
+       "lost_turns": 0,
        "season": 0,
        "seat": 2
       },
@@ -13173,7 +12991,7 @@
       },
       {
        "dead_turns": 0,
-       "debt": 6,
+       "debt": 2,
        "drought": 0,
        "id": "p4",
        "lost_turns": 0,
@@ -13182,7 +13000,7 @@
       },
       {
        "dead_turns": 0,
-       "debt": 0,
+       "debt": 2,
        "drought": 0,
        "id": "p5",
        "lost_turns": 0,
@@ -13190,8 +13008,8 @@
        "seat": 5
       }
      ],
-     "round": 10,
-     "start_player": "p4",
+     "round": 6,
+     "start_player": "p3",
      "strip": [
       [
        [
@@ -13258,7 +13076,7 @@
        "type": "RollActionDie"
       },
       "face": "GOOD_SEASON",
-      "player": "p5",
+      "player": "p3",
       "round": 1
      },
      {
@@ -13267,12 +13085,12 @@
         0,
         3
        ],
-       "kind": "CLAW",
+       "kind": "SHARP_CURVE",
        "rotation": 3,
        "type": "PlaceCanal"
       },
       "face": null,
-      "player": "p5",
+      "player": "p3",
       "round": 1
      },
      {
@@ -13294,7 +13112,7 @@
        ]
       },
       "face": null,
-      "player": "p5",
+      "player": "p3",
       "round": 1
      },
      {
@@ -13302,7 +13120,7 @@
        "type": "RollActionDie"
       },
       "face": "RELEASE",
-      "player": "p1",
+      "player": "p4",
       "round": 1
      },
      {
@@ -13312,322 +13130,50 @@
         8
        ],
        "kind": "STRAIGHT",
-       "rotation": 2,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 1
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "FLOODGATE",
-      "player": "p2",
-      "round": 1
-     },
-     {
-      "action": {
-       "type": "DeclineFace"
-      },
-      "face": null,
-      "player": "p2",
-      "round": 1
-     },
-     {
-      "action": {
-       "hex": [
-        -1,
-        4
-       ],
-       "kind": "GENTLE_CURVE",
-       "rotation": 1,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p2",
-      "round": 1
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p3",
-      "round": 1
-     },
-     {
-      "action": {
-       "hex": [
-        -2,
-        7
-       ],
-       "kind": "SHARP_CURVE",
-       "rotation": 2,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p3",
-      "round": 1
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         -2,
-         7
-        ],
-        [
-         -1,
-         6
-        ],
-        [
-         -1,
-         7
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p3",
-      "round": 1
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p4",
-      "round": 1
-     },
-     {
-      "action": {
-       "hex": [
-        -4,
-        11
-       ],
-       "kind": "STRAIGHT",
-       "rotation": 2,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p4",
-      "round": 1
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         -4,
-         11
-        ],
-        [
-         -3,
-         10
-        ],
-        [
-         -3,
-         11
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p4",
-      "round": 1
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "FLOODGATE",
-      "player": "p1",
-      "round": 2
-     },
-     {
-      "action": {
-       "direction": "NW",
-       "hex": [
-        -4,
-        11
-       ],
-       "type": "PlaceFloodgate"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 2
-     },
-     {
-      "action": {
-       "hex": [
-        -2,
-        6
-       ],
-       "kind": "STRAIGHT",
-       "rotation": 1,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
-      "player": "p2",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p3",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         -3,
-         7
-        ],
-        [
-         -3,
-         8
-        ],
-        [
-         -2,
-         7
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p3",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         -3,
-         8
-        ],
-        [
-         -2,
-         7
-        ],
-        [
-         -2,
-         8
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p3",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
-      "player": "p4",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RELEASE",
-      "player": "p5",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "DeclineFace"
-      },
-      "face": null,
-      "player": "p5",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         0,
-         3
-        ],
-        [
-         0,
-         4
-        ],
-        [
-         1,
-         3
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p5",
-      "round": 2
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "FLOODGATE",
-      "player": "p2",
-      "round": 3
-     },
-     {
-      "action": {
-       "direction": "W",
-       "hex": [
-        -2,
-        7
-       ],
-       "type": "PlaceFloodgate"
-      },
-      "face": null,
-      "player": "p2",
-      "round": 3
-     },
-     {
-      "action": {
-       "hex": [
-        0,
-        4
-       ],
-       "kind": "GENTLE_CURVE",
        "rotation": 0,
        "type": "PlaceCanal"
       },
       "face": null,
-      "player": "p2",
-      "round": 3
+      "player": "p4",
+      "round": 1
      },
      {
       "action": {
        "type": "RollActionDie"
       },
-      "face": "RESOW",
-      "player": "p3",
-      "round": 3
+      "face": "FLOODGATE",
+      "player": "p5",
+      "round": 1
      },
      {
       "action": {
        "type": "DeclineFace"
       },
       "face": null,
-      "player": "p3",
-      "round": 3
+      "player": "p5",
+      "round": 1
+     },
+     {
+      "action": {
+       "hex": [
+        -4,
+        11
+       ],
+       "kind": "SHARP_CURVE",
+       "rotation": 3,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p5",
+      "round": 1
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "GOOD_SEASON",
+      "player": "p1",
+      "round": 1
      },
      {
       "action": {
@@ -13635,662 +13181,13 @@
         -3,
         9
        ],
-       "kind": "STRAIGHT",
-       "rotation": 2,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p3",
-      "round": 3
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RELEASE",
-      "player": "p4",
-      "round": 3
-     },
-     {
-      "action": {
-       "direction": "W",
-       "hex": [
-        -2,
-        7
-       ],
-       "type": "Release"
-      },
-      "face": null,
-      "player": "p4",
-      "round": 3
-     },
-     {
-      "action": {
-       "hex": [
-        -1,
-        5
-       ],
-       "kind": "SHARP_CURVE",
-       "rotation": 2,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p4",
-      "round": 3
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
-      "player": "p5",
-      "round": 3
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RESOW",
-      "player": "p1",
-      "round": 3
-     },
-     {
-      "action": {
-       "type": "DeclineFace"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 3
-     },
-     {
-      "action": {
-       "hex": [
-        -3,
-        10
-       ],
-       "kind": "GENTLE_CURVE",
-       "rotation": 3,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 3
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
-      "player": "p3",
-      "round": 4
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RELEASE",
-      "player": "p4",
-      "round": 4
-     },
-     {
-      "action": {
-       "direction": "NW",
-       "hex": [
-        -4,
-        11
-       ],
-       "type": "Release"
-      },
-      "face": null,
-      "player": "p4",
-      "round": 4
-     },
-     {
-      "action": {
-       "hex": [
-        1,
-        1
-       ],
-       "kind": "STRAIGHT",
-       "rotation": 0,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p4",
-      "round": 4
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p5",
-      "round": 4
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         0,
-         3
-        ],
-        [
-         1,
-         2
-        ],
-        [
-         1,
-         3
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p5",
-      "round": 4
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         -1,
-         3
-        ],
-        [
-         0,
-         2
-        ],
-        [
-         0,
-         3
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p5",
-      "round": 4
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p1",
-      "round": 4
-     },
-     {
-      "action": {
-       "hex": [
-        2,
-        0
-       ],
        "kind": "SHARP_CURVE",
        "rotation": 3,
        "type": "PlaceCanal"
       },
       "face": null,
       "player": "p1",
-      "round": 4
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         1,
-         0
-        ],
-        [
-         1,
-         1
-        ],
-        [
-         2,
-         0
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p1",
-      "round": 4
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
-      "player": "p2",
-      "round": 4
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RELEASE",
-      "player": "p4",
-      "round": 5
-     },
-     {
-      "action": {
-       "type": "Pass"
-      },
-      "face": null,
-      "player": "p4",
-      "round": 5
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
-      "player": "p5",
-      "round": 5
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "FLOODGATE",
-      "player": "p1",
-      "round": 5
-     },
-     {
-      "action": {
-       "direction": "E",
-       "hex": [
-        1,
-        1
-       ],
-       "type": "PlaceFloodgate"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 5
-     },
-     {
-      "action": {
-       "type": "BuildBodega",
-       "vertex": [
-        [
-         2,
-         -1
-        ],
-        [
-         2,
-         0
-        ],
-        [
-         3,
-         -1
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p1",
-      "round": 5
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RESOW",
-      "player": "p2",
-      "round": 5
-     },
-     {
-      "action": {
-       "type": "ResowVineyard",
-       "vertex": [
-        [
-         -1,
-         3
-        ],
-        [
-         0,
-         2
-        ],
-        [
-         0,
-         3
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p2",
-      "round": 5
-     },
-     {
-      "action": {
-       "hex": [
-        0,
-        2
-       ],
-       "kind": "STRAIGHT",
-       "rotation": 2,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p2",
-      "round": 5
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
-      "player": "p3",
-      "round": 5
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p5",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "BuildBodega",
-       "vertex": [
-        [
-         0,
-         2
-        ],
-        [
-         0,
-         3
-        ],
-        [
-         1,
-         2
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p5",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         -1,
-         4
-        ],
-        [
-         0,
-         3
-        ],
-        [
-         0,
-         4
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p5",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "FLOODGATE",
-      "player": "p1",
-      "round": 6
-     },
-     {
-      "action": {
-       "direction": "W",
-       "hex": [
-        0,
-        3
-       ],
-       "type": "PlaceFloodgate"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 6
-     },
-     {
-      "action": {
-       "hex": [
-        -3,
-        11
-       ],
-       "kind": "STRAIGHT",
-       "rotation": 2,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p2",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "BuildBodega",
-       "vertex": [
-        [
-         -1,
-         4
-        ],
-        [
-         -1,
-         5
-        ],
-        [
-         0,
-         4
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p2",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         -1,
-         2
-        ],
-        [
-         0,
-         1
-        ],
-        [
-         0,
-         2
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p2",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RESOW",
-      "player": "p3",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "ResowVineyard",
-       "vertex": [
-        [
-         -1,
-         4
-        ],
-        [
-         0,
-         3
-        ],
-        [
-         0,
-         4
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p3",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "BuildBodega",
-       "vertex": [
-        [
-         -3,
-         9
-        ],
-        [
-         -2,
-         8
-        ],
-        [
-         -2,
-         9
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p3",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RELEASE",
-      "player": "p4",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "DeclineFace"
-      },
-      "face": null,
-      "player": "p4",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         0,
-         1
-        ],
-        [
-         1,
-         0
-        ],
-        [
-         1,
-         1
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p4",
-      "round": 6
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "FLOODGATE",
-      "player": "p1",
-      "round": 7
-     },
-     {
-      "action": {
-       "direction": "W",
-       "hex": [
-        2,
-        0
-       ],
-       "type": "PlaceFloodgate"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 7
-     },
-     {
-      "action": {
-       "hex": [
-        1,
-        4
-       ],
-       "kind": "STRAIGHT",
-       "rotation": 0,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 7
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "RELEASE",
-      "player": "p2",
-      "round": 7
-     },
-     {
-      "action": {
-       "type": "DeclineFace"
-      },
-      "face": null,
-      "player": "p2",
-      "round": 7
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         -2,
-         5
-        ],
-        [
-         -1,
-         4
-        ],
-        [
-         -1,
-         5
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p2",
-      "round": 7
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p3",
-      "round": 7
+      "round": 1
      },
      {
       "action": {
@@ -14311,8 +13208,30 @@
        ]
       },
       "face": null,
-      "player": "p3",
-      "round": 7
+      "player": "p1",
+      "round": 1
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "GOOD_SEASON",
+      "player": "p2",
+      "round": 1
+     },
+     {
+      "action": {
+       "hex": [
+        -1,
+        4
+       ],
+       "kind": "GENTLE_CURVE",
+       "rotation": 1,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p2",
+      "round": 1
      },
      {
       "action": {
@@ -14320,21 +13239,21 @@
        "vertex": [
         [
          -2,
-         7
+         4
         ],
         [
          -2,
-         8
+         5
         ],
         [
          -1,
-         7
+         4
         ]
        ]
       },
       "face": null,
-      "player": "p3",
-      "round": 7
+      "player": "p2",
+      "round": 1
      },
      {
       "action": {
@@ -14342,11 +13261,11 @@
       },
       "face": "FLOODGATE",
       "player": "p4",
-      "round": 7
+      "round": 2
      },
      {
       "action": {
-       "direction": "SE",
+       "direction": "SW",
        "hex": [
         -4,
         11
@@ -14355,12 +13274,12 @@
       },
       "face": null,
       "player": "p4",
-      "round": 7
+      "round": 2
      },
      {
       "action": {
        "hex": [
-        2,
+        1,
         1
        ],
        "kind": "SYMMETRIC_Y",
@@ -14369,89 +13288,45 @@
       },
       "face": null,
       "player": "p4",
-      "round": 7
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p5",
-      "round": 7
-     },
-     {
-      "action": {
-       "hex": [
-        2,
-        4
-       ],
-       "kind": "GENTLE_CURVE",
-       "rotation": 1,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p5",
-      "round": 7
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         2,
-         4
-        ],
-        [
-         2,
-         5
-        ],
-        [
-         3,
-         4
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p5",
-      "round": 7
+      "round": 2
      },
      {
       "action": {
        "type": "RollActionDie"
       },
       "face": "DROUGHT",
-      "player": "p2",
-      "round": 8
+      "player": "p5",
+      "round": 2
      },
      {
       "action": {
        "type": "RollActionDie"
       },
-      "face": "RESOW",
-      "player": "p3",
-      "round": 8
+      "face": "GOOD_SEASON",
+      "player": "p1",
+      "round": 2
      },
      {
       "action": {
-       "type": "ResowVineyard",
+       "type": "Plant",
        "vertex": [
         [
-         2,
-         4
+         -4,
+         10
         ],
         [
-         2,
-         5
+         -3,
+         9
         ],
         [
-         3,
-         4
+         -3,
+         10
         ]
        ]
       },
       "face": null,
-      "player": "p3",
-      "round": 8
+      "player": "p1",
+      "round": 2
      },
      {
       "action": {
@@ -14459,104 +13334,92 @@
        "vertex": [
         [
          -3,
-         7
+         9
+        ],
+        [
+         -3,
+         10
         ],
         [
          -2,
-         6
-        ],
-        [
-         -2,
-         7
+         9
         ]
        ]
       },
       "face": null,
-      "player": "p3",
-      "round": 8
+      "player": "p1",
+      "round": 2
      },
      {
       "action": {
        "type": "RollActionDie"
       },
       "face": "DROUGHT",
-      "player": "p4",
-      "round": 8
+      "player": "p2",
+      "round": 2
      },
      {
       "action": {
        "type": "RollActionDie"
       },
       "face": "RELEASE",
-      "player": "p5",
-      "round": 8
+      "player": "p3",
+      "round": 2
      },
      {
       "action": {
        "type": "DeclineFace"
       },
       "face": null,
-      "player": "p5",
-      "round": 8
+      "player": "p3",
+      "round": 2
      },
      {
       "action": {
        "type": "Plant",
        "vertex": [
         [
-         2,
+         0,
+         2
+        ],
+        [
+         0,
          3
         ],
         [
-         2,
-         4
-        ],
-        [
-         3,
-         3
+         1,
+         2
         ]
        ]
       },
       "face": null,
-      "player": "p5",
-      "round": 8
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
-      "player": "p1",
-      "round": 8
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "DROUGHT",
       "player": "p3",
-      "round": 9
+      "round": 2
      },
      {
       "action": {
        "type": "RollActionDie"
       },
-      "face": "RELEASE",
-      "player": "p4",
-      "round": 9
+      "face": "FLOODGATE",
+      "player": "p5",
+      "round": 3
      },
      {
       "action": {
        "type": "DeclineFace"
       },
       "face": null,
-      "player": "p4",
-      "round": 9
+      "player": "p5",
+      "round": 3
      },
      {
       "action": {
-       "type": "BuildBodega",
+       "type": "Plant",
        "vertex": [
+        [
+         -5,
+         11
+        ],
         [
          -5,
          12
@@ -14564,16 +13427,435 @@
         [
          -4,
          11
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p5",
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "RELEASE",
+      "player": "p1",
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "DeclineFace"
+      },
+      "face": null,
+      "player": "p1",
+      "round": 3
+     },
+     {
+      "action": {
+       "hex": [
+        0,
+        2
+       ],
+       "kind": "STRAIGHT",
+       "rotation": 0,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p1",
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "DROUGHT",
+      "player": "p2",
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "RESOW",
+      "player": "p3",
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "ResowVineyard",
+       "vertex": [
+        [
+         -4,
+         9
         ],
         [
          -4,
-         12
+         10
+        ],
+        [
+         -3,
+         9
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p3",
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "Plant",
+       "vertex": [
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         4
+        ],
+        [
+         1,
+         3
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p3",
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "GOOD_SEASON",
+      "player": "p4",
+      "round": 3
+     },
+     {
+      "action": {
+       "hex": [
+        -2,
+        6
+       ],
+       "kind": "GENTLE_CURVE",
+       "rotation": 1,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p4",
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "Plant",
+       "vertex": [
+        [
+         -3,
+         8
+        ],
+        [
+         -3,
+         9
+        ],
+        [
+         -2,
+         8
         ]
        ]
       },
       "face": null,
       "player": "p4",
-      "round": 9
+      "round": 3
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "RELEASE",
+      "player": "p1",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "DeclineFace"
+      },
+      "face": null,
+      "player": "p1",
+      "round": 4
+     },
+     {
+      "action": {
+       "hex": [
+        -2,
+        8
+       ],
+       "kind": "STRAIGHT",
+       "rotation": 0,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p1",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "GOOD_SEASON",
+      "player": "p2",
+      "round": 4
+     },
+     {
+      "action": {
+       "hex": [
+        -3,
+        10
+       ],
+       "kind": "STRAIGHT",
+       "rotation": 0,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p2",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "BuildBodega",
+       "vertex": [
+        [
+         -2,
+         4
+        ],
+        [
+         -1,
+         3
+        ],
+        [
+         -1,
+         4
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p2",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "RELEASE",
+      "player": "p3",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "DeclineFace"
+      },
+      "face": null,
+      "player": "p3",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "Plant",
+       "vertex": [
+        [
+         -1,
+         4
+        ],
+        [
+         0,
+         3
+        ],
+        [
+         0,
+         4
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p3",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "RELEASE",
+      "player": "p4",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "DeclineFace"
+      },
+      "face": null,
+      "player": "p4",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "Plant",
+       "vertex": [
+        [
+         -3,
+         6
+        ],
+        [
+         -3,
+         7
+        ],
+        [
+         -2,
+         6
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p4",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "FLOODGATE",
+      "player": "p5",
+      "round": 4
+     },
+     {
+      "action": {
+       "direction": "W",
+       "hex": [
+        -3,
+        8
+       ],
+       "type": "PlaceFloodgate"
+      },
+      "face": null,
+      "player": "p5",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "Plant",
+       "vertex": [
+        [
+         -4,
+         10
+        ],
+        [
+         -4,
+         11
+        ],
+        [
+         -3,
+         10
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p5",
+      "round": 4
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "GOOD_SEASON",
+      "player": "p2",
+      "round": 5
+     },
+     {
+      "action": {
+       "hex": [
+        1,
+        2
+       ],
+       "kind": "STRAIGHT",
+       "rotation": 2,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p2",
+      "round": 5
+     },
+     {
+      "action": {
+       "type": "Plant",
+       "vertex": [
+        [
+         -3,
+         10
+        ],
+        [
+         -2,
+         9
+        ],
+        [
+         -2,
+         10
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p2",
+      "round": 5
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "DROUGHT",
+      "player": "p3",
+      "round": 5
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "GOOD_SEASON",
+      "player": "p4",
+      "round": 5
+     },
+     {
+      "action": {
+       "hex": [
+        -1,
+        8
+       ],
+       "kind": "CLAW",
+       "rotation": 1,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p4",
+      "round": 5
+     },
+     {
+      "action": {
+       "type": "Plant",
+       "vertex": [
+        [
+         0,
+         1
+        ],
+        [
+         1,
+         0
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p4",
+      "round": 5
      },
      {
       "action": {
@@ -14581,72 +13863,7 @@
       },
       "face": "GOOD_SEASON",
       "player": "p5",
-      "round": 9
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         1,
-         4
-        ],
-        [
-         1,
-         5
-        ],
-        [
-         2,
-         4
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p5",
-      "round": 9
-     },
-     {
-      "action": {
-       "type": "Plant",
-       "vertex": [
-        [
-         1,
-         5
-        ],
-        [
-         2,
-         4
-        ],
-        [
-         2,
-         5
-        ]
-       ]
-      },
-      "face": null,
-      "player": "p5",
-      "round": 9
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "FLOODGATE",
-      "player": "p1",
-      "round": 9
-     },
-     {
-      "action": {
-       "direction": "NW",
-       "hex": [
-        0,
-        2
-       ],
-       "type": "PlaceFloodgate"
-      },
-      "face": null,
-      "player": "p1",
-      "round": 9
+      "round": 5
      },
      {
       "action": {
@@ -14667,468 +13884,110 @@
        ]
       },
       "face": null,
-      "player": "p1",
-      "round": 9
-     },
-     {
-      "action": {
-       "type": "RollActionDie"
-      },
-      "face": "GOOD_SEASON",
-      "player": "p2",
-      "round": 9
-     },
-     {
-      "action": {
-       "hex": [
-        3,
-        3
-       ],
-       "kind": "GENTLE_CURVE",
-       "rotation": 2,
-       "type": "PlaceCanal"
-      },
-      "face": null,
-      "player": "p2",
-      "round": 9
+      "player": "p5",
+      "round": 5
      },
      {
       "action": {
        "type": "Plant",
        "vertex": [
         [
-         0,
-         4
+         -4,
+         11
         ],
         [
-         0,
-         5
+         -3,
+         10
         ],
         [
-         1,
-         4
+         -3,
+         11
         ]
        ]
       },
       "face": null,
-      "player": "p2",
-      "round": 9
+      "player": "p5",
+      "round": 5
+     },
+     {
+      "action": {
+       "type": "RollActionDie"
+      },
+      "face": "GOOD_SEASON",
+      "player": "p1",
+      "round": 5
+     },
+     {
+      "action": {
+       "type": "BuildBodega",
+       "vertex": [
+        [
+         0,
+         1
+        ],
+        [
+         0,
+         2
+        ],
+        [
+         1,
+         1
+        ]
+       ]
+      },
+      "face": null,
+      "player": "p1",
+      "round": 5
+     },
+     {
+      "action": {
+       "hex": [
+        -2,
+        7
+       ],
+       "kind": "STRAIGHT",
+       "rotation": 0,
+       "type": "PlaceCanal"
+      },
+      "face": null,
+      "player": "p1",
+      "round": 5
      }
     ],
     "scores": {
      "p1": {
-      "blend": 0,
-      "blends": [],
-      "bodega": 0,
-      "buildings": 0,
-      "debt": 10,
-      "drought": 0,
-      "player": "p1",
-      "season": 0,
-      "seat": 1,
-      "seat_bonus": 0,
-      "total": 3,
-      "vineyards": 13,
-      "watered": 5,
-      "watered_bodegas": [],
-      "watered_vineyards": [
-       {
-        "path": {
-         "canals": [
-          [
-           -3,
-           10
-          ],
-          [
-           -3,
-           11
-          ]
-         ],
-         "owners": [
-          "p1"
-         ]
-        },
-        "planter": "p4",
-        "points": 4,
-        "thirds": 2,
-        "varietal": "BONARDA",
-        "vertex": [
-         [
-          -4,
-          11
-         ],
-         [
-          -3,
-          10
-         ],
-         [
-          -3,
-          11
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -3,
-           8
-          ]
-         ],
-         "owners": [
-          "p1"
-         ]
-        },
-        "planter": "p3",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "TORRONTES",
-        "vertex": [
-         [
-          -3,
-          7
-         ],
-         [
-          -3,
-          8
-         ],
-         [
-          -2,
-          7
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -2,
-           6
-          ]
-         ],
-         "owners": [
-          "p1"
-         ]
-        },
-        "planter": "p3",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "SYRAH",
-        "vertex": [
-         [
-          -3,
-          7
-         ],
-         [
-          -2,
-          6
-         ],
-         [
-          -2,
-          7
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -3,
-           8
-          ]
-         ],
-         "owners": [
-          "p1"
-         ]
-        },
-        "planter": "p3",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "BONARDA",
-        "vertex": [
-         [
-          -3,
-          8
-         ],
-         [
-          -2,
-          7
-         ],
-         [
-          -2,
-          8
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           1,
-           4
-          ]
-         ],
-         "owners": [
-          "p1"
-         ]
-        },
-        "planter": "p5",
-        "points": 3,
-        "thirds": 1,
-        "varietal": "MERLOT",
-        "vertex": [
-         [
-          1,
-          4
-         ],
-         [
-          1,
-          5
-         ],
-         [
-          2,
-          4
-         ]
-        ]
-       }
-      ]
-     },
-     "p2": {
-      "blend": 4,
+      "blend": 3,
       "blends": [
-       "Malbec + Cabernet Sauvignon",
-       "Malbec + Syrah"
-      ],
-      "bodega": 0,
-      "buildings": 8,
-      "debt": 2,
-      "drought": 0,
-      "player": "p2",
-      "season": 0,
-      "seat": 2,
-      "seat_bonus": 0,
-      "total": 22,
-      "vineyards": 12,
-      "watered": 5,
-      "watered_bodegas": [
-       {
-        "builder": "p2",
-        "points": 8,
-        "thirds": 2,
-        "vertex": [
-         [
-          -1,
-          4
-         ],
-         [
-          -1,
-          5
-         ],
-         [
-          0,
-          4
-         ]
-        ]
-       }
-      ],
-      "watered_vineyards": [
-       {
-        "path": {
-         "canals": [
-          [
-           -1,
-           4
-          ]
-         ],
-         "owners": [
-          "p2"
-         ]
-        },
-        "planter": "p2",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "MALBEC",
-        "vertex": [
-         [
-          -2,
-          5
-         ],
-         [
-          -1,
-          4
-         ],
-         [
-          -1,
-          5
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -1,
-           4
-          ]
-         ],
-         "owners": [
-          "p2"
-         ]
-        },
-        "planter": "p5",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "MALBEC",
-        "vertex": [
-         [
-          -1,
-          3
-         ],
-         [
-          -1,
-          4
-         ],
-         [
-          0,
-          3
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -1,
-           4
-          ],
-          [
-           0,
-           4
-          ]
-         ],
-         "owners": [
-          "p2"
-         ]
-        },
-        "planter": "p5",
-        "points": 4,
-        "thirds": 2,
-        "varietal": "CABERNET_SAUVIGNON",
-        "vertex": [
-         [
-          -1,
-          4
-         ],
-         [
-          0,
-          3
-         ],
-         [
-          0,
-          4
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           0,
-           4
-          ]
-         ],
-         "owners": [
-          "p2"
-         ]
-        },
-        "planter": "p5",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "SYRAH",
-        "vertex": [
-         [
-          0,
-          3
-         ],
-         [
-          0,
-          4
-         ],
-         [
-          1,
-          3
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           3,
-           3
-          ]
-         ],
-         "owners": [
-          "p2"
-         ]
-        },
-        "planter": "p5",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "CHARDONNAY",
-        "vertex": [
-         [
-          2,
-          3
-         ],
-         [
-          2,
-          4
-         ],
-         [
-          3,
-          3
-         ]
-        ]
-       }
-      ]
-     },
-     "p3": {
-      "blend": 10,
-      "blends": [
-       "Malbec + Bonarda",
-       "Malbec + Syrah",
-       "Malbec + Cabernet Franc",
-       "Malbec + Torront\u00e9s"
+       "Torront\u00e9s + Chardonnay"
       ],
       "bodega": 0,
       "buildings": 4,
       "debt": 0,
       "drought": 0,
-      "player": "p3",
+      "player": "p1",
       "season": 0,
-      "seat": 3,
+      "seat": 1,
       "seat_bonus": 0,
-      "total": 27,
-      "vineyards": 13,
-      "watered": 6,
+      "total": 17,
+      "vineyards": 10,
+      "watered": 5,
       "watered_bodegas": [
        {
-        "builder": "p3",
+        "builder": "p1",
         "points": 4,
         "thirds": 1,
         "vertex": [
          [
-          -3,
-          9
+          0,
+          1
          ],
          [
-          -2,
-          8
+          0,
+          2
          ],
          [
-          -2,
-          9
+          1,
+          1
          ]
         ]
        }
@@ -15143,372 +14002,155 @@
           ]
          ],
          "owners": [
-          "p3"
-         ]
-        },
-        "planter": "p3",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "MALBEC",
-        "vertex": [
-         [
-          -4,
-          9
-         ],
-         [
-          -4,
-          10
-         ],
-         [
-          -3,
-          9
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -2,
-           7
-          ]
-         ],
-         "owners": [
-          "p3"
-         ]
-        },
-        "planter": "p3",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "TORRONTES",
-        "vertex": [
-         [
-          -3,
-          7
-         ],
-         [
-          -3,
-          8
-         ],
-         [
-          -2,
-          7
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -2,
-           7
-          ]
-         ],
-         "owners": [
-          "p3"
-         ]
-        },
-        "planter": "p3",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "SYRAH",
-        "vertex": [
-         [
-          -3,
-          7
-         ],
-         [
-          -2,
-          6
-         ],
-         [
-          -2,
-          7
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -2,
-           7
-          ]
-         ],
-         "owners": [
-          "p3"
-         ]
-        },
-        "planter": "p3",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "BONARDA",
-        "vertex": [
-         [
-          -3,
-          8
-         ],
-         [
-          -2,
-          7
-         ],
-         [
-          -2,
-          8
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -2,
-           7
-          ]
-         ],
-         "owners": [
-          "p3"
-         ]
-        },
-        "planter": "p3",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "SYRAH",
-        "vertex": [
-         [
-          -2,
-          7
-         ],
-         [
-          -2,
-          8
-         ],
-         [
-          -1,
-          7
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -2,
-           7
-          ]
-         ],
-         "owners": [
-          "p3"
-         ]
-        },
-        "planter": "p3",
-        "points": 3,
-        "thirds": 1,
-        "varietal": "CABERNET_FRANC",
-        "vertex": [
-         [
-          -2,
-          7
-         ],
-         [
-          -1,
-          6
-         ],
-         [
-          -1,
-          7
-         ]
-        ]
-       }
-      ]
-     },
-     "p4": {
-      "blend": 11,
-      "blends": [
-       "Malbec + Cabernet Sauvignon",
-       "Malbec + Bonarda",
-       "Malbec + Torront\u00e9s",
-       "Malbec + Cabernet Sauvignon + Bonarda"
-      ],
-      "bodega": 0,
-      "buildings": 8,
-      "debt": 6,
-      "drought": 0,
-      "player": "p4",
-      "season": 0,
-      "seat": 4,
-      "seat_bonus": 0,
-      "total": 21,
-      "vineyards": 8,
-      "watered": 4,
-      "watered_bodegas": [
-       {
-        "builder": "p4",
-        "points": 4,
-        "thirds": 1,
-        "vertex": [
-         [
-          -5,
-          12
-         ],
-         [
-          -4,
-          11
-         ],
-         [
-          -4,
-          12
-         ]
-        ]
-       },
-       {
-        "builder": "p2",
-        "points": 4,
-        "thirds": 1,
-        "vertex": [
-         [
-          -1,
-          4
-         ],
-         [
-          -1,
-          5
-         ],
-         [
-          0,
-          4
-         ]
-        ]
-       }
-      ],
-      "watered_vineyards": [
-       {
-        "path": {
-         "canals": [
-          [
-           -4,
-           11
-          ]
-         ],
-         "owners": [
-          "p4"
-         ]
-        },
-        "planter": "p4",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "BONARDA",
-        "vertex": [
-         [
-          -4,
-          11
-         ],
-         [
-          -3,
-          10
-         ],
-         [
-          -3,
-          11
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           -1,
-           5
-          ]
-         ],
-         "owners": [
-          "p4"
-         ]
-        },
-        "planter": "p2",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "MALBEC",
-        "vertex": [
-         [
-          -2,
-          5
-         ],
-         [
-          -1,
-          4
-         ],
-         [
-          -1,
-          5
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           1,
-           1
-          ]
-         ],
-         "owners": [
-          "p4"
-         ]
-        },
-        "planter": "p4",
-        "points": 2,
-        "thirds": 1,
-        "varietal": "TORRONTES",
-        "vertex": [
-         [
-          0,
-          1
-         ],
-         [
-          1,
-          0
-         ],
-         [
-          1,
-          1
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           1,
-           1
-          ]
-         ],
-         "owners": [
-          "p4"
+          "p1"
          ]
         },
         "planter": "p1",
         "points": 2,
         "thirds": 1,
-        "varietal": "CABERNET_SAUVIGNON",
+        "varietal": "CHARDONNAY",
         "vertex": [
          [
-          1,
-          0
+          -4,
+          9
+         ],
+         [
+          -4,
+          10
+         ],
+         [
+          -3,
+          9
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -3,
+           9
+          ]
+         ],
+         "owners": [
+          "p1"
+         ]
+        },
+        "planter": "p1",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "TORRONTES",
+        "vertex": [
+         [
+          -4,
+          10
+         ],
+         [
+          -3,
+          9
+         ],
+         [
+          -3,
+          10
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -3,
+           9
+          ]
+         ],
+         "owners": [
+          "p1"
+         ]
+        },
+        "planter": "p4",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "BONARDA",
+        "vertex": [
+         [
+          -3,
+          8
+         ],
+         [
+          -3,
+          9
+         ],
+         [
+          -2,
+          8
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -3,
+           9
+          ]
+         ],
+         "owners": [
+          "p1"
+         ]
+        },
+        "planter": "p1",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "BONARDA",
+        "vertex": [
+         [
+          -3,
+          9
+         ],
+         [
+          -3,
+          10
+         ],
+         [
+          -2,
+          9
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           0,
+           2
+          ]
+         ],
+         "owners": [
+          "p1"
+         ]
+        },
+        "planter": "p3",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "SYRAH",
+        "vertex": [
+         [
+          0,
+          2
+         ],
+         [
+          0,
+          3
          ],
          [
           1,
-          1
-         ],
-         [
-          2,
-          0
+          2
          ]
         ]
        }
       ]
      },
-     "p5": {
+     "p2": {
       "blend": 20,
       "blends": [
        "Malbec + Cabernet Sauvignon",
@@ -15523,18 +14165,299 @@
       "buildings": 4,
       "debt": 0,
       "drought": 0,
-      "player": "p5",
+      "player": "p2",
       "season": 0,
-      "seat": 5,
+      "seat": 2,
       "seat_bonus": 0,
-      "total": 41,
-      "vineyards": 17,
-      "watered": 8,
+      "total": 43,
+      "vineyards": 19,
+      "watered": 9,
       "watered_bodegas": [
        {
-        "builder": "p5",
+        "builder": "p2",
         "points": 4,
         "thirds": 1,
+        "vertex": [
+         [
+          -2,
+          4
+         ],
+         [
+          -1,
+          3
+         ],
+         [
+          -1,
+          4
+         ]
+        ]
+       }
+      ],
+      "watered_vineyards": [
+       {
+        "path": {
+         "canals": [
+          [
+           -3,
+           10
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p5",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "SYRAH",
+        "vertex": [
+         [
+          -4,
+          10
+         ],
+         [
+          -4,
+          11
+         ],
+         [
+          -3,
+          10
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -3,
+           10
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p1",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "TORRONTES",
+        "vertex": [
+         [
+          -4,
+          10
+         ],
+         [
+          -3,
+          9
+         ],
+         [
+          -3,
+          10
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -3,
+           10
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p5",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "CABERNET_SAUVIGNON",
+        "vertex": [
+         [
+          -4,
+          11
+         ],
+         [
+          -3,
+          10
+         ],
+         [
+          -3,
+          11
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -3,
+           10
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p1",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "BONARDA",
+        "vertex": [
+         [
+          -3,
+          9
+         ],
+         [
+          -3,
+          10
+         ],
+         [
+          -2,
+          9
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -3,
+           10
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p2",
+        "points": 3,
+        "thirds": 1,
+        "varietal": "MERLOT",
+        "vertex": [
+         [
+          -3,
+          10
+         ],
+         [
+          -2,
+          9
+         ],
+         [
+          -2,
+          10
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -1,
+           4
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p2",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "BONARDA",
+        "vertex": [
+         [
+          -2,
+          4
+         ],
+         [
+          -2,
+          5
+         ],
+         [
+          -1,
+          4
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -1,
+           4
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p3",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "MALBEC",
+        "vertex": [
+         [
+          -1,
+          3
+         ],
+         [
+          -1,
+          4
+         ],
+         [
+          0,
+          3
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           -1,
+           4
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p3",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "CHARDONNAY",
+        "vertex": [
+         [
+          -1,
+          4
+         ],
+         [
+          0,
+          3
+         ],
+         [
+          0,
+          4
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           1,
+           2
+          ]
+         ],
+         "owners": [
+          "p2"
+         ]
+        },
+        "planter": "p3",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "SYRAH",
         "vertex": [
          [
           0,
@@ -15550,7 +14473,26 @@
          ]
         ]
        }
+      ]
+     },
+     "p3": {
+      "blend": 4,
+      "blends": [
+       "Malbec + Cabernet Sauvignon",
+       "Malbec + Syrah"
       ],
+      "bodega": 0,
+      "buildings": 0,
+      "debt": 0,
+      "drought": 0,
+      "player": "p3",
+      "season": 0,
+      "seat": 3,
+      "seat_bonus": 0,
+      "total": 12,
+      "vineyards": 8,
+      "watered": 4,
+      "watered_bodegas": [],
       "watered_vineyards": [
        {
         "path": {
@@ -15561,10 +14503,10 @@
           ]
          ],
          "owners": [
-          "p5"
+          "p3"
          ]
         },
-        "planter": "p5",
+        "planter": "p3",
         "points": 2,
         "thirds": 1,
         "varietal": "MALBEC",
@@ -15592,25 +14534,25 @@
           ]
          ],
          "owners": [
-          "p5"
+          "p3"
          ]
         },
-        "planter": "p5",
+        "planter": "p3",
         "points": 2,
         "thirds": 1,
-        "varietal": "TORRONTES",
+        "varietal": "CHARDONNAY",
         "vertex": [
          [
           -1,
-          3
-         ],
-         [
-          0,
-          2
+          4
          ],
          [
           0,
           3
+         ],
+         [
+          0,
+          4
          ]
         ]
        },
@@ -15623,25 +14565,25 @@
           ]
          ],
          "owners": [
-          "p5"
+          "p3"
          ]
         },
-        "planter": "p5",
+        "planter": "p3",
         "points": 2,
         "thirds": 1,
-        "varietal": "CABERNET_SAUVIGNON",
+        "varietal": "SYRAH",
         "vertex": [
          [
-          -1,
-          4
+          0,
+          2
          ],
          [
           0,
           3
          ],
          [
-          0,
-          4
+          1,
+          2
          ]
         ]
        },
@@ -15651,6 +14593,155 @@
           [
            0,
            3
+          ]
+         ],
+         "owners": [
+          "p3"
+         ]
+        },
+        "planter": "p3",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "CABERNET_SAUVIGNON",
+        "vertex": [
+         [
+          0,
+          3
+         ],
+         [
+          0,
+          4
+         ],
+         [
+          1,
+          3
+         ]
+        ]
+       }
+      ]
+     },
+     "p4": {
+      "blend": 0,
+      "blends": [],
+      "bodega": 0,
+      "buildings": 4,
+      "debt": 2,
+      "drought": 0,
+      "player": "p4",
+      "season": 0,
+      "seat": 4,
+      "seat_bonus": 0,
+      "total": 6,
+      "vineyards": 4,
+      "watered": 2,
+      "watered_bodegas": [
+       {
+        "builder": "p1",
+        "points": 4,
+        "thirds": 1,
+        "vertex": [
+         [
+          0,
+          1
+         ],
+         [
+          0,
+          2
+         ],
+         [
+          1,
+          1
+         ]
+        ]
+       }
+      ],
+      "watered_vineyards": [
+       {
+        "path": {
+         "canals": [
+          [
+           -2,
+           6
+          ]
+         ],
+         "owners": [
+          "p4"
+         ]
+        },
+        "planter": "p4",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "CHARDONNAY",
+        "vertex": [
+         [
+          -3,
+          6
+         ],
+         [
+          -3,
+          7
+         ],
+         [
+          -2,
+          6
+         ]
+        ]
+       },
+       {
+        "path": {
+         "canals": [
+          [
+           1,
+           1
+          ]
+         ],
+         "owners": [
+          "p4"
+         ]
+        },
+        "planter": "p4",
+        "points": 2,
+        "thirds": 1,
+        "varietal": "MALBEC",
+        "vertex": [
+         [
+          0,
+          1
+         ],
+         [
+          1,
+          0
+         ],
+         [
+          1,
+          1
+         ]
+        ]
+       }
+      ]
+     },
+     "p5": {
+      "blend": 0,
+      "blends": [],
+      "bodega": 0,
+      "buildings": 0,
+      "debt": 2,
+      "drought": 0,
+      "player": "p5",
+      "season": 0,
+      "seat": 5,
+      "seat_bonus": 0,
+      "total": 6,
+      "vineyards": 8,
+      "watered": 4,
+      "watered_bodegas": [],
+      "watered_vineyards": [
+       {
+        "path": {
+         "canals": [
+          [
+           -4,
+           11
           ]
          ],
          "owners": [
@@ -15663,16 +14754,16 @@
         "varietal": "SYRAH",
         "vertex": [
          [
-          0,
-          3
+          -5,
+          11
          ],
          [
-          0,
-          4
+          -5,
+          12
          ],
          [
-          1,
-          3
+          -4,
+          11
          ]
         ]
        },
@@ -15680,8 +14771,8 @@
         "path": {
          "canals": [
           [
-           0,
-           3
+           -4,
+           11
           ]
          ],
          "owners": [
@@ -15691,19 +14782,19 @@
         "planter": "p5",
         "points": 2,
         "thirds": 1,
-        "varietal": "BONARDA",
+        "varietal": "SYRAH",
         "vertex": [
          [
-          0,
-          3
+          -4,
+          10
          ],
          [
-          1,
-          2
+          -4,
+          11
          ],
          [
-          1,
-          3
+          -3,
+          10
          ]
         ]
        },
@@ -15711,39 +14802,8 @@
         "path": {
          "canals": [
           [
-           2,
-           4
-          ]
-         ],
-         "owners": [
-          "p5"
-         ]
-        },
-        "planter": "p5",
-        "points": 3,
-        "thirds": 1,
-        "varietal": "MERLOT",
-        "vertex": [
-         [
-          1,
-          4
-         ],
-         [
-          1,
-          5
-         ],
-         [
-          2,
-          4
-         ]
-        ]
-       },
-       {
-        "path": {
-         "canals": [
-          [
-           2,
-           4
+           -4,
+           11
           ]
          ],
          "owners": [
@@ -15753,19 +14813,19 @@
         "planter": "p5",
         "points": 2,
         "thirds": 1,
-        "varietal": "CHARDONNAY",
+        "varietal": "CABERNET_SAUVIGNON",
         "vertex": [
          [
-          2,
-          3
+          -4,
+          11
          ],
          [
-          2,
-          4
+          -4,
+          12
          ],
          [
-          3,
-          3
+          -3,
+          11
          ]
         ]
        },
@@ -15773,8 +14833,8 @@
         "path": {
          "canals": [
           [
-           2,
-           4
+           -4,
+           11
           ]
          ],
          "owners": [
@@ -15784,19 +14844,19 @@
         "planter": "p5",
         "points": 2,
         "thirds": 1,
-        "varietal": "CHARDONNAY",
+        "varietal": "CABERNET_SAUVIGNON",
         "vertex": [
          [
-          2,
-          4
+          -4,
+          11
          ],
          [
-          2,
-          5
+          -3,
+          10
          ],
          [
-          3,
-          4
+          -3,
+          11
          ]
         ]
        }
@@ -15804,7 +14864,7 @@
      }
     },
     "winners": [
-     "p5"
+     "p2"
     ]
    }
   ],
@@ -15812,37 +14872,37 @@
   "seed": 19204,
   "simulate_game": {
    "actions_per_game": {
-    "bodega": 5.0,
+    "bodega": 2.0,
     "bribe": 0.0,
-    "canal": 18.0,
-    "decline": 8.0,
-    "die": 45.0,
-    "floodgate": 7.0,
+    "canal": 13.0,
+    "decline": 7.0,
+    "die": 25.0,
+    "floodgate": 2.0,
     "move": 0.0,
-    "pass": 1.0,
-    "plant": 22.0,
-    "release": 2.0,
-    "resow": 3.0
+    "pass": 0.0,
+    "plant": 16.0,
+    "release": 0.0,
+    "resow": 1.0
    },
    "bodega_rate": 0.0,
    "die_faces_per_game": {
-    "drought": 11.0,
-    "floodgate": 8.0,
-    "good_season": 12.0,
+    "drought": 4.0,
+    "floodgate": 4.0,
+    "good_season": 10.0,
     "move": 0.0,
-    "release": 9.0,
-    "resow": 5.0
+    "release": 6.0,
+    "resow": 1.0
    },
-   "die_use_rate": 0.8222222222222222,
+   "die_use_rate": 0.72,
    "games_with_bribe": 0.0,
    "games_with_die": 1.0,
    "games_with_floodgate": 1.0,
    "mean_total_by_position": [
-    41.0,
-    3.0,
-    22.0,
-    27.0,
-    21.0
+    12.0,
+    6.0,
+    6.0,
+    17.0,
+    43.0
    ],
    "mode": "normal",
    "n": 1,
@@ -15877,7 +14937,7 @@
      "2": 32,
      "3": 48,
      "4": 64,
-     "5": 80
+     "5": 64
     },
     "blends": [
      {
@@ -16047,8 +15107,8 @@
      "stdev": 0.0
     },
     "debt": {
-     "mean": 3.6,
-     "stdev": 3.878143885933063
+     "mean": 0.8,
+     "stdev": 0.9797958971132712
     },
     "drought": {
      "mean": 0.0,
@@ -16067,38 +15127,38 @@
      "stdev": 0.0
     },
     "total": {
-     "mean": 22.8,
-     "stdev": 12.204917041913886
+     "mean": 16.8,
+     "stdev": 13.731715115017497
     },
     "vineyards": {
-     "mean": 12.6,
-     "stdev": 2.870540018881465
+     "mean": 9.8,
+     "stdev": 4.995998398718719
     }
    },
    "seed": 19204,
    "shared_win_rate": 0.0,
    "turn_order_advantage": 4.0,
-   "turns_per_game": 111.0,
+   "turns_per_game": 66.0,
    "win_rate_bribers": null,
    "win_rate_by_policy": {
     "greedy": 0.0,
     "random": 0.0,
-    "saboteur": 1.0,
-    "score_aware": 0.0
+    "saboteur": 0.0,
+    "score_aware": 1.0
    },
    "win_rate_by_position": [
-    1.0,
-    0.0,
-    0.0,
-    0.0,
-    0.0
-   ],
-   "win_rate_by_seat": [
     0.0,
     0.0,
     0.0,
     0.0,
     1.0
+   ],
+   "win_rate_by_seat": [
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0
    ],
    "win_rate_non_bribers": 0.2,
    "winner_varietal_rate": {
@@ -16112,7 +15172,7 @@
     "torrontes": 1.0
    },
    "winning_score": {
-    "mean": 41.0,
+    "mean": 43.0,
     "stdev": 0.0
    }
   }

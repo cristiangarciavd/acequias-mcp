@@ -92,11 +92,11 @@ def test_set_entries_hold_the_5_player_set():
     count = Counter()
     for e in pb.set_entries():
         count[e["piece"]["type"]] += e["count"]
-    assert count["canal"] == 80
-    assert count["owner_token"] == 28 * 5
+    assert count["canal"] == 64
+    assert count["owner_token"] == 22 * 5
     assert count["bodega_token"] == 5
-    assert count["floodgate"] == 20
-    assert count["debt_token"] == 48
+    assert count["floodgate"] == 14
+    assert count["debt_token"] == 35
     assert count["vineyard_cluster"] == 20
     assert count["roulette_wedge"] == 14
     assert count["river_segment"] == count["river_inlay"] == 4

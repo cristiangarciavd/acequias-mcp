@@ -13,6 +13,8 @@ from acequias.config import (
     NORMAL_V3,
     RULES_V2,
     RULES_V3,
+    V3_BAG_MAX,
+    V3_BAG_PER_PLAYER,
     BodegaPlacement,
     BoardShape,
     EndCondition,
@@ -74,7 +76,8 @@ def test_v3_presets_match_the_tuned_setup(mode):
         assert TARGET[mode][n] in levels
     river = dict(tune.V3RIVER_ROWS)["E"]  # #224: sweep v3river's row E
     row = {"vineyard_supply": SUPPLY[mode], "score_target": TARGET[mode], "max_spins": tune.V3END4_SPINS,
-           "river_rows": {n: river[n - 2] for n in SUPPLY[mode]}}
+           "river_rows": {n: river[n - 2] for n in SUPPLY[mode]},
+           "bag_size": {n: min(V3_BAG_PER_PLAYER * n, V3_BAG_MAX) for n in SUPPLY[mode]}}  # #248
     tuned = with_overrides(preset(mode), **{**tune.V1_OVERRIDES[mode], **tune.v3end2_base(mode), **row})
     assert tuned == RULES_V3[mode]
 
