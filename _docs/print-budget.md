@@ -76,7 +76,7 @@ The table gives the most at once in any game, the 99th percentile of games in br
 
 Other notes:
 
-- The games end on the shared vineyard supply long before the bag runs low. At 5 players at most 33 of the 80 canals ever leave the bag
+- The games end on the shared vineyard supply long before the bag runs low. At 5 players at most 33 canals ever leave the bag (80 in the set before #248, 64 now)
 - Clusters and bodegas are used in full, so cutting them would change the game
 - Floodgate use agrees with #217 (at most 9 at once in 150 games), now at 11 in 24,000
 
