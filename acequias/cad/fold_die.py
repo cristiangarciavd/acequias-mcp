@@ -1,4 +1,5 @@
-"""The foldable snap-fit action die (#202): one printed cross net of 6 tiles.
+"""The foldable action die (#202): one printed cross net of 6 tiles, held shut
+by interleaving posts (#233).
 
 The die is a hollow rounded cube cut into 6 identical tiles along the
 diagonal (mitre) planes, so each tile is a square plate with a curved outer
@@ -6,12 +7,13 @@ face (a section of the rounded cube) and 45 degree edges. The net prints as
 one piece, outer faces down: the bottom tile in the middle, the four side
 tiles around it, and the top tile beyond the ``+x`` tile. Thin fold bridges
 (``bridge_thickness``, 2-3 layers) join the tiles along the 5 fold lines;
-you fold it once along them and the snap features click the cube shut:
+you fold it once along them and these features close the cube:
 
 - an edge ball and an edge socket on every 45 degree edge, placed so that
   every ball meets the socket of the neighboring tile (each tile carries
   the same pattern turned by 90 degrees per edge, so all tiles are
-  identical); the socket is ``snap_clearance`` wider than the ball
+  identical); the socket is ``snap_clearance`` wider than the ball, so
+  the balls only locate the edges; the posts below hold the cube shut
 - a central boss on the inner face (a square pyramid frustum) whose tip
   stops ``boss_gap`` short of the cube's center, so the 6 bosses brace each
   other and the faces cannot be pushed in

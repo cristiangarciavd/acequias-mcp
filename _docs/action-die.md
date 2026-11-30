@@ -3,7 +3,7 @@
 The Rules v3 action die has six faces. The rules for each face are in the
 [Rules v3 rules sheet](rules-v3.md#1-roll-the-action-die-mandatory); this note says what each face
 stands for in Mendoza's irrigation and wine life, and which icon is printed on it.
-The printed die is part of #113.
+The printed die is the foldable net of #202 (see [`pieces.md`](pieces.md#geometry-profile)).
 
 **Background.** Mendoza is a desert: almost all the water it uses comes from melting
 snow and glaciers in the Andes ([Irrigación, Aquabook: los ríos mendocinos][rios]).
@@ -16,7 +16,7 @@ schedule ([Ley de Aguas de Mendoza, arts. 189 bis and 225][ley]). Every irrigato
 have a regulation intake and *compuerta* and keep to their turn
 ([Irrigación, derechos y obligaciones][obligaciones]).
 
-## Floodgate - icon: a gate with a small window (or a T)
+## Floodgate - icon: a gate with a small window
 
 The *compuerta* is the sluice gate that lets water into a canal or shuts it off.
 Whoever controls the gate controls who gets water: a *tomero* or a neighbour
@@ -24,7 +24,7 @@ closing the gate at the right moment can leave someone's vineyard dry for a whol
 turn. In the game the face costs a **bribe** (debt): you pay to have the gate closed
 where it hurts a rival, or where it protects you.
 
-## Release - icon: a crossed-out gate
+## Release - icon: a small gate under an up arrow (the gate lifted out, #240)
 
 The opposite deal: you pay the bribe to have a closed *compuerta* opened again and
 taken away, so the water runs once more down the canal and to the vineyards that

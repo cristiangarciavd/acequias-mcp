@@ -1311,7 +1311,7 @@ DieNetPart = Literal["inlay", "inlays", "debossed", "prototype"]
 
 
 class ActionDieNetPieceJSON(BaseModel):
-    """The foldable action die: one cross net of 6 tiles that folds into a snap-fit cube."""
+    """The foldable action die: one cross net of 6 tiles that folds into a cube held by posts."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -1329,7 +1329,7 @@ class ActionDieNetPieceJSON(BaseModel):
     bridge_thickness: float = _length(0.4, "Thickness of the fold bridges (0.2 to 0.8)")
     fold_gap: float = _fit(0.3, "Gap between the tiles' 45 degree edges when folded (0.1 to 1)")
     snap_clearance: float = _fit(0.15, "How much wider each socket is than its ball (0.05 to 0.3)")
-    ball_diameter: float = _length(1.4, "Diameter of the edge snap balls (0.8 to 1.8)")
+    ball_diameter: float = _length(1.4, "Diameter of the edge locating balls (0.8 to 1.8)")
     boss_gap: float = _length(1.6, "Distance from the cube's center to each inner boss tip")
     post_diameter: float = _length(2.0, "Diameter of the round posts near each tile edge (1.6 to 2.4)")
     post_interference: float = _fit(

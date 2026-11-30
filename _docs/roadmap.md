@@ -17,7 +17,7 @@ It is done when:
 
 - [x] All 5 MCP tools work from Claude: `generate_board`, `calculate_score`, `simulate_game`, `generate_piece_stl`, `build_plate`
 - [x] The full rules above play end to end in the engine, in both modes, with bots
-- [ ] Turn-order advantage is at most 10% in both modes, and the tuned values are recorded here: values recorded; the 10% bound is met in 10 of 16 configurations (see Quality criteria, follow-ups #103, #104)
+- [x] Turn-order advantage is at most 10% in both modes, and the tuned values are recorded here: met by the shipped Rules v3 in all 6 configurations, at most 0.06 at 4000 games (see [Tuning results](#tuning-results)); Rules v2 met it in 10 of 16 (#103, #104)
 - [x] Every piece needed to play (terrain hexes, six canal shapes, floodgates, owner tokens, grape clusters, debt tokens) is generated as a closed STL and laid out on A1 plates as 3MF
 - [x] The first test print passes its fit check (#34)
 - [x] CI runs the whole suite on every pull request (#44)
@@ -41,13 +41,24 @@ MVP pieces are plain and functional; the decorative layer below comes after the 
 
 - [x] Each tool has unit tests with pytest
 - [x] Every generated board has at least one reachable vineyard per player
-- [ ] Turn-order advantage is at most 10%, in Normal and in Flash separately: with the shipped Rules v2 and `score_aware` bots, met at Normal 2–4p and Flash 2–3p; Normal 5p is 0.114 ± 0.049, accepted by the owner as within the margin (#103). Flash is limited to 2–3 players because 4–5p failed (follow-up #104)
-- [ ] A Normal game takes about 45–60 min and a Flash game 10–20 min, estimated at 1 minute per turn: met at every player count except 2-player Normal, which takes about 20 min by the owner's choice (more rounds would only add passes)
+- [x] Turn-order advantage is at most 10%, in Normal and in Flash separately: the shipped Rules v3 is at most 0.06 in every count at 4000 games (Normal 2–5p, Flash 2–3p; [results](tuning-results.md#rules-v3-final-balance-at-4000-games-2026-11-29-and-2026-11-30)). Before it, with Rules v2 and `score_aware` bots, met at Normal 2–4p and Flash 2–3p; Normal 5p is 0.114 ± 0.049, accepted by the owner as within the margin (#103). Flash is limited to 2–3 players because 4–5p failed (follow-up #104)
+- [ ] A Normal game takes about 45–60 min and a Flash game 10–20 min, estimated at 1 minute per turn: met by Rules v2 at every player count except 2-player Normal, which takes about 20 min by the owner's choice (more rounds would only add passes). Rules v3 is tuned to the turn targets of #181 instead (`V3END2_TURN_TARGETS`), and every count meets them: about 17 / 20 / 28 / 28 min for Normal 2–5p and 11 / 17 min for Flash 2–3p at 35 s per turn
 - [x] Each STL is a closed solid and fits with the other pieces
 
 ## Tuning results
 
-The shipped values (Rules v2) were tuned in #103 with `scripts/tune.py`, on top of the rounds and board of #20; the full report, with the method, every sweep, and the owner's decisions, is [`_docs/tuning-results.md`](tuning-results.md). The owner approved candidate B (phases C to F): the constructive die at cost 1, a season roll every 3 rounds (Normal) or 2 (Flash) that applies only season faces, scale 3 with rare +1, multiple bodegas, and Normal's board at 18 hexes per player. Final validation (phase D re-run), seed 103002, 2,000 / 3,200 / 4,800 / 6,400 games for 2 / 3 / 4 / 5 players with `score_aware` and `greedy` (95% margin at most ±0.05), 500 with `lookahead` (±0.09 / 0.12 / 0.15 / 0.18):
+The shipped game is Rules v3 (#149, shipped in #192); its values were tuned from #160 to #224 and are listed in [Rules v3 in the engine](architecture.md#rules-v3-in-the-engine) (Presets). Final balance, sweep `v3held`, `score_aware`, 4000 games per count, seed 213001, on the set trimmed in #248 ([full table](tuning-results.md#rules-v3-final-balance-at-4000-games-2026-11-29-and-2026-11-30)):
+
+| Mode | Players | Advantage ± 95% | Turns |
+| --- | --- | --- | --- |
+| Normal | 2 | 0.022 ± 0.031 | 29.1 |
+| Normal | 3 | 0.012 ± 0.044 | 34.8 |
+| Normal | 4 | 0.046 ± 0.054 | 47.2 |
+| Normal | 5 | 0.059 ± 0.062 | 47.8 |
+| Flash | 2 | 0.025 ± 0.031 | 19.0 |
+| Flash | 3 | 0.023 ± 0.044 | 29.3 |
+
+The Rules v2 values were tuned in #103 with `scripts/tune.py`, on top of the rounds and board of #20; the full report, with the method, every sweep, and the owner's decisions, is [`_docs/tuning-results.md`](tuning-results.md). The owner approved candidate B (phases C to F): the constructive die at cost 1, a season roll every 3 rounds (Normal) or 2 (Flash) that applies only season faces, scale 3 with rare +1, multiple bodegas, and Normal's board at 18 hexes per player. Final validation (phase D re-run), seed 103002, 2,000 / 3,200 / 4,800 / 6,400 games for 2 / 3 / 4 / 5 players with `score_aware` and `greedy` (95% margin at most ±0.05), 500 with `lookahead` (±0.09 / 0.12 / 0.15 / 0.18):
 
 | Mode | Players | Advantage (score_aware / greedy / lookahead) |
 | --- | --- | --- |
@@ -85,7 +96,7 @@ Rules v3: `scripts/tune.py --sweep strip` (river hexes per segment x bag size) `
 
 ## Open questions
 
-Provisional defaults let work start; the simulation (or CAD, for physical values) settles them. The game values were settled in #20 and, for Rules v2, in #103 ([results](#tuning-results)).
+Provisional defaults let work start; the simulation (or CAD, for physical values) settles them. The game values were settled in #20 and, for Rules v2, in #103 ([results](#tuning-results)); the list below is those Rules v1 / v2 answers. The Rules v3 values (river rows, bag, supply, score targets, bribe, cortes, bodega) were settled from #160 to #224 and are in [Rules v3 in the engine](architecture.md#rules-v3-in-the-engine); the printed set sizes in #217 and #248 ([print budget](print-budget.md)).
 
 - [x] Normal rounds: 10 / 15 / 12 / 10 for 2 / 3 / 4 / 5 players (#20)
 - [x] Flash rounds: 6 / 6 for 2 / 3 players; Flash is for 2 or 3 players only (#20, #103)
