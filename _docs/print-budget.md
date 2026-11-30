@@ -29,6 +29,8 @@ Calibration against the owner's real prints:
 | Print 3, plate A: 3 die nets, 2 prototypes (sets `detail`) | 23.7 g, ~91 min | 22 g, 1 h 26 min | +8% g, +6% time |
 | Test print 1, plate 3: 8 owner tokens, 2 grape clusters (sets `tiny`) | - | 2.11 g, 11 min 17 s | - |
 
+The final plates for a 200 × 200 mm bed (#254, 20 plates) come from `scripts/final_plates.py` (3MF, STL, SVG and a README with grams and time per plate, in `output/final-print/`).
+
 The grams are within about 10% of the scale. Time is rougher, about ±15%. Slice the full set to confirm both.
 
 Full 5-player set, trimmed in #248 (64 canals, 14 floodgates, 22 pegs per player, debt worth 105, a box one grape row shorter; the box within 200 × 200 mm since #250):
