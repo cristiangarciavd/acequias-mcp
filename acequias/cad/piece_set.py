@@ -9,7 +9,8 @@
   debt tokens by value (players make change freely)
 
 ``cluster_entries()``, ``player_entries(color)`` and
-``shared_entries(color)`` give those counts as
+``shared_entries(color)`` give those counts, and ``set_entries()`` every
+piece of a full 5-player set (board, roulette, die, QR plates, box), as
 ``build_plate`` entries (``{"piece": ..., "count": ..., "color": ...}``),
 pieces at their default sizes. Like ``acequias.cad.footprints`` this module
 imports no CAD, so it runs without the ``cad`` extra.
@@ -90,3 +91,38 @@ def shared_entries(color: str) -> list[dict[str, Any]]:
             for value, count in DEBT_TOKENS_IN_SET.items()
         ),
     ]
+
+
+def set_entries() -> list[dict[str, Any]]:
+    """Every piece of a full 5-player set as ``build_plate`` entries, by print color.
+
+    The canals are the 5-player bag (``bag_counts``), the river one segment per
+    player count with its light blue inlay, the die its net and its icon
+    inlays (two colors), and the box its base and lid.
+    """
+    from acequias.cad.roulette_dims import roulette_entries
+    from acequias.config import NORMAL
+    from acequias.setup import bag_counts
+
+    canals = bag_counts(NORMAL.bag_size[5], NORMAL)
+    entries: list[dict[str, Any]] = [
+        {"piece": {"type": "canal", "kind": kind.name.lower()}, "count": n, "color": "neutral"}
+        for kind, n in canals.items() if n
+    ]
+    for players in (2, 3, 4, 5):
+        entries.append({"piece": {"type": "river_segment", "players": players}, "count": 1, "color": "brown"})
+        entries.append({"piece": {"type": "river_inlay", "players": players}, "count": 1, "color": "light_blue"})
+    entries += shared_entries("neutral")
+    for k in range(1, 6):
+        entries += player_entries(f"player{k}")
+    entries += cluster_entries()
+    entries += roulette_entries()
+    entries += [
+        {"piece": {"type": "action_die_net", "part": "inlay"}, "count": 1, "color": "die"},
+        {"piece": {"type": "action_die_net", "part": "inlays"}, "count": 1, "color": "die_icons"},
+        {"piece": {"type": "qr_plate", "language": "reglas"}, "count": 1, "color": "white"},
+        {"piece": {"type": "qr_plate", "language": "rules"}, "count": 1, "color": "white"},
+        {"piece": {"type": "box_base"}, "count": 1, "color": "box"},
+        {"piece": {"type": "box_lid"}, "count": 1, "color": "box"},
+    ]
+    return entries

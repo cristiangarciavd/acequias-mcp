@@ -11,7 +11,9 @@ A1's 256 x 256 mm), spilling onto more plates when one is full.
   bounding box plus the gap.
 
 Pieces are grouped by color group and grid type; each plate holds one group
-only, so it prints with one filament. Coordinates are the footprint's center
+only, so it prints with one filament. ``pack_plates`` is the same with the
+circles and rectangles packed on shelves by their own sizes (the final
+plates, #254). Coordinates are the footprint's center
 in mm from the bed's front-left corner, x to the right and y to the back.
 
 This module is pure layout math: standard library only, no CAD.
@@ -286,4 +288,65 @@ def layout_plates(
                 Placement(piece.id, x, y, 0.0) for piece, (x, y) in zip(chunk, cells)
             )
             plates.append(Plate(len(plates) + 1, color, placements))
+    return plates
+
+
+def pack_plates(
+    pieces: Iterable[Piece],
+    *,
+    bed: tuple[float, float] = DEFAULT_BED,
+    margin: float = DEFAULT_MARGIN,
+    gap: float = DEFAULT_GAP,
+) -> list[Plate]:
+    """Lay ``pieces`` out like ``layout_plates``, but packed tighter.
+
+    Hexes still go on the honeycomb grid (sized to the largest hex of the
+    group). Circles and rectangles go on shelves instead of a grid of
+    equal cells: tallest (deepest) first, each piece in the first shelf of
+    the current plate with room for it, else on a new shelf behind the
+    last, else on a new plate. So a color group that mixes large and small
+    pieces (roulette wedges and clusters) does not give every small piece a
+    large cell. One color group and grid type per plate, groups in the
+    order they first appear.
+
+    Raises ``ValueError`` as ``layout_plates`` does.
+    """
+    pieces = list(pieces)
+    # Checks the arguments, the ids and that every piece fits an empty plate.
+    layout_plates(pieces, bed=bed, margin=margin, gap=gap)
+    room_w, room_d = bed[0] - 2 * margin, bed[1] - 2 * margin
+
+    groups: dict[tuple[str, str], list[Piece]] = {}
+    for piece in pieces:
+        kind = "hex" if isinstance(piece.footprint, HexFootprint) else "square"
+        groups.setdefault((piece.color_group, kind), []).append(piece)
+
+    plates: list[Plate] = []
+    for (color, kind), members in groups.items():
+        if kind == "hex":
+            for plate in layout_plates(members, bed=bed, margin=margin, gap=gap):
+                plates.append(Plate(len(plates) + 1, color, plate.placements))
+            continue
+        ordered = sorted(members, key=lambda p: -p.footprint.depth)
+        placements: list[Placement] = []
+        shelves: list[list[float]] = []  # [front y, depth, used width]
+        for piece in ordered:
+            w, d = piece.footprint.width, piece.footprint.depth
+            spot = None
+            for shelf in shelves:
+                x0 = shelf[2] + (gap if shelf[2] else 0.0)
+                if x0 + w <= room_w + _EPS and d <= shelf[1] + _EPS:
+                    spot, shelf[2] = (x0, shelf[0]), x0 + w
+                    break
+            if spot is None:
+                y0 = shelves[-1][0] + shelves[-1][1] + gap if shelves else 0.0
+                if y0 + d > room_d + _EPS:
+                    plates.append(Plate(len(plates) + 1, color, tuple(placements)))
+                    placements, shelves, y0 = [], [], 0.0
+                shelves.append([y0, d, w])
+                spot = (0.0, y0)
+            placements.append(
+                Placement(piece.id, margin + spot[0] + w / 2, margin + spot[1] + d / 2, 0.0)
+            )
+        plates.append(Plate(len(plates) + 1, color, tuple(placements)))
     return plates

@@ -45,6 +45,7 @@ import tune  # noqa: E402 - the runner's priority, pool, and seatings
 from acequias.game import act, game_rngs  # noqa: E402
 from acequias.model import GameState, Mode  # noqa: E402
 from acequias.sim import GameRecord, SimRules, game_seed, play_one  # noqa: E402
+from acequias.cad.piece_set import set_entries  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "output" / "print-budget"
@@ -295,37 +296,6 @@ def grams_of(volume_mm3: float, area_mm2: float, shell_mm: float = SHELL_MM,
         raise ValueError("volume and area cannot be negative")
     shell = min(volume_mm3, area_mm2 * shell_mm)
     return (shell + infill * (volume_mm3 - shell)) * density / 1000
-
-
-def set_entries() -> list[dict[str, Any]]:
-    """Every piece of a full 5-player set as ``build_plate`` entries, by print color."""
-    from acequias.cad.piece_set import cluster_entries, player_entries, shared_entries
-    from acequias.cad.roulette_dims import roulette_entries
-    from acequias.config import NORMAL
-    from acequias.setup import bag_counts
-
-    canals = bag_counts(NORMAL.bag_size[5], NORMAL)
-    entries: list[dict[str, Any]] = [
-        {"piece": {"type": "canal", "kind": kind.name.lower()}, "count": n, "color": "neutral"}
-        for kind, n in canals.items() if n
-    ]
-    for players in (2, 3, 4, 5):
-        entries.append({"piece": {"type": "river_segment", "players": players}, "count": 1, "color": "brown"})
-        entries.append({"piece": {"type": "river_inlay", "players": players}, "count": 1, "color": "light_blue"})
-    entries += shared_entries("neutral")
-    for k in range(1, 6):
-        entries += player_entries(f"player{k}")
-    entries += cluster_entries()
-    entries += roulette_entries()
-    entries += [
-        {"piece": {"type": "action_die_net", "part": "inlay"}, "count": 1, "color": "die"},
-        {"piece": {"type": "action_die_net", "part": "inlays"}, "count": 1, "color": "die_icons"},
-        {"piece": {"type": "qr_plate", "language": "reglas"}, "count": 1, "color": "white"},
-        {"piece": {"type": "qr_plate", "language": "rules"}, "count": 1, "color": "white"},
-        {"piece": {"type": "box_base"}, "count": 1, "color": "box"},
-        {"piece": {"type": "box_lid"}, "count": 1, "color": "box"},
-    ]
-    return entries
 
 
 def _parse(piece: dict) -> tuple[str, Any, dict]:
