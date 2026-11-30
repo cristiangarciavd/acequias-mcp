@@ -304,7 +304,7 @@ def set_entries() -> list[dict[str, Any]]:
     from acequias.config import NORMAL
     from acequias.setup import bag_counts
 
-    canals = bag_counts(16 * 5, NORMAL)
+    canals = bag_counts(NORMAL.bag_size[5], NORMAL)
     entries: list[dict[str, Any]] = [
         {"piece": {"type": "canal", "kind": kind.name.lower()}, "count": n, "color": "neutral"}
         for kind, n in canals.items() if n

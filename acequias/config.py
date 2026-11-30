@@ -1156,6 +1156,9 @@ roulette, the action die with its mandatory bribe, and the round count end."""
 
 V3_BAG_PER_PLAYER = 16
 """Rules v3 bag: pieces per player (#160)."""
+V3_BAG_MAX = 64
+"""Rules v3 bag: at most this many pieces, so 5 players get 64, not 80 (#248: the most a
+simulated game drew was 45)."""
 V3_BRIBE: Mapping[Mode, int] = MappingProxyType({Mode.NORMAL: 2, Mode.FLASH: 1})
 """Rules v3 bribe (``action_die_cost``, optional floodgate faces; #168)."""
 V3_MAX_SPINS = 3
@@ -1192,7 +1195,7 @@ def _v3(p: Preset) -> Preset:
         board_shape=BoardShape.RIVER_STRIP,
         river_hexes_per_segment=RIVER_HEXES_PER_SEGMENT,
         river_rows={n: V3_RIVER_ROWS[n] for n in p.player_counts},
-        bag_size={n: V3_BAG_PER_PLAYER * n for n in p.player_counts},
+        bag_size={n: min(V3_BAG_PER_PLAYER * n, V3_BAG_MAX) for n in p.player_counts},
         varietal_points=V3_POINTS,
         roulette=V3_ROULETTE_SECTORS,
         action_die=V3_DIE_FACES,

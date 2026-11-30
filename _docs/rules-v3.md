@@ -20,15 +20,15 @@ the most points when the game ends.
 | Component | Detail |
 | --- | --- |
 | River strip | A short chain of river hexes along the west side of the table. The rest of the table is open: no stones, no printed vineyards |
-| Canal pieces (neutral) | Six shapes: straight, gentle curve, sharp curve, symmetric Y, T branch, claw. The bag mix is about 44% straight, 22% gentle curve, 17% sharp curve, 6% Y, 6% T, 5% claw |
-| Owner tokens | One on each canal you place, in your color |
+| Canal pieces (neutral) | Six shapes: straight, gentle curve, sharp curve, symmetric Y, T branch, claw. The bag mix is about 44% straight, 22% gentle curve, 17% sharp curve, 6% Y, 6% T, 5% claw. A set holds 64 |
+| Owner tokens | One on each canal you place, in your color. A set holds 22 per player, spares included |
 | Vineyards | Grape clusters colored by varietal family (violet, red or fluorescent green, with the varietal's initials), taken from the shared vineyard supply and planted on hex corners, with your owner peg on top (see [Planting](#planting)) |
-| Floodgates | Small gates that close one opening of a canal; they come only from the action die. A set holds 20, spares included |
+| Floodgates | Small gates that close one opening of a canal; they come only from the action die. A set holds 14, spares included |
 | Action die | Six faces: Floodgate, Release, Resow, Move, Good season, Drought (see [The action die](#1-roll-the-action-die-mandatory) and [`action-die.md`](action-die.md)) |
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
 | Vineyard supply | Shared vineyard pieces per varietal: 2 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (14 in all), or 3 and 1 (20 in all) in Normal with 4 or 5 players |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
-| Debt tokens | Track what each player paid for bribes: 20 of value 1, 15 of 2, 8 of 5 and 5 of 10, sized by value: 10, 12, 14 and 16 mm across. Make change freely (for example five 1s for a 5) |
+| Debt tokens | Track what each player paid for bribes: 15 of value 1, 10 of 2, 6 of 5 and 4 of 10 (105 in all), sized by value: 10, 12, 14 and 16 mm across. Make change freely (for example five 1s for a 5) |
 
 There is no season die and no vineyard tiles under Rules v3.
 
@@ -41,8 +41,8 @@ There is no season die and no vineyard tiles under Rules v3.
    all). The segments have no joints: they sit on the table and meet along the hex
    outline. One river hex per row; the full 5-player strip has a slight inward bend, and
    a shorter strip is its middle part. All water comes from the river.
-2. **Bag.** Fill the bag with **16 canal pieces per player**, split by the bag mix
-   above, and shuffle it. The bag holds no floodgates.
+2. **Bag.** Fill the bag with **16 canal pieces per player**, at most 64 (so 5
+   players use 64, the whole set), split by the bag mix above, and shuffle it. The bag holds no floodgates.
 3. **Market.** Draw 4 pieces and lay them face up: the market.
 4. **Start player.** Choose a start player. The start player moves to the next seat
    every round, like the *turnos de riego* (watering turns) of Mendoza's *acequias*.

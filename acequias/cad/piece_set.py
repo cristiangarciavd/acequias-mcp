@@ -40,19 +40,20 @@ CLUSTERS_PER_VARIETAL: dict[Varietal, int] = {
 }
 """Vineyard clusters in a set, per varietal: 20 in all."""
 
-OWNER_PEGS_PER_PLAYER = 28
-"""Owner pegs per player, spares for lost pegs included."""
+OWNER_PEGS_PER_PLAYER = 22
+"""Owner pegs per player (#248): a simulated player never had more than 19 out;
+the rest are spares for lost pegs."""
 
 BODEGAS_PER_PLAYER = 1
 """Bodega tokens per player."""
 
-FLOODGATES_IN_SET = 20
-"""Floodgates in a set (#217): a 150-game simulation per player count saw at
-most 9 on the board at once; the rest are spares for lost pieces."""
+FLOODGATES_IN_SET = 14
+"""Floodgates in a set (#248): 24,000 simulated games (#226) saw at most 11 on
+the board at once; the rest are spares for lost pieces."""
 
-DEBT_TOKENS_IN_SET: dict[int, int] = {1: 20, 2: 15, 5: 8, 10: 5}
-"""Debt tokens in a set by value (#217): 140 debt in all, for a simulated
-maximum of 16 per player and 34 on the table; players make change freely."""
+DEBT_TOKENS_IN_SET: dict[int, int] = {1: 15, 2: 10, 5: 6, 10: 4}
+"""Debt tokens in a set by value (#248): 105 debt in all, for a simulated
+maximum (#226) of 20 for one player and 50 on the table; players make change freely."""
 
 DEBT_DIAMETERS: dict[int, float] = {1: 10.0, 2: 12.0, 5: 14.0, 10: 16.0}
 """Diameter in mm of a debt token by value (#225): a larger value is a larger

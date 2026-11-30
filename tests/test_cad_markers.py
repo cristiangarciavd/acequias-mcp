@@ -49,26 +49,26 @@ def test_every_varietal_has_one_of_the_three_cluster_colors():
 
 
 def test_pegs_and_bodega_per_player():
-    assert OWNER_PEGS_PER_PLAYER == 28
+    assert OWNER_PEGS_PER_PLAYER == 22
     assert BODEGAS_PER_PLAYER == 1
     entries = player_entries("blue")
     assert [(e["piece"]["type"], e["count"], e["color"]) for e in entries] == [
-        ("owner_token", 28, "blue"),
+        ("owner_token", 22, "blue"),
         ("bodega_token", 1, "blue"),
     ]
 
 
 def test_floodgates_and_debt_tokens_in_a_set():
-    assert FLOODGATES_IN_SET == 20
-    assert DEBT_TOKENS_IN_SET == {1: 20, 2: 15, 5: 8, 10: 5}
-    assert sum(v * n for v, n in DEBT_TOKENS_IN_SET.items()) == 140
+    assert FLOODGATES_IN_SET == 14
+    assert DEBT_TOKENS_IN_SET == {1: 15, 2: 10, 5: 6, 10: 4}
+    assert sum(v * n for v, n in DEBT_TOKENS_IN_SET.items()) == 105
     entries = shared_entries("neutral")
     assert [(e["piece"], e["count"], e["color"]) for e in entries] == [
-        ({"type": "floodgate"}, 20, "neutral"),
-        ({"type": "debt_token", "value": 1}, 20, "neutral"),
-        ({"type": "debt_token", "value": 2}, 15, "neutral"),
-        ({"type": "debt_token", "value": 5}, 8, "neutral"),
-        ({"type": "debt_token", "value": 10}, 5, "neutral"),
+        ({"type": "floodgate"}, 14, "neutral"),
+        ({"type": "debt_token", "value": 1}, 15, "neutral"),
+        ({"type": "debt_token", "value": 2}, 10, "neutral"),
+        ({"type": "debt_token", "value": 5}, 6, "neutral"),
+        ({"type": "debt_token", "value": 10}, 4, "neutral"),
     ]
     for entry in entries:
         PlateEntryJSON.model_validate(entry)
@@ -91,7 +91,7 @@ def test_a_full_set_lays_out_one_plate_per_color():
         "violet", "red", "fluorescent_green", "blue", "orange"
     ]
     counts = {plate.color_group: len(plate.placements) for plate in plates}
-    assert counts == {"violet": 9, "red": 5, "fluorescent_green": 6, "blue": 29, "orange": 29}
+    assert counts == {"violet": 9, "red": 5, "fluorescent_green": 6, "blue": 23, "orange": 23}
 
 
 def test_footprints_of_the_new_pieces():

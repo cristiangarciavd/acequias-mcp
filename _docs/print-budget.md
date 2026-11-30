@@ -1,6 +1,6 @@
 # Print budget
 
-Filament, print time and real use of every piece type in a full 5-player Rules v3 set, and where pieces could be cut (#226). Nothing here changes what ships: the owner decides.
+Filament, print time and real use of every piece type in a full 5-player Rules v3 set, and where pieces could be cut (#226). The owner approved trimming the set from these numbers (#248, see [Trimmed set](#trimmed-set-248)).
 
 Everything comes from `scripts/print_budget.py` (raw output in `output/print-budget/`, ignored by git):
 
@@ -17,7 +17,7 @@ Grams come from each piece's CAD solid (`build_piece` at its default sizes), not
 - The plate settings of test print 1 ([`test-print-1.md`](test-print-1.md#owner-setup)): Bambu Lab A1, 0.4 mm nozzle, PLA, 0.2 mm layers, 2 walls, 15% Grid infill, no supports
 - PLA at 1.24 g/cm³
 - A piece prints as a solid shell 0.8 mm thick over its whole surface (2 walls of ~0.42 mm, 3 bottom and ~5 top layers; at most the whole volume) and the rest at 15%: `grams = 1.24 × (shell + 0.15 × (V − shell))`, with `shell = min(V, A × 0.8 mm)`. Thin pieces (box, wedges, die, tokens) come out solid
-- Time is grams times a rate per piece class, plus 6 min of printer prep per plate (22 plates, laid out as `build_plate` does: one color per plate). `bulk` 2.0 min/g (hexes, river, roulette, box, QR), `detail` 3.6 min/g (die, clusters, bodegas, debt tokens, floodgates, pin), `tiny` 5.3 min/g (owner pegs). Each rate comes from one real plate below
+- Time is grams times a rate per piece class, plus 6 min of printer prep per plate (21 plates, 22 before #248; laid out as `build_plate` does: one color per plate). `bulk` 2.0 min/g (hexes, river, roulette, box, QR), `detail` 3.6 min/g (die, clusters, bodegas, debt tokens, floodgates, pin), `tiny` 5.3 min/g (owner pegs). Each rate comes from one real plate below
 - No purge or prime tower: the two-color pieces (river inlays, die icons, QR modules) are counted as separate single-color prints
 
 Calibration against the owner's real prints:
@@ -31,29 +31,29 @@ Calibration against the owner's real prints:
 
 The grams are within about 10% of the scale. Time is rougher, about ±15%. Slice the full set to confirm both.
 
-Full 5-player set:
+Full 5-player set, trimmed in #248 (64 canals, 14 floodgates, 22 pegs per player, debt worth 105, a box one grape row shorter):
 
 | Piece type | Count | g each | Grams | Share | Time (h) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Box base | 1 | 204.0 | 204.0 | 32.0% | 6.80 |
-| Canal hexes (35/18/13/5/5/4 by shape) | 80 | 1.96 | 157.1 | 24.7% | 5.24 |
-| Box lid | 1 | 71.4 | 71.4 | 11.2% | 2.38 |
-| River segments (base, +3, +4, +5) | 4 | 12.8 | 51.2 | 8.0% | 1.71 |
-| Roulette base | 1 | 48.7 | 48.6 | 7.6% | 1.62 |
-| Roulette wedges | 14 | 2.21 | 30.9 | 4.8% | 1.03 |
-| Vineyard clusters | 20 | 0.77 | 15.5 | 2.4% | 0.93 |
-| Debt tokens (20/15/8/5) | 48 | 0.27 | 13.0 | 2.0% | 0.78 |
-| Owner pegs (28 per player) | 140 | 0.08 | 11.2 | 1.8% | 0.99 |
-| River inlays | 4 | 2.08 | 8.3 | 1.3% | 0.28 |
+| Box base | 1 | 196.8 | 196.8 | 33.5% | 6.56 |
+| Canal hexes (28/14/11/4/4/3 by shape) | 64 | 1.96 | 125.7 | 21.4% | 4.19 |
+| Box lid | 1 | 67.5 | 67.5 | 11.5% | 2.25 |
+| River segments (base, +3, +4, +5) | 4 | 12.8 | 51.2 | 8.7% | 1.71 |
+| Roulette base | 1 | 48.7 | 48.6 | 8.3% | 1.62 |
+| Roulette wedges | 14 | 2.21 | 30.9 | 5.3% | 1.03 |
+| Vineyard clusters | 20 | 0.77 | 15.5 | 2.6% | 0.93 |
+| Debt tokens (15/10/6/4) | 35 | 0.27 | 9.5 | 1.6% | 0.57 |
+| Owner pegs (22 per player) | 110 | 0.08 | 8.8 | 1.5% | 0.78 |
+| River inlays | 4 | 2.08 | 8.3 | 1.4% | 0.28 |
 | Action die (net + icon inlays) | 2 | 3.35 | 6.7 | 1.1% | 0.40 |
 | QR plates | 2 | 3.03 | 6.1 | 1.0% | 0.20 |
-| Roulette pointer | 1 | 5.62 | 5.6 | 0.9% | 0.19 |
-| Floodgates | 20 | 0.19 | 3.7 | 0.6% | 0.22 |
+| Roulette pointer | 1 | 5.62 | 5.6 | 1.0% | 0.19 |
 | Bodegas | 5 | 0.71 | 3.6 | 0.6% | 0.21 |
-| Roulette pin | 1 | 0.30 | 0.3 | 0.0% | 0.02 |
-| **Total** | 344 | | **~640 g** | 100% | **~23 h + 2.2 h prep** |
+| Floodgates | 14 | 0.19 | 2.6 | 0.4% | 0.16 |
+| Roulette pin | 1 | 0.30 | 0.3 | 0.1% | 0.02 |
+| **Total** | 279 | | **~588 g** | 100% | **~21 h + 2.1 h prep** |
 
-The box alone is 43% of the filament, and the canals are another quarter.
+The box alone is 45% of the filament, and the canals are another fifth. Before #248 the set was 344 pieces and ~637 g (~23 h + 2.2 h prep, 22 plates): 80 canals (157.1 g), 20 floodgates, 28 pegs per player, 48 debt tokens (20/15/8/5, worth 140) and a 242.1 mm box (204.0 + 71.4 g). The trim saves ~49 g (7.7%), about 2 h and one plate.
 
 ## Real use per piece type
 
@@ -63,20 +63,20 @@ The table gives the most at once in any game, the 99th percentile of games in br
 
 | Piece type | In the set | Most in play (p99) | Worst configuration | Games over a smaller set |
 | --- | ---: | ---: | --- | --- |
-| Canals out of the bag (board + market) | 80 | 45 (29) | Normal 4p, score_aware | 1 of 24,000 over 35 or 40; none over 45 |
-| Canals on the board | 80 | 41 (25) | Normal 4p, score_aware | - |
-| Floodgates on the board | 20 | 11 (8) | Normal 4-5p | 3 over 10; none over 11 |
-| Owner pegs, one player | 28 | 19 (17) | Normal 2p, score_aware | 2 over 18; none over 19 |
-| Owner pegs, whole table | 140 | 61 (45) | Normal 4p | - |
+| Canals out of the bag (board + market) | 80 (64 since #248) | 45 (29) | Normal 4p, score_aware | 1 of 24,000 over 35 or 40; none over 45 |
+| Canals on the board | 80 (64) | 41 (25) | Normal 4p, score_aware | - |
+| Floodgates on the board | 20 (14) | 11 (8) | Normal 4-5p | 3 over 10; none over 11 |
+| Owner pegs, one player | 28 (22) | 19 (17) | Normal 2p, score_aware | 2 over 18; none over 19 |
+| Owner pegs, whole table | 140 (110) | 61 (45) | Normal 4p | - |
 | Debt, one player | - | 20 (14) | Normal 3p, mixed | 1 over 18 |
-| Debt, whole table (value) | 140 | 50 (32) | Normal 5p, mixed | 9 over 40; none over 50 |
+| Debt, whole table (value) | 140 (105) | 50 (32) | Normal 5p, mixed | 9 over 40; none over 50 |
 | Vineyard clusters | 20 | 20 (20) | Normal 4-5p (the supply) | every 4-5p game uses the full supply |
 | Clusters of one varietal | 3 | 3 | Normal 4-5p | - |
 | Bodegas | 1 per player | 1 per player | every count | on average 60 to 87% of the players build theirs |
 
 Other notes:
 
-- The games end on the shared vineyard supply long before the bag runs low. At 5 players at most 33 of the 80 canals ever leave the bag
+- The games end on the shared vineyard supply long before the bag runs low. At 5 players at most 33 canals ever leave the bag (80 in the set before #248, 64 now)
 - Clusters and bodegas are used in full, so cutting them would change the game
 - Floodgate use agrees with #217 (at most 9 at once in 150 games), now at 11 in 24,000
 
@@ -98,3 +98,12 @@ Each proposal gives the grams saved (share of the ~640 g set), the time saved, a
 Canals and river segments are kept unless the numbers show a clear excess. The canals do show one: 80 in the set against 45 at most out of the bag. The river segments are all used at 5 players, so they stay.
 
 Proposals 1 (or 1b) and 2 save 338 g (53%) with no printed box, or 136 g (21%) with the thinner box (proposal 3 does not apply). Proposals 5 to 7 save little filament (11 g in all), but they shorten the fiddly small-piece plates and the sorting, and leave less to lose. If the counts are cut, keep a spare or two of each.
+
+## Trimmed set (#248)
+
+The owner approved: **64 canals** (the bag is 16 per player, at most 64, so only 5 players change), **14 floodgates**, **22 owner pegs per player**, debt tokens **15 × 1, 10 × 2, 6 × 5, 4 × 10** (worth 105). The box drops its third row of grapes (6 canal stacks and the die): base 233.2 mm square (242.1 before), lid 236.0; the depth stays 51 mm, set by the river stack and the roulette over it.
+
+Checks on the trimmed set (raw output in `output/tuning-248/` and `output/print-budget-248/`):
+
+- Balance, `tune.py --sweep v3held --games 4000`, score_aware: advantage Normal 2p 0.022, 3p 0.012, 4p 0.046, 5p 0.059; Flash 2p 0.025, 3p 0.023. All at or under 0.10, and every length passes
+- Usage, `print_budget.py --usage` (2000 games per configuration, 24,000 in all, seed 226): at most 45 canals out of the bag (32 at 5 players) of 64, 11 floodgates of 14, 19 pegs for one player of 22, 48 debt on the table of 105 (20 for one player). No piece type runs out in any game
