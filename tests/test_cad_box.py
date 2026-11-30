@@ -24,12 +24,22 @@ from acequias.cad.box_dims import (
     DEFAULT_WALL,
     DEFAULT_WELL_CLEARANCE,
     DIE_GRAPE,
+    LEAF_STROKE,
     MIN_WALL,
     PLAYERS,
+    QR_SPOT_RIM,
     RIVER_PLAY,
     RIVER_SEGMENT_HEIGHT,
     RIVER_SEGMENTS,
+    SIDE_VEIN_WIDTH,
+    TITLE,
+    TITLE_SIZE,
+    TITLE_Y,
+    VEIN_WIDTH,
     box_layout,
+    leaf_outline,
+    leaf_petiole,
+    leaf_veins,
     lid_size,
     per_stack,
     stacks_needed,
@@ -281,14 +291,61 @@ def test_lid_skirt_is_never_thinner_than_the_thinnest_wall():
     assert DEFAULT_TOP - DEFAULT_ENGRAVE_DEPTH >= MIN_WALL - 1e-9
 
 
+def test_the_leaf_strokes_are_at_least_the_thinnest_wall():
+    assert min(LEAF_STROKE, VEIN_WIDTH, SIDE_VEIN_WIDTH) >= MIN_WALL
+    assert {width for _, _, width in (*leaf_veins(), leaf_petiole())} <= {VEIN_WIDTH, SIDE_VEIN_WIDTH}
+    assert len(leaf_veins()) == 5 * 5  # a main vein per lobe, two pairs of side veins each
+
+
+def _leaf_box() -> tuple[float, float, float, float]:
+    """The leaf's ``(x0, y0, x1, y1)`` on the lid, strokes included."""
+    points = [*leaf_outline(), *leaf_petiole()[:2]]
+    grow = max(LEAF_STROKE, VEIN_WIDTH) / 2
+    xs, ys = [x for x, _ in points], [y for _, y in points]
+    return min(xs) - grow, min(ys) - grow, max(xs) + grow, max(ys) + grow
+
+
 @cad
-def test_lid_engraves_the_title_on_top(lid):
+def test_the_leaf_and_the_title_do_not_overlap_and_stay_on_the_top():
+    from build123d import Compound
+
+    from acequias.cad.text import text_faces
+
+    title = Compound(text_faces(TITLE, TITLE_SIZE)).bounding_box()
+    x0, y0, x1, y1 = _leaf_box()
+    assert y0 > TITLE_Y + title.max.Y + 5  # 5 mm between the petiole and the title
+    width, depth = box_layout().size  # inside the skirt, a margin of 5 mm
+    for x, y in ((x0, y0), (x1, y1), (title.min.X, TITLE_Y + title.min.Y),
+                 (title.max.X, TITLE_Y + title.max.Y)):
+        assert abs(x) < width / 2 - 5 and abs(y) < depth / 2 - 5
+
+
+@cad
+def test_lid_engraves_the_leaf_and_the_title_on_top(lid):
     # Printed top down: the engraving is in the face on the bed.
     from build123d import Axis
 
+    from acequias.cad.box import lid_engraving
+    from acequias.cad.text import text_faces
+
     bottom = lid.faces().filter_by(Axis.Z).sort_by(Axis.Z)
     engraved = [f for f in bottom if f.center().Z == pytest.approx(DEFAULT_ENGRAVE_DEPTH, abs=1e-3)]
-    assert len(engraved) >= len("ACEQUIAS")
+    assert len(engraved) == len(lid_engraving().faces()) >= len(TITLE) + 1
+    title = sum(face.area for face in text_faces(TITLE, TITLE_SIZE))
+    assert sum(f.area for f in engraved) == pytest.approx(lid_engraving().area, rel=1e-3)
+    assert lid_engraving().area > 2 * title  # the leaf, not just the title
+
+
+@cad
+def test_the_qr_frames_are_whole_under_the_engraving(lid):
+    # The engraving leaves MIN_WALL of top, so the frames inside keep their full rim.
+    from build123d import Axis
+
+    from acequias.cad.box import _qr_frames
+
+    rim = [f for f in lid.faces().filter_by(Axis.Z)
+           if f.center().Z == pytest.approx(DEFAULT_TOP + QR_SPOT_RIM, abs=1e-3)]
+    assert sum(f.area for f in rim) == pytest.approx(_qr_frames(box_layout()).area, rel=1e-6)
 
 
 @cad
