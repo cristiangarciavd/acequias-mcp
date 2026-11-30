@@ -144,3 +144,77 @@ def test_plate_svg_draws_every_piece(plan):
         root = ET.fromstring(fp.plate_svg(plate, footprints, by_id))
         shapes = [e for e in root if e.tag.split("}")[-1] in ("polygon", "circle", "rect")]
         assert len(shapes) == len(plate.placements) + 2  # the bed and its margin
+
+
+def read_bambu_project(path):
+    """The plates of a Bambu Studio project 3MF as ``[(name, {object name: [(slot, part
+    name)]}, {object name: (x, y)})]``, and its filament colors (slot n is the n-th)."""
+    with zipfile.ZipFile(path) as archive:
+        settings = ET.fromstring(archive.read("Metadata/model_settings.config"))
+        model = ET.fromstring(archive.read("3D/3dmodel.model"))
+        colors = fp.json.loads(archive.read("Metadata/project_settings.config"))["filament_colour"]
+        mesh_file = archive.read("3D/Objects/acequias-full-set.model")
+    ns = {"m": fp.CORE_NS, "p": fp.PROD_NS}
+    meshes = {o.get("id") for o in ET.fromstring(mesh_file).findall("m:resources/m:object", ns)}
+    meta = lambda e, key: e.find(f"metadata[@key='{key}']").get("value")  # noqa: E731
+    items = {i.get("objectid"): [float(v) for v in i.get("transform").split()[9:11]]
+             for i in model.findall("m:build/m:item", ns)}
+    for obj in model.findall("m:resources/m:object", ns):
+        for comp in obj.findall("m:components/m:component", ns):
+            assert comp.get(f"{{{fp.PROD_NS}}}path") == "/3D/Objects/acequias-full-set.model"
+            assert comp.get("objectid") in meshes
+    objects = {o.get("id"): o for o in settings.findall("object")}
+    plates = []
+    for plate in settings.findall("plate"):
+        parts, where = {}, {}
+        for inst in plate.findall("model_instance"):
+            obj = objects[meta(inst, "object_id")]
+            name = meta(obj, "name")
+            parts[name] = [(int(meta(p, "extruder")), meta(p, "name")) for p in obj.findall("part")]
+            assert int(meta(obj, "extruder")) == parts[name][0][0]
+            where[name] = items[obj.get("id")]
+        plates.append((meta(plate, "plater_name"), parts, where))
+    return plates, colors
+
+
+def test_bambu_project_holds_every_plate_on_its_filament(plan, tmp_path):
+    pieces, by_id, plates = plan
+    project = fp.project_plates(plates, by_id)
+    meshes = {k: TETRA for _, objects in project for _, parts, _ in objects for _, k, _ in parts}
+    path = tmp_path / "set.3mf"
+    fp.write_bambu_project(path, project, meshes, list(fp.FILAMENT_COLORS.values()))
+    got, colors = read_bambu_project(path)
+
+    assert colors == list(fp.FILAMENT_COLORS.values())
+    assert len(set(colors)) == len(colors) == 16
+    assert colors[fp.filament_slot("black") - 1] == "#000000"
+    assert colors[fp.filament_slot("white") - 1] == "#FFFFFF"
+    assert len(got) == len(plates) == 20
+    for plate, (name, parts, where) in zip(plates, got):
+        assert name == fp.plate_name(plate)
+        assert list(parts) == [p.piece_id for p in plate.placements]
+        ox, oy = fp.plate_origin(plate.number - 1, 20)
+        for p in plate.placements:
+            slots = parts[p.piece_id]
+            if by_id[p.piece_id]["type"] == "qr_plate":
+                assert [n for _, n in slots] == [
+                    f"{p.piece_id} base", f"{p.piece_id} modules"]
+                assert [colors[s - 1] for s, _ in slots] == ["#FFFFFF", "#000000"]
+            else:
+                assert slots == [(fp.filament_slot(plate.color_group), p.piece_id)]
+                assert colors[slots[0][0] - 1] == fp.FILAMENT_COLORS[plate.color_group]
+            x, y = where[p.piece_id]
+            assert x == pytest.approx(ox + fp.BED_OFFSET[0] + p.x, abs=1e-3)
+            assert y == pytest.approx(oy + fp.BED_OFFSET[1] + p.y, abs=1e-3)
+            # Inside that plate's A1 bed, in Bambu Studio's plate grid.
+            assert ox <= x <= ox + fp.PRINTER_BED[0] and oy <= y <= oy + fp.PRINTER_BED[1]
+
+
+def test_bambu_plate_grid():
+    # Bambu Studio: about sqrt(n) columns, rounded up; a bed and a fifth apart.
+    stride = 256 * 1.2
+    assert fp.plate_origin(0, 4) == (0, 0)
+    assert fp.plate_origin(2, 4) == (0, pytest.approx(-stride))
+    assert fp.plate_origin(4, 20) == (pytest.approx(4 * stride), 0)
+    assert fp.plate_origin(5, 20) == (0, pytest.approx(-stride))
+    assert fp.plate_origin(19, 20) == (pytest.approx(4 * stride), pytest.approx(-3 * stride))
