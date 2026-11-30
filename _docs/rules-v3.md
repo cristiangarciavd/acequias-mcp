@@ -43,8 +43,12 @@ There is no season die and no vineyard tiles under Rules v3.
    a shorter strip is its middle part. All water comes from the river.
 2. **Bag.** Fill the bag with **16 canal pieces per player**, at most 64 (so 5
    players use 64, the whole set), split by the bag mix above, and shuffle it. The bag holds no floodgates.
-3. **Market.** Draw 4 pieces and lay them face up: the market.
-4. **Start player.** Choose a start player. The start player moves to the next seat
+3. **Vineyard supply.** Build the shared supply (see [Components](#components)): 14
+   vineyard pieces, or 20 in Normal with 4 or 5 players.
+4. **Market.** Draw 4 pieces and lay them face up: the market.
+5. **Players.** Each player takes their owner tokens and their bodega token. The
+   floodgates, the debt tokens, the roulette and the die go in the middle.
+6. **Start player.** Choose a start player. The start player moves to the next seat
    every round, like the *turnos de riego* (watering turns) of Mendoza's *acequias*.
 
 ## Turn

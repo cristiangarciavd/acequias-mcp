@@ -1576,3 +1576,20 @@ Sweep `v3held` on the shipped presets with river E (`river_rows` 5 / 8 / 10 / 12
 | Flash | 3 | 0.025 ± 0.124 | pass | 11 x 20 |
 
 Every count is at most 0.10 or within margin, so river E ships.
+
+Confirmation at 1000 games (same sweep and seed, Normal only, `uv run python scripts/tune.py --sweep v3held --games 1000`, raw output `output/tuning-224/v3held-E-normal.md`): Normal 2p 0.007 ± 0.062, 3p 0.047 ± 0.088, 4p 0.056 ± 0.107, 5p 0.052 ± 0.124, all pass, every length passes (28.9 / 34.9 / 47.2 / 47.5 turns).
+
+## Rules v3 final balance at 4000 games (2026-11-29 and 2026-11-30)
+
+Sweep `v3held` on the shipped presets, `score_aware`, 4000 games per row, seed 213001: `uv run python scripts/tune.py --sweep v3held --games 4000`. The first run (night of 2026-11-29, raw output `output/tuning-night-1129/summary.md`) is the river E presets of #224; the second (2026-11-30, `output/tuning-248/summary.md`) is the set trimmed in #248, where the bag holds at most 64 canals, so it differs only at 5 players.
+
+| Mode | Players | Advantage ± 95%, #224 | Advantage ± 95%, #248 | Winning score (#248) | Turns (#248) | Minutes @ 35 s |
+| --- | --- | --- | --- | --- | --- | --- |
+| Normal | 2 | 0.022 ± 0.031 | 0.022 ± 0.031 | 37.89 | 29.1 | 17 |
+| Normal | 3 | 0.012 ± 0.044 | 0.012 ± 0.044 | 29.44 | 34.8 | 20 |
+| Normal | 4 | 0.046 ± 0.054 | 0.046 ± 0.054 | 32.54 | 47.2 | 28 |
+| Normal | 5 | 0.055 ± 0.062 | 0.059 ± 0.062 | 29.96 | 47.8 | 28 |
+| Flash | 2 | 0.025 ± 0.031 | 0.025 ± 0.031 | 30.41 | 19.0 | 11 |
+| Flash | 3 | 0.023 ± 0.044 | 0.023 ± 0.044 | 30.27 | 29.3 | 17 |
+
+Every count is at most 0.06 and passes the 0.10 bound outright (not only within margin), and every length passes. Bodega rate 0.72 to 0.81. This settles the turn-order criterion for the shipped game.
