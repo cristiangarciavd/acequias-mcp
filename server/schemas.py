@@ -1456,18 +1456,18 @@ class BoxBasePieceJSON(BaseModel):
     type: Literal["box_base"] = Field(description='Piece type: "box_base".')
     wall: float = _box_wall()
     floor: float = _length(1.2, "Thickness of the floor (0.8 to 3)")
-    depth: float = _length(41.0, "Height of the walls over the floor (30 to 60)")
+    depth: float = _length(51.0, "Height of the walls over the floor (30 to 60)")
     pocket_clearance: float = _box_pocket_clearance()
     well_clearance: float = _box_well_clearance()
     river_length: float = Field(
-        132.0, ge=60, le=160,
+        130.0, ge=60, le=160,
         description=(
-            "Length of the river pocket in the well, in mm, 60 to 160 (the river segments "
-            "are not designed yet: 5 segments of about 130 x 60 x 4 mm, stacked)."
+            "Length of the river pocket in the well, in mm, 60 to 160 (the 4 printed river "
+            "segments stacked, up to 128 x 83.1 x 8.5 mm each)."
         ),
     )
-    river_width: float = _length(62.0, "Width of the river pocket (at most its length)")
-    river_height: float = _length(21.0, "Height of the river pocket's walls; the roulette rests on them")
+    river_width: float = _length(85.2, "Width of the river pocket (at most its length)")
+    river_height: float = _length(35.0, "Height of the river pocket's walls; the roulette rests on them")
 
 
 class BoxLidPieceJSON(BaseModel):

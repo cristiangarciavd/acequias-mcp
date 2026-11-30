@@ -18,10 +18,11 @@ and the leaf's tip at ``TIP_ANGLE`` degrees (counterclockwise from ``+x``); the
 cluster hangs the other way. ``box_layout(...)`` places it all and gives the
 bounding box, which ``acequias.cad.footprints`` and the bed check read.
 
-The river segments are not designed yet (#150): ``DEFAULT_RIVER_LENGTH``,
-``DEFAULT_RIVER_WIDTH`` and ``DEFAULT_RIVER_HEIGHT`` reserve a pocket from a
-5-player estimate (``RIVER_SEGMENT_ESTIMATE`` x ``RIVER_SEGMENTS``, stacked),
-and are parameters of the base, so the pocket follows the real segments.
+The river pocket (``DEFAULT_RIVER_LENGTH``, ``DEFAULT_RIVER_WIDTH``,
+``DEFAULT_RIVER_HEIGHT``) holds the four printed river segments (#194) in one
+stack, from their sizes in ``acequias.cad.river_dims``. That stack and the
+roulette over it set the depth: 51 mm, up from 41 mm (#227, a proposal for
+the owner: the footprint stays the same, see ``DEFAULT_DEPTH``).
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from acequias.cad.river_dims import SEGMENT_PLAYERS, segment_size
 from acequias.cad.roulette_dims import DEFAULT_ROULETTE_DIAMETER
 
 # --- Bed and walls -------------------------------------------------------------
@@ -54,8 +56,12 @@ DEFAULT_WALL = 1.2
 DEFAULT_FLOOR = 1.2
 """Thickness in mm of the base's floor and of the lid's top."""
 
-DEFAULT_DEPTH = 41.0
-"""Height in mm of the base's walls over the floor: ten canal hexes and 1 mm to spare."""
+DEFAULT_DEPTH = 51.0
+"""Height in mm of the base's walls over the floor (#227): the river stack
+(``DEFAULT_RIVER_HEIGHT``), the assembled roulette (13.9 mm) and the lid's QR
+frames (``QR_SPOT_RIM``) over it, 49.9 mm, and 1.1 mm to spare; twelve canal
+hexes per grape.
+The 41 mm of #193 leaves 26.1 mm under the roulette: three segments at most."""
 
 MIN_DEPTH, MAX_DEPTH = 30.0, 60.0
 """The range in mm of the base's wall height."""
@@ -65,23 +71,6 @@ DEFAULT_POCKET_CLEARANCE = 0.75
 
 DEFAULT_WELL_CLEARANCE = 1.0
 """Gap in mm between the roulette's rim and the well."""
-
-# --- River pocket (#150 not designed yet) --------------------------------------
-
-RIVER_SEGMENT_ESTIMATE = (130.0, 60.0, 4.0)
-"""Estimated size in mm of one river strip segment (length, width, thickness)."""
-
-RIVER_SEGMENTS = 5
-"""River strip segments in a 5-player set (a base segment and one per extra player, estimated)."""
-
-DEFAULT_RIVER_LENGTH = 132.0
-"""Length in mm of the river pocket: the estimated segment and 1 mm each side."""
-
-DEFAULT_RIVER_WIDTH = 62.0
-"""Width in mm of the river pocket: the estimated segment and 1 mm each side."""
-
-DEFAULT_RIVER_HEIGHT = 21.0
-"""Height in mm of the river pocket's walls: the 5 stacked segments and 1 mm."""
 
 # --- Lid -----------------------------------------------------------------------
 
@@ -131,6 +120,29 @@ CANAL_SIDE = 16.0
 
 CANAL_HEIGHT = 4.0
 """Height in mm of a canal hex (``acequias.cad.hex_tile.DEFAULT_HEIGHT``)."""
+
+# --- River pocket (the printed segments, #194) -----------------------------------
+
+RIVER_SEGMENTS = len(SEGMENT_PLAYERS)
+"""River strip segments in a set: the base and one per extra player (+3, +4, +5)."""
+
+RIVER_SEGMENT_HEIGHT = 8.5
+"""Height in mm of a river segment: the 4 mm hex and its highest mountain
+(``acequias.cad.river.MOUNTAIN_HEIGHTS``); a test checks it on the built segment."""
+
+RIVER_PLAY = 1.0
+"""Play in mm around the river stack in its pocket, on each side and on top."""
+
+_SEGMENT_SIZES = [segment_size(p, CANAL_SIDE) for p in SEGMENT_PLAYERS]
+
+DEFAULT_RIVER_LENGTH = math.ceil(10 * (max(y for _, y in _SEGMENT_SIZES) + 2 * RIVER_PLAY)) / 10
+"""Length in mm of the river pocket: the longest segment (the base, 128 mm) and the play, up to 0.1 mm."""
+
+DEFAULT_RIVER_WIDTH = math.ceil(10 * (max(x for x, _ in _SEGMENT_SIZES) + 2 * RIVER_PLAY)) / 10
+"""Width in mm of the river pocket: the widest segment (+4 and +5, 83.1 mm) and the play, up to 0.1 mm (85.2)."""
+
+DEFAULT_RIVER_HEIGHT = RIVER_SEGMENTS * RIVER_SEGMENT_HEIGHT + RIVER_PLAY
+"""Height in mm of the river pocket's walls: the four stacked segments (34 mm) and the play."""
 
 LOOSE_FACTOR = 2.0
 """A compartment holds loose pieces up to 1 / ``LOOSE_FACTOR`` of its volume (their boxes)."""
