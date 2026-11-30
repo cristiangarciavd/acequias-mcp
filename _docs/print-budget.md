@@ -31,29 +31,29 @@ Calibration against the owner's real prints:
 
 The grams are within about 10% of the scale. Time is rougher, about ±15%. Slice the full set to confirm both.
 
-Full 5-player set, trimmed in #248 (64 canals, 14 floodgates, 22 pegs per player, debt worth 105, a box one grape row shorter):
+Full 5-player set, trimmed in #248 (64 canals, 14 floodgates, 22 pegs per player, debt worth 105, a box one grape row shorter; the box within 200 × 200 mm since #250):
 
 | Piece type | Count | g each | Grams | Share | Time (h) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Box base | 1 | 196.8 | 196.8 | 33.5% | 6.56 |
-| Canal hexes (28/14/11/4/4/3 by shape) | 64 | 1.96 | 125.7 | 21.4% | 4.19 |
-| Box lid | 1 | 67.5 | 67.5 | 11.5% | 2.25 |
-| River segments (base, +3, +4, +5) | 4 | 12.8 | 51.2 | 8.7% | 1.71 |
-| Roulette base | 1 | 48.7 | 48.6 | 8.3% | 1.62 |
-| Roulette wedges | 14 | 2.21 | 30.9 | 5.3% | 1.03 |
-| Vineyard clusters | 20 | 0.77 | 15.5 | 2.6% | 0.93 |
-| Debt tokens (15/10/6/4) | 35 | 0.27 | 9.5 | 1.6% | 0.57 |
-| Owner pegs (22 per player) | 110 | 0.08 | 8.8 | 1.5% | 0.78 |
-| River inlays | 4 | 2.08 | 8.3 | 1.4% | 0.28 |
-| Action die (net + icon inlays) | 2 | 3.35 | 6.7 | 1.1% | 0.40 |
-| QR plates | 2 | 3.03 | 6.1 | 1.0% | 0.20 |
+| Box base | 1 | 160.9 | 160.9 | 29.7% | 5.36 |
+| Canal hexes (28/14/11/4/4/3 by shape) | 64 | 1.96 | 125.7 | 23.2% | 4.19 |
+| Box lid | 1 | 57.1 | 57.1 | 10.5% | 1.90 |
+| River segments (base, +3, +4, +5) | 4 | 12.8 | 51.2 | 9.4% | 1.71 |
+| Roulette base | 1 | 48.7 | 48.6 | 9.0% | 1.62 |
+| Roulette wedges | 14 | 2.21 | 30.9 | 5.7% | 1.03 |
+| Vineyard clusters | 20 | 0.77 | 15.5 | 2.9% | 0.93 |
+| Debt tokens (15/10/6/4) | 35 | 0.27 | 9.5 | 1.8% | 0.57 |
+| Owner pegs (22 per player) | 110 | 0.08 | 8.8 | 1.6% | 0.78 |
+| River inlays | 4 | 2.08 | 8.3 | 1.5% | 0.28 |
+| Action die (net + icon inlays) | 2 | 3.35 | 6.7 | 1.2% | 0.40 |
+| QR plates | 2 | 3.03 | 6.1 | 1.1% | 0.20 |
 | Roulette pointer | 1 | 5.62 | 5.6 | 1.0% | 0.19 |
-| Bodegas | 5 | 0.71 | 3.6 | 0.6% | 0.21 |
-| Floodgates | 14 | 0.19 | 2.6 | 0.4% | 0.16 |
+| Bodegas | 5 | 0.71 | 3.6 | 0.7% | 0.21 |
+| Floodgates | 14 | 0.19 | 2.6 | 0.5% | 0.16 |
 | Roulette pin | 1 | 0.30 | 0.3 | 0.1% | 0.02 |
-| **Total** | 279 | | **~588 g** | 100% | **~21 h + 2.1 h prep** |
+| **Total** | 279 | | **~541 g** | 100% | **~19.6 h + 2.1 h prep** |
 
-The box alone is 45% of the filament, and the canals are another fifth. Before #248 the set was 344 pieces and ~637 g (~23 h + 2.2 h prep, 22 plates): 80 canals (157.1 g), 20 floodgates, 28 pegs per player, 48 debt tokens (20/15/8/5, worth 140) and a 242.1 mm box (204.0 + 71.4 g). The trim saves ~49 g (7.7%), about 2 h and one plate.
+The box alone is 40% of the filament (218.0 g), and the canals are another fifth. The vine-leaf box before #250 (233.2 mm base, 236.0 mm lid) was 264.3 g (196.8 + 67.5) and the set ~588 g (~21 h + 2.1 h prep). Before #248 the set was 344 pieces and ~637 g (~23 h + 2.2 h prep, 22 plates): 80 canals (157.1 g), 20 floodgates, 28 pegs per player, 48 debt tokens (20/15/8/5, worth 140) and a 242.1 mm box (204.0 + 71.4 g). The trim saves ~49 g (7.7%), about 2 h and one plate.
 
 ## Real use per piece type
 
