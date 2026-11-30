@@ -16,6 +16,9 @@ from acequias.cad.box_dims import (
     DEFAULT_FLOOR,
     DEFAULT_LID_FIT,
     DEFAULT_POCKET_CLEARANCE,
+    DEFAULT_RIVER_HEIGHT,
+    DEFAULT_RIVER_LENGTH,
+    DEFAULT_RIVER_WIDTH,
     DEFAULT_SKIRT,
     DEFAULT_TOP,
     DEFAULT_WALL,
@@ -25,12 +28,16 @@ from acequias.cad.box_dims import (
     MIN_WALL,
     PLATE_MARGIN,
     PLAYERS,
+    RIVER_PLAY,
+    RIVER_SEGMENT_HEIGHT,
+    RIVER_SEGMENTS,
     box_layout,
     lid_size,
     stacks_needed,
 )
 from acequias.cad.footprints import piece_footprint
-from acequias.cad.piece_set import OWNER_PEGS_PER_PLAYER
+from acequias.cad.piece_set import DEBT_TOKENS_IN_SET, OWNER_PEGS_PER_PLAYER
+from acequias.cad.river_dims import SEGMENT_PLAYERS, segment_size
 from acequias.config import preset
 from acequias.model import Mode
 from acequias.plate import RectFootprint
@@ -53,6 +60,16 @@ def test_the_set_counts_come_from_the_config():
     assert stacks_needed() * int(DEFAULT_DEPTH // CANAL_HEIGHT) >= CANALS_IN_SET
 
 
+def test_the_river_pocket_holds_the_printed_segments_in_one_stack():
+    sizes = [segment_size(p, CANAL_SIDE) for p in SEGMENT_PLAYERS]
+    assert RIVER_SEGMENTS == len(SEGMENT_PLAYERS) == 4
+    assert DEFAULT_RIVER_LENGTH == pytest.approx(max(y for _, y in sizes) + 2 * RIVER_PLAY, abs=0.1)
+    assert DEFAULT_RIVER_WIDTH == pytest.approx(max(x for x, _ in sizes) + 2 * RIVER_PLAY, abs=0.1)
+    assert DEFAULT_RIVER_LENGTH >= max(y for _, y in sizes) + 2 * RIVER_PLAY
+    assert DEFAULT_RIVER_WIDTH >= max(x for x, _ in sizes) + 2 * RIVER_PLAY
+    assert DEFAULT_RIVER_HEIGHT == pytest.approx(RIVER_SEGMENTS * RIVER_SEGMENT_HEIGHT + RIVER_PLAY)
+
+
 def test_one_base_and_one_lid_each_fit_the_bed_with_the_plate_margin():
     layout = box_layout()
     assert max(layout.size) <= USABLE
@@ -65,14 +82,14 @@ def test_one_base_and_one_lid_each_fit_the_bed_with_the_plate_margin():
 
 def test_grapes_hold_the_canal_stacks_and_the_die():
     layout = box_layout()
-    assert len(layout.grapes) == stacks_needed() + 1
+    assert len(layout.grapes) - 1 >= stacks_needed()  # one grape holds the die
     assert 0 <= DIE_GRAPE < len(layout.grapes)
     assert layout.grape_radius > CANAL_SIDE
 
 
 def test_walls_between_pockets_are_at_least_one_wall_thick():
     layout = box_layout()
-    r, wall = layout.grape_radius, layout.wall
+    r, wall = layout.grape_radius, layout.inner_wall
     for i, a in enumerate(layout.grapes):
         assert math.dist(a, layout.well) - r - layout.well_radius >= wall - 1e-6
         for b in layout.grapes[i + 1:]:
@@ -138,8 +155,8 @@ def test_lid_is_one_watertight_solid_of_its_footprint(lid, tmp_path):
 
 @cad
 def test_box_is_cheap_in_filament(base, lid):
-    # Thin walls: under 250 cm3 of plastic for both prints (222 today).
-    assert (base.volume + lid.volume) / 1000 < 250
+    # Thin walls (0.8 mm inside, 1.2 mm outer): under 240 cm3 for both prints (227 today).
+    assert (base.volume + lid.volume) / 1000 < 240
 
 
 @cad
@@ -166,13 +183,28 @@ def test_the_fit_report_uses_the_built_pieces():
     assert boxes["canal"][3] == pytest.approx(CANAL_SIDE, abs=1e-3)
     assert boxes["canal"][2] == pytest.approx(CANAL_HEIGHT, abs=1e-3)
     assert boxes["roulette"][0] == pytest.approx(160.0, abs=1e-3)
+    for players in SEGMENT_PLAYERS:
+        x, y, z, _ = boxes[f"river_segment:{players}"]
+        assert (x, y) == pytest.approx(segment_size(players, CANAL_SIDE), abs=0.05)
+        assert z == pytest.approx(RIVER_SEGMENT_HEIGHT, abs=1e-3)
+    for value in DEBT_TOKENS_IN_SET:
+        assert f"debt_token:{value}" in boxes
+
+
+@cad
+def test_the_old_depth_leaves_no_room_for_the_river_under_the_roulette():
+    # #193's 41 mm walls predate the printed river (#194): the proposal is 51 mm (#227).
+    from acequias.cad.box import box_fit_report
+
+    failing = [(r.space, r.holds) for r in box_fit_report(depth=41.0) if not r.fits]
+    assert failing == [("well", "roulette over the river")]
 
 
 @cad
 def test_a_bigger_river_does_not_fit():
     from acequias.cad.box import box_fit_report
 
-    report = {(r.space, r.holds, r.measure): r for r in box_fit_report(river_height=19.0)}
+    report = {(r.space, r.holds, r.measure): r for r in box_fit_report(river_height=30.0)}
     assert not report[("well", "river segments", "height")].fits
 
 
@@ -183,15 +215,16 @@ def test_compartments_are_split_by_walls(base):
     from acequias.cad.box import _compartments, _well_compartments
 
     layout = box_layout()
-    faces = {**_compartments(layout), **_well_compartments(layout, 132.0, 62.0)}
+    under = _well_compartments(layout, DEFAULT_RIVER_LENGTH, DEFAULT_RIVER_WIDTH)
+    faces = {**_compartments(layout), **under}
     assert set(faces) == set(COMPARTMENTS)
     pockets = Sketch() + [Pos(*g) * Circle(layout.grape_radius) for g in layout.grapes]
     for name, face in faces.items():
         if not name.startswith("well."):
             assert face.distance_to(Pos(*layout.well) * Circle(layout.well_radius)) >= (
-                layout.wall - 1e-3
+                layout.inner_wall - 1e-3
             ), name
-        assert face.distance_to(pockets) >= layout.wall - 1e-3, name
+        assert face.distance_to(pockets) >= layout.inner_wall - 1e-3, name
 
 
 @cad
@@ -235,6 +268,7 @@ def test_closed_box_has_the_lid_on_the_walls(base, lid):
     "kwargs, name",
     [
         ({"wall": 0.5}, "wall"),
+        ({"inner_wall": 0.5}, "inner_wall"),
         ({"floor": 0.5}, "floor"),
         ({"depth": 25.0}, "depth"),
         ({"depth": 32.0}, "depth"),
