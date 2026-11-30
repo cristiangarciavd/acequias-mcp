@@ -1456,7 +1456,7 @@ class BoxBasePieceJSON(BaseModel):
     type: Literal["box_base"] = Field(description='Piece type: "box_base".')
     wall: float = _box_wall()
     floor: float = _length(1.2, "Thickness of the floor (0.8 to 3)")
-    depth: float = _length(51.0, "Height of the outer wall over the floor (30 to 60)")
+    depth: float = _length(51.5, "Height of the outer wall over the floor (30 to 60)")
     pocket_clearance: float = _box_pocket_clearance()
     well_clearance: float = _box_well_clearance()
     river_length: float = Field(

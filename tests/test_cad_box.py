@@ -222,7 +222,18 @@ def test_the_old_depth_leaves_no_room_for_the_roulette_over_the_walls():
     from acequias.cad.box import box_fit_report
 
     failing = [(r.space, r.holds) for r in box_fit_report(depth=41.0) if not r.fits]
-    assert failing == [("top", "roulette over the walls")]
+    assert failing == [("top", "roulette under the qr plates")]
+
+
+@cad
+def test_the_roulette_clears_the_qr_plates_by_the_headroom():
+    # #250 QA: the QR plate is 1.6 mm thick, deeper than its 1 mm frame.
+    from acequias.cad.box import QR_PLATE_THICKNESS, piece_boxes, roulette_height
+    from acequias.cad.box_dims import ROULETTE_HEADROOM
+
+    assert piece_boxes()["qr_plate"][2] == pytest.approx(QR_PLATE_THICKNESS, abs=1e-3)
+    gap = DEFAULT_DEPTH - DEFAULT_RIVER_HEIGHT - roulette_height() - QR_PLATE_THICKNESS
+    assert gap >= ROULETTE_HEADROOM - 1e-6
 
 
 @cad

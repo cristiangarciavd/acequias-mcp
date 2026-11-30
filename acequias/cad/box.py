@@ -68,6 +68,7 @@ from acequias.cad.box_dims import (
     QR_SPOT_CLEARANCE,
     QR_SPOT_GAP,
     QR_SPOT_RIM,
+    ROULETTE_HEADROOM,
     TITLE,
     TITLE_SIZE,
     BoxLayout,
@@ -83,12 +84,19 @@ from acequias.cad.piece_set import (
     FLOODGATES_IN_SET,
     OWNER_PEGS_PER_PLAYER,
 )
-from acequias.cad.qr_plate import DEFAULT_QR_SIZE
+from acequias.cad.qr_plate import (
+    DEFAULT_QR_BASE_HEIGHT,
+    DEFAULT_QR_MODULE_HEIGHT,
+    DEFAULT_QR_SIZE,
+)
 from acequias.cad.text import text_faces
 from acequias.cad.tokens import _check_size, _single_solid
 
 _OVERSHOOT = 1.0
 """How far in mm a cutting tool pokes past the face it cuts."""
+
+QR_PLATE_THICKNESS = DEFAULT_QR_BASE_HEIGHT + DEFAULT_QR_MODULE_HEIGHT
+"""Thickness in mm of a QR plate glued in the lid (1.6): it reaches below its frame."""
 
 
 # --- Base ----------------------------------------------------------------------
@@ -138,10 +146,11 @@ def box_base(
     _check_size("depth", depth)
     _check_range("depth", depth, MIN_DEPTH, MAX_DEPTH)
     _check_size("river_height", river_height)
-    room = depth - river_height - QR_SPOT_RIM
-    if room < roulette_height():
+    room = depth - river_height - QR_PLATE_THICKNESS - ROULETTE_HEADROOM
+    if room < roulette_height() - 1e-9:
         raise ValueError(
-            f"depth {depth!r} leaves {room:g} mm over a river_height of {river_height!r}, "
+            f"depth {depth!r} leaves {room:g} mm over a river_height of {river_height!r} "
+            f"(under the QR plates, with {ROULETTE_HEADROOM:g} mm of headroom), "
             f"under the assembled roulette's {roulette_height():g} mm"
         )
     if per_stack(river_height) < 1 or stacks_needed(river_height) > len(layout.grapes) - 1:
@@ -380,7 +389,7 @@ def box_fit_report(
     ``CANALS_IN_SET``; the die's radius and height. River: each segment's
     length and width, and the stack's height. Top: the assembled roulette's
     diameter inside the outer wall, and its height over the walls inside under
-    the lid's QR frames. Compartments: ``LOOSE_FACTOR`` times the pieces'
+    the QR plates in the lid (their real thickness), with ``ROULETTE_HEADROOM``. Compartments: ``LOOSE_FACTOR`` times the pieces'
     box volume against the compartment's, and each piece's middle and
     smallest size against the compartment's width and height. Lid: each QR
     plate in its spot, and the spots inside the walls.
@@ -414,8 +423,9 @@ def box_fit_report(
     rows.append(FitRow("top", "roulette", "diameter", 2 * roulette[3] + 2 * well_clearance,
                        min(layout.inner)))
     rows.append(FitRow(
-        "top", "roulette over the walls", "height",
-        river_height + roulette[2] + QR_SPOT_RIM, depth,
+        "top", "roulette under the qr plates", "height",
+        river_height + roulette[2] + max(QR_SPOT_RIM, boxes["qr_plate"][2]) + ROULETTE_HEADROOM,
+        depth,
     ))
 
     for name, holds in COMPARTMENTS.items():

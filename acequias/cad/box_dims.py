@@ -56,11 +56,14 @@ river frame, the grapes' rings and the compartments' walls."""
 DEFAULT_FLOOR = 1.2
 """Thickness in mm of the base's floor and of the lid's top."""
 
-DEFAULT_DEPTH = 51.0
-"""Height in mm of the base's outer wall over the floor (#227): the walls
+DEFAULT_DEPTH = 51.5
+"""Height in mm of the base's outer wall over the floor (#227, #250): the walls
 inside (``DEFAULT_RIVER_HEIGHT``, 35 mm), the assembled roulette lying on them
-(13.9 mm) and the lid's QR frames (``QR_SPOT_RIM``) over it, 49.9 mm, and
-1.1 mm to spare."""
+(13.9 mm), the QR plates glued in the lid over it (1.6 mm, thicker than their
+1 mm frames) and ``ROULETTE_HEADROOM``."""
+
+ROULETTE_HEADROOM = 1.0
+"""The least gap in mm between the roulette's top and the QR plates in the closed lid (print tolerance)."""
 
 MIN_DEPTH, MAX_DEPTH = 30.0, 60.0
 """The range in mm of the base's wall height."""

@@ -35,10 +35,10 @@ Full 5-player set, trimmed in #248 (64 canals, 14 floodgates, 22 pegs per player
 
 | Piece type | Count | g each | Grams | Share | Time (h) |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Box base | 1 | 160.4 | 160.4 | 29.7% | 5.35 |
+| Box base | 1 | 160.9 | 160.9 | 29.7% | 5.36 |
 | Canal hexes (28/14/11/4/4/3 by shape) | 64 | 1.96 | 125.7 | 23.2% | 4.19 |
-| Box lid | 1 | 57.1 | 57.1 | 10.6% | 1.90 |
-| River segments (base, +3, +4, +5) | 4 | 12.8 | 51.2 | 9.5% | 1.71 |
+| Box lid | 1 | 57.1 | 57.1 | 10.5% | 1.90 |
+| River segments (base, +3, +4, +5) | 4 | 12.8 | 51.2 | 9.4% | 1.71 |
 | Roulette base | 1 | 48.7 | 48.6 | 9.0% | 1.62 |
 | Roulette wedges | 14 | 2.21 | 30.9 | 5.7% | 1.03 |
 | Vineyard clusters | 20 | 0.77 | 15.5 | 2.9% | 0.93 |
@@ -51,9 +51,9 @@ Full 5-player set, trimmed in #248 (64 canals, 14 floodgates, 22 pegs per player
 | Bodegas | 5 | 0.71 | 3.6 | 0.7% | 0.21 |
 | Floodgates | 14 | 0.19 | 2.6 | 0.5% | 0.16 |
 | Roulette pin | 1 | 0.30 | 0.3 | 0.1% | 0.02 |
-| **Total** | 279 | | **~541 g** | 100% | **~19.5 h + 2.1 h prep** |
+| **Total** | 279 | | **~541 g** | 100% | **~19.6 h + 2.1 h prep** |
 
-The box alone is 40% of the filament (217.5 g), and the canals are another fifth. The vine-leaf box before #250 (233.2 mm base, 236.0 mm lid) was 264.3 g (196.8 + 67.5) and the set ~588 g (~21 h + 2.1 h prep). Before #248 the set was 344 pieces and ~637 g (~23 h + 2.2 h prep, 22 plates): 80 canals (157.1 g), 20 floodgates, 28 pegs per player, 48 debt tokens (20/15/8/5, worth 140) and a 242.1 mm box (204.0 + 71.4 g). The trim saves ~49 g (7.7%), about 2 h and one plate.
+The box alone is 40% of the filament (218.0 g), and the canals are another fifth. The vine-leaf box before #250 (233.2 mm base, 236.0 mm lid) was 264.3 g (196.8 + 67.5) and the set ~588 g (~21 h + 2.1 h prep). Before #248 the set was 344 pieces and ~637 g (~23 h + 2.2 h prep, 22 plates): 80 canals (157.1 g), 20 floodgates, 28 pegs per player, 48 debt tokens (20/15/8/5, worth 140) and a 242.1 mm box (204.0 + 71.4 g). The trim saves ~49 g (7.7%), about 2 h and one plate.
 
 ## Real use per piece type
 
