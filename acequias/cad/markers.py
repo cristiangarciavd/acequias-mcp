@@ -78,7 +78,7 @@ MIN_CLUSTER_HEIGHT_V3 = 10.0
 """Below this height the band for the initials and the grapes no longer fit."""
 
 MAX_CLUSTER_HEIGHT_V3 = 20.0
-"""Above this height the cluster tips too easily on its small foot."""
+"""Above this height the cluster tips too easily on its 9 mm foot."""
 
 _FLARE_RISE = 1.2
 """The flare under the band rises this many mm per mm out, a little steeper than
@@ -110,8 +110,8 @@ def vineyard_cluster(
     From the bed up: a center foot ``CLUSTER_FOOT_DIAMETER`` across, a flare
     (a little steeper than 45 degrees) out to the smooth band ``base_diameter`` across, then a
     cone of grapes that narrows to the flat top ``CLUSTER_TOP_DIAMETER``
-    across, with the owner-peg hole (``HOLE_DIAMETER`` x ``HOLE_DEPTH``, the
-    canal piece's) in its center. Two flat sides at
+    across, with the owner-peg hole (``HOLE_DIAMETER`` x ``HOLE_DEPTH``, the owner
+    peg's fit; canals use the wider ``CANAL_HOLE_DIAMETER``) in its center. Two flat sides at
     ``y = +-CLUSTER_FLAT_RATIO * base_diameter / 2`` show the initials
     (``VARIETAL_INITIALS``) debossed ``INITIALS_DEPTH``. The bounding box is
     ``base_diameter`` x ``CLUSTER_FLAT_RATIO * base_diameter`` x ``height``.
