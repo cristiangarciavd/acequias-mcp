@@ -1,16 +1,15 @@
-"""The storage box for a full 5-player set: a vine leaf with a grape cluster (#193).
+"""The storage box for a full 5-player set: two layers in a box at most 200 mm square (#193, #250).
 
-Two prints that each fit the A1 bed:
+Two prints, each at most ``BOX_MAX`` mm on a side:
 
-- ``box_base()``: thin walls on a thin floor, in the outline of a vine leaf
-  with a grape cluster hanging from it. The leaf's middle is the well (the
-  river pocket on the floor, the assembled roulette over it), each lobe is
-  split by its vein into two compartments for the loose pieces, and each
-  grape is a round pocket for a stack of canal hexes or the folded die
-- ``box_lid()``: a thin top in the same outline with a skirt that slides
-  over the base's wall (a friction fit), "ACEQUIAS" and the leaf's veins
-  engraved on top, and inside two framed spots for the QR plates, over the
-  well. Printed top down, so it needs no supports
+- ``box_base()``: thin walls on a thin floor, a rectangle. Walls inside,
+  ``DEFAULT_RIVER_HEIGHT`` high, hold the river pocket (the four segments
+  stacked), round grape pockets (canal stacks and the folded die) and
+  compartments for the loose pieces; the assembled roulette lies flat on
+  them, over everything, under the lid
+- ``box_lid()``: a thin top with a skirt that slides over the base's wall
+  (a friction fit), "ACEQUIAS" engraved on top, and inside two framed spots
+  for the QR plates. Printed top down, so it needs no supports
 
 ``box_fit_report()`` checks that every piece of the set fits, from the
 bounding boxes of the pieces as the code builds them; ``box_assembly()``
@@ -31,12 +30,9 @@ from functools import lru_cache
 from build123d import (
     Axis,
     Circle,
-    Face,
     Kind,
-    Polygon,
     Pos,
     Rectangle,
-    Rot,
     Sketch,
     Solid,
     extrude,
@@ -44,7 +40,7 @@ from build123d import (
 )
 
 from acequias.cad.box_dims import (
-    BED,
+    BOX_MAX,
     CANALS_IN_SET,
     COMPARTMENTS,
     DEFAULT_DEPTH,
@@ -61,26 +57,23 @@ from acequias.cad.box_dims import (
     DEFAULT_WALL,
     DEFAULT_WELL_CLEARANCE,
     DIE_GRAPE,
-    LOBES,
     LOOSE_FACTOR,
     MAX_DEPTH,
     MAX_FIT,
     MAX_WALL,
     MIN_DEPTH,
     MIN_WALL,
-    PLATE_MARGIN,
     PLAYERS,
     QR_PLATES,
     QR_SPOT_CLEARANCE,
     QR_SPOT_GAP,
     QR_SPOT_RIM,
-    TIP_ANGLE,
     TITLE,
     TITLE_SIZE,
-    VEIN_WIDTH,
     BoxLayout,
     box_layout,
     lid_size,
+    per_stack,
     stacks_needed,
 )
 from acequias.cad.markers import _check_range
@@ -91,120 +84,26 @@ from acequias.cad.piece_set import (
     OWNER_PEGS_PER_PLAYER,
 )
 from acequias.cad.qr_plate import DEFAULT_QR_SIZE
-from acequias.cad.roulette_dims import DEFAULT_ROULETTE_DIAMETER
 from acequias.cad.text import text_faces
 from acequias.cad.tokens import _check_size, _single_solid
 
 _OVERSHOOT = 1.0
 """How far in mm a cutting tool pokes past the face it cuts."""
 
-_VEIN_START = 0.9
-"""Engraved veins on the lid start this share of the well's radius from its center (clear of the title)."""
-
-
-# --- Outline -------------------------------------------------------------------
-
-
-def _hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    """The convex hull of ``points``, counterclockwise (monotone chain)."""
-    pts = sorted(set(points))
-
-    def cross(o, a, b):
-        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-
-    lower: list[tuple[float, float]] = []
-    upper: list[tuple[float, float]] = []
-    for p in pts:
-        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
-            lower.pop()
-        lower.append(p)
-    for p in reversed(pts):
-        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
-            upper.pop()
-        upper.append(p)
-    return lower[:-1] + upper[:-1]
-
-
-def _outline(layout: BoxLayout) -> Sketch:
-    """The base's outline: the leaf, the grapes with their wall, and the cluster filled between."""
-    shape = Sketch() + Polygon(*layout.leaf, align=None)
-    for grape in layout.grapes:
-        shape += Pos(*grape) * Circle(layout.grape_radius + layout.wall)
-    shape += Polygon(*_hull([layout.well, *layout.grapes]), align=None)
-    return shape.clean()
-
-
-def _spaces(layout: BoxLayout) -> list[Face]:
-    """Every space between the lobes' walls, the well's and the grapes' (faces on ``z = 0``)."""
-    inside = offset(_outline(layout), -layout.wall)
-    wall = layout.inner_wall
-    cut = Sketch() + Pos(*layout.well) * Circle(layout.well_radius + wall)
-    for grape in layout.grapes:
-        cut += Pos(*grape) * Circle(layout.grape_radius + wall)
-    for start, end in layout.veins:
-        cut += _strip(start, end, wall, extend=wall)
-    return list((inside - cut).faces())
-
-
-def _compartments(layout: BoxLayout) -> dict[str, Face]:
-    """The lobe compartments by name (``"<lobe>.<left|right>"``), as faces on ``z = 0``.
-
-    Each is the largest space in its half lobe; the small spaces left
-    between the grapes, the well and the lower lobes stay open but unnamed.
-    """
-    found: dict[str, Face] = {}
-    for face in _spaces(layout):
-        name = _compartment_name(layout, face)
-        if name not in found or face.area > found[name].area:
-            found[name] = face
-    return found
-
-
-def _river_walls(layout: BoxLayout, river_length: float, river_width: float) -> Sketch:
-    """The river pocket's frame and the two walls from its ends to the well, centered on the well."""
-    wall = layout.inner_wall
-    frame = Rectangle(river_length + 2 * wall, river_width + 2 * wall) - Rectangle(
-        river_length, river_width
-    )
-    stub = layout.well_radius - river_length / 2 + _OVERSHOOT
-    for sign in (-1, 1):
-        frame += Pos(sign * (river_length / 2 + stub / 2), 0) * Rectangle(stub, wall)
-    return Pos(*layout.well) * frame
-
-
-def _well_compartments(layout: BoxLayout, river_length: float, river_width: float) -> dict[str, Face]:
-    """The two spaces under the roulette beside the river pocket: ``"well.north"`` and ``"well.south"``."""
-    well = Sketch() + Pos(*layout.well) * Circle(layout.well_radius)
-    river = Pos(*layout.well) * Rectangle(river_length, river_width)
-    found: dict[str, Face] = {}
-    for face in (well - _river_walls(layout, river_length, river_width) - river).faces():
-        name = "well.north" if face.center().Y > layout.well[1] else "well.south"
-        found[name] = face
-    return found
-
-
-def _compartment_name(layout: BoxLayout, face: Face) -> str:
-    """Which lobe and half a compartment face lies in, from its centroid's direction."""
-    c = face.center()
-    phi = math.degrees(math.atan2(c.Y - layout.well[1], c.X - layout.well[0])) - TIP_ANGLE
-
-    def off(lobe) -> float:
-        return (phi - lobe.angle + 180.0) % 360.0 - 180.0
-
-    lobe = min(LOBES, key=lambda lobe: abs(off(lobe)))
-    return f"{lobe.name}.{'left' if off(lobe) > 0 else 'right'}"
-
-
-def _strip(start, end, width: float, extend: float = 0.0) -> Sketch:
-    """A straight strip ``width`` wide from ``start`` to ``end``, ``extend`` longer at the end."""
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    length = math.hypot(dx, dy)
-    angle = math.degrees(math.atan2(dy, dx))
-    mid = (start[0] + dx / 2 * (1 + extend / length), start[1] + dy / 2 * (1 + extend / length))
-    return Pos(*mid) * Rot(0, 0, angle) * Rectangle(length + extend, width)
-
 
 # --- Base ----------------------------------------------------------------------
+
+
+def _inner_walls(layout: BoxLayout) -> Sketch:
+    """Every wall inside the base, as one sketch on ``z = 0``: the grapes' rings and the straight walls."""
+    walls = Sketch()
+    for grape in layout.grapes:
+        walls += Pos(*grape) * (
+            Circle(layout.grape_radius + layout.inner_wall) - Circle(layout.grape_radius)
+        )
+    for cx, cy, w, h in layout.walls:
+        walls += Pos(cx, cy) * Rectangle(w, h)
+    return walls.clean()  # the rings poke into the outer wall, never past it
 
 
 def box_base(
@@ -220,74 +119,67 @@ def box_base(
 ) -> Solid:
     """The box's base, as printed (floor down), sizes in mm.
 
-    A ``floor`` under walls ``depth`` high: the outer wall, ``wall`` thick,
-    in the leaf-and-cluster outline (``box_dims.box_layout``); inside,
-    ``inner_wall`` thick, the well's round wall, a wall around every grape
-    pocket, and one along each lobe's vein. On the well's floor, the river pocket: a ``river_length`` x
-    ``river_width`` frame ``river_height`` high for the stacked river segments (#194), with a
-    wall from each end to the well's wall.
-    The roulette rests on them, over two compartments ("well.north" and
-    "well.south").
+    A ``floor`` under an outer wall ``wall`` thick and ``depth`` high, around
+    the inside of ``box_dims.box_layout``; inside, walls ``inner_wall`` thick
+    and ``river_height`` high: the river pocket's (``river_length`` x
+    ``river_width``, for the stacked river segments, #194), a ring around
+    every grape pocket, and the compartments'. The assembled roulette lies
+    on them.
 
     Raises ``ValueError`` naming the parameter for a size that is not finite
     or not above 0, a wall or floor under ``MIN_WALL``, a depth outside
     ``MIN_DEPTH``..``MAX_DEPTH`` or too shallow for the roulette over the
-    river, a river pocket that leaves the well, or a box over the bed.
+    walls inside, too few canal hexes per grape, or a base or lid over ``BOX_MAX``.
     """
-    layout = _checked_layout(wall, pocket_clearance, well_clearance, inner_wall)
+    layout = _checked_layout(wall, pocket_clearance, well_clearance, inner_wall,
+                             river_length, river_width)
     _check_size("floor", floor)
     _check_range("floor", floor, MIN_WALL, MAX_WALL)
     _check_size("depth", depth)
     _check_range("depth", depth, MIN_DEPTH, MAX_DEPTH)
-    _check_river(layout, depth, river_length, river_width, river_height)
-    if stacks_needed(depth) > len(layout.grapes) - 1:
-        raise ValueError(
-            f"depth {depth!r} holds too few canal hexes per grape for {CANALS_IN_SET} canals"
-        )
-
-    outline = _outline(layout)
-    body = extrude(outline, floor + depth)
-    cavities = [Pos(*layout.well) * Circle(layout.well_radius)]
-    cavities += [Pos(*grape) * Circle(layout.grape_radius) for grape in layout.grapes]
-    cavities += _spaces(layout)
-    hollow = Pos(0, 0, floor) * extrude(Sketch() + cavities, depth + _OVERSHOOT)
-    walls = _river_walls(layout, river_length, river_width)
-    river = Pos(0, 0, floor) * extrude(walls, river_height)
-    return _single_solid(body.cut(hollow).fuse(river).clean(), "box_base")
-
-
-def _checked_layout(
-    wall: float, pocket_clearance: float, well_clearance: float,
-    inner_wall: float = DEFAULT_INNER_WALL,
-) -> BoxLayout:
-    for name, value in (("wall", wall), ("inner_wall", inner_wall)):
-        _check_size(name, value)
-        _check_range(name, value, MIN_WALL, MAX_WALL)
-    _check_fit("pocket_clearance", pocket_clearance)
-    _check_fit("well_clearance", well_clearance)
-    return box_layout(wall, pocket_clearance, well_clearance, inner_wall)
-
-
-def _check_river(layout, depth, river_length, river_width, river_height) -> None:
-    for name, value in (("river_length", river_length), ("river_width", river_width),
-                        ("river_height", river_height)):
-        _check_size(name, value)
-    if river_width > river_length:
-        raise ValueError(f"river_width must be at most river_length, got {river_width!r}")
-    half_diagonal = math.hypot(
-        river_length / 2 + layout.inner_wall, river_width / 2 + layout.inner_wall
-    )
-    if half_diagonal > layout.well_radius:
-        raise ValueError(
-            f"river_length {river_length!r} x river_width {river_width!r} does not fit the "
-            f"well ({2 * layout.well_radius:g} mm across)"
-        )
+    _check_size("river_height", river_height)
     room = depth - river_height - QR_SPOT_RIM
     if room < roulette_height():
         raise ValueError(
             f"depth {depth!r} leaves {room:g} mm over a river_height of {river_height!r}, "
             f"under the assembled roulette's {roulette_height():g} mm"
         )
+    if per_stack(river_height) < 1 or stacks_needed(river_height) > len(layout.grapes) - 1:
+        raise ValueError(
+            f"river_height {river_height!r} holds too few canal hexes per grape "
+            f"for {CANALS_IN_SET} canals"
+        )
+
+    body = extrude(Rectangle(*layout.size), floor + depth)
+    hollow = Pos(0, 0, floor) * extrude(Rectangle(*layout.inner), depth + _OVERSHOOT)
+    walls = Pos(0, 0, floor) * extrude(_inner_walls(layout), river_height)
+    return _single_solid(body.cut(hollow).fuse(walls).clean(), "box_base")
+
+
+def _checked_layout(
+    wall: float, pocket_clearance: float, well_clearance: float,
+    inner_wall: float = DEFAULT_INNER_WALL,
+    river_length: float = DEFAULT_RIVER_LENGTH,
+    river_width: float = DEFAULT_RIVER_WIDTH,
+) -> BoxLayout:
+    for name, value in (("wall", wall), ("inner_wall", inner_wall)):
+        _check_size(name, value)
+        _check_range(name, value, MIN_WALL, MAX_WALL)
+    _check_fit("pocket_clearance", pocket_clearance)
+    _check_fit("well_clearance", well_clearance)
+    for name, value in (("river_length", river_length), ("river_width", river_width)):
+        _check_size(name, value)
+    if river_width > river_length:
+        raise ValueError(f"river_width must be at most river_length, got {river_width!r}")
+    layout = box_layout(wall, pocket_clearance, well_clearance, inner_wall,
+                        river_length, river_width)
+    width, depth = lid_size(layout)
+    if max(width, depth) > BOX_MAX + 1e-9:
+        raise ValueError(
+            f"river_length {river_length!r} x river_width {river_width!r} makes a lid of "
+            f"{width:.1f} x {depth:.1f} mm, over {BOX_MAX:g} mm"
+        )
+    return layout
 
 
 def _check_fit(name: str, value: float) -> None:
@@ -324,12 +216,11 @@ def box_lid(
     must match the base. A top ``top`` thick over the base's outline grown by ``lid_fit``
     and ``wall``; a skirt ``wall`` thick reaches ``skirt`` down outside the
     base's wall with ``lid_fit`` between them. On top, ``TITLE`` (bundled
-    font) and one vein per lobe are engraved ``engrave_depth`` deep; inside,
-    over the well, ``QR_PLATES`` frames ``QR_SPOT_RIM`` high hold the QR
-    plates.
+    font) is engraved ``engrave_depth`` deep; inside, ``QR_PLATES`` frames
+    ``QR_SPOT_RIM`` high hold the QR plates.
 
     Raises ``ValueError`` naming the parameter for a bad size, an
-    engraving that leaves under ``MIN_WALL`` of top, or a lid over the bed.
+    engraving that leaves under ``MIN_WALL`` of top, or a lid over ``BOX_MAX``.
     """
     layout = _checked_layout(wall, pocket_clearance, well_clearance, inner_wall)
     _check_fit("lid_fit", lid_fit)
@@ -343,25 +234,19 @@ def box_lid(
             f"under {MIN_WALL:g} mm"
         )
     width, depth_y = lid_size(layout, lid_fit)
-    if max(width, depth_y) > BED - 2 * PLATE_MARGIN:
-        raise ValueError(f"the lid is {width:.1f} x {depth_y:.1f} mm, over the bed's usable area")
+    if max(width, depth_y) > BOX_MAX + 1e-9:
+        raise ValueError(f"lid_fit {lid_fit!r} makes a lid of {width:.1f} x {depth_y:.1f} mm, "
+                         f"over {BOX_MAX:g} mm")
 
-    outline = _outline(layout)
+    outline = Sketch() + Rectangle(*layout.size)
     # Sharp corners grow straight on the inside of the skirt (arcs there tessellate open).
     inner = offset(outline, lid_fit, kind=Kind.INTERSECTION)
     outer = offset(outline, lid_fit + wall)
     shell = Pos(0, 0, -skirt) * extrude(outer, skirt + top)
     lid = shell.cut(Pos(0, 0, -skirt - _OVERSHOOT) * extrude(inner, skirt + _OVERSHOOT))
 
-    engraving = [Pos(*layout.well) * face for face in text_faces(TITLE, TITLE_SIZE)]
-    for (start, end), lobe in zip(layout.veins, LOBES):
-        a = math.radians(TIP_ANGLE + lobe.angle)
-        r0 = _VEIN_START * layout.well_radius
-        begin = (layout.well[0] + r0 * math.cos(a), layout.well[1] + r0 * math.sin(a))
-        stop = 0.85  # the veins stop short of the lobe's point
-        finish = (begin[0] + stop * (end[0] - begin[0]), begin[1] + stop * (end[1] - begin[1]))
-        engraving.append(_strip(begin, finish, VEIN_WIDTH))
-    cut = Pos(0, 0, top - engrave_depth) * extrude(Sketch() + engraving, engrave_depth + _OVERSHOOT)
+    engraving = Sketch() + text_faces(TITLE, TITLE_SIZE)
+    cut = Pos(0, 0, top - engrave_depth) * extrude(engraving, engrave_depth + _OVERSHOOT)
 
     frames = Pos(0, 0, -QR_SPOT_RIM) * extrude(_qr_frames(layout), QR_SPOT_RIM)
     lid = lid.cut(cut).fuse(frames).clean()
@@ -380,13 +265,10 @@ def qr_spot_size() -> tuple[float, float]:
 
 
 def qr_spot_centers(layout: BoxLayout) -> list[tuple[float, float]]:
-    """Centers of the QR spots inside the lid (base frame), side by side over the well."""
+    """Centers of the QR spots inside the lid (base frame), side by side in the middle."""
     w, _ = qr_spot_size()
     step = w + 2 * layout.wall + QR_SPOT_GAP
-    return [
-        (layout.well[0] + (k - (QR_PLATES - 1) / 2) * step, layout.well[1])
-        for k in range(QR_PLATES)
-    ]
+    return [((k - (QR_PLATES - 1) / 2) * step, 0.0) for k in range(QR_PLATES)]
 
 
 def _qr_frames(layout: BoxLayout) -> Sketch:
@@ -405,7 +287,7 @@ def _qr_frames(layout: BoxLayout) -> Sketch:
 class FitRow:
     """One space of the box and what it holds.
 
-    ``space`` names it (``"grape 3"``, ``"tip.left"``, ``"well"``, ``"lid"``),
+    ``space`` names it (``"grape 3"``, ``"row.0"``, ``"river"``, ``"top"``, ``"lid"``),
     ``holds`` says what goes in, ``need`` and ``room`` are the compared sizes
     (in the unit of ``measure``), and ``fits`` is ``need <= room``.
     """
@@ -489,104 +371,72 @@ def box_fit_report(
     river_width: float = DEFAULT_RIVER_WIDTH,
     river_height: float = DEFAULT_RIVER_HEIGHT,
     inner_wall: float = DEFAULT_INNER_WALL,
+    lid_fit: float = DEFAULT_LID_FIT,
 ) -> list[FitRow]:
     """Every check that a full 5-player set fits the box, from the pieces' real sizes.
 
-    Grapes: each canal stack's radius against the pocket, and the stacks'
-    total against ``CANALS_IN_SET``; the die's radius and height. Well: the
-    assembled roulette's radius, each river segment's length and width in
-    the river pocket and the stack's height, and the roulette's height over
-    the river under the lid's QR frames.
-    Compartments: ``LOOSE_FACTOR`` times the pieces' box volume against the
-    compartment's, and each piece's middle size against the widest it
-    leaves free. Lid: each QR plate in its spot.
+    Size: the base and the lid against ``BOX_MAX``. Grapes: each canal
+    stack's radius against the pocket, and the stacks' total against
+    ``CANALS_IN_SET``; the die's radius and height. River: each segment's
+    length and width, and the stack's height. Top: the assembled roulette's
+    diameter inside the outer wall, and its height over the walls inside under
+    the lid's QR frames. Compartments: ``LOOSE_FACTOR`` times the pieces'
+    box volume against the compartment's, and each piece's middle and
+    smallest size against the compartment's width and height. Lid: each QR
+    plate in its spot, and the spots inside the walls.
     """
-    layout = box_layout(wall, pocket_clearance, well_clearance, inner_wall)
+    layout = box_layout(wall, pocket_clearance, well_clearance, inner_wall,
+                        river_length, river_width)
     boxes = piece_boxes()
     rows: list[FitRow] = []
+    rows.append(FitRow("base", "print bed", "side", max(layout.size), BOX_MAX))
+    rows.append(FitRow("lid", "print bed", "side", max(lid_size(layout, lid_fit)), BOX_MAX))
+
     grape_d = 2 * layout.grape_radius
     canal = boxes["canal"]
-    per_stack = int(depth // canal[2])
     stacks = [i for i in range(len(layout.grapes)) if i != DIE_GRAPE]
     for i in stacks:
         rows.append(FitRow(f"grape {i}", "canal stack", "diameter", 2 * canal[3], grape_d))
-    rows.append(FitRow("grapes", "canal hexes", "count", CANALS_IN_SET, per_stack * len(stacks)))
+    rows.append(FitRow("grapes", "canal hexes", "count", CANALS_IN_SET,
+                       int(river_height // canal[2]) * len(stacks)))
     die = boxes["action_die"]
     rows.append(FitRow(f"grape {DIE_GRAPE}", "action die", "diameter", 2 * die[3], grape_d))
-    rows.append(FitRow(f"grape {DIE_GRAPE}", "action die", "height", die[2], depth))
+    rows.append(FitRow(f"grape {DIE_GRAPE}", "action die", "height", die[2], river_height))
 
-    roulette = boxes["roulette"]
-    rows.append(FitRow("well", "roulette", "diameter", 2 * roulette[3], 2 * layout.well_radius))
     segments = {k: v for k, v in boxes.items() if k.startswith("river_segment:")}
     for key, (x, y, _, _) in segments.items():
-        rows.append(FitRow("well", key, "length", max(x, y), river_length))
-        rows.append(FitRow("well", key, "width", min(x, y), river_width))
+        rows.append(FitRow("river", key, "length", max(x, y), river_length))
+        rows.append(FitRow("river", key, "width", min(x, y), river_width))
     stack = sum(z for _, _, z, _ in segments.values())
-    rows.append(FitRow("well", "river segments", "height", stack, river_height))
+    rows.append(FitRow("river", "river segments", "height", stack, river_height))
+
+    roulette = boxes["roulette"]
+    rows.append(FitRow("top", "roulette", "diameter", 2 * roulette[3] + 2 * well_clearance,
+                       min(layout.inner)))
     rows.append(FitRow(
-        "well", "roulette over the river", "height",
+        "top", "roulette over the walls", "height",
         river_height + roulette[2] + QR_SPOT_RIM, depth,
     ))
 
-    faces = _compartments(layout)
-    under = _well_compartments(layout, river_length, river_width)
     for name, holds in COMPARTMENTS.items():
-        face, height = (under[name], river_height) if name in under else (faces[name], depth)
-        if holds == "spare":
-            continue
+        _, _, w, h = layout.compartments[name]
         piece, group = _loose_group(holds)
         count = sum(n for _, n in group)
         need = LOOSE_FACTOR * sum(n * math.prod(boxes[key][:3]) for key, n in group)
-        rows.append(FitRow(name, f"{count} {holds}", "volume", need, face.area * height))
+        rows.append(FitRow(name, f"{count} {holds}", "volume", need, w * h * river_height))
         x, y, z, _ = boxes[piece]  # the largest of the group
         middle = sorted((x, y, z))[1]
-        rows.append(FitRow(name, holds, "width", middle, _widest(face)))
-        rows.append(FitRow(name, holds, "height", min(x, y, z), height))
+        rows.append(FitRow(name, holds, "width", middle, min(w, h)))
+        rows.append(FitRow(name, holds, "height", min(x, y, z), river_height))
 
     qr = boxes["qr_plate"]
     w, h = qr_spot_size()
     rows.append(FitRow("lid", "qr plate", "width", qr[0], w))
     rows.append(FitRow("lid", "qr plate", "length", qr[1], h))
-    half_w = (len(qr_spot_centers(layout)) * (w + 2 * wall) + QR_SPOT_GAP * (QR_PLATES - 1)) / 2
-    rows.append(FitRow("lid", "qr spots over the well", "radius",
-                       math.hypot(half_w, h / 2 + wall), layout.well_radius))
+    span = QR_PLATES * (w + 2 * wall) + QR_SPOT_GAP * (QR_PLATES - 1)
+    rows.append(FitRow("lid", "qr spots", "width", span, layout.inner[0]))
+    rows.append(FitRow("lid", "qr spots", "length", h + 2 * wall, layout.inner[1]))
     return rows
-
-
-def _widest(face: Face, step: float = 1.0) -> float:
-    """The diameter in mm of about the widest circle inside ``face``.
-
-    The boundary is sampled every ``step`` mm, and the answer is twice the
-    largest distance from a grid point inside to the nearest sample (so it
-    errs low by up to about ``step``).
-    """
-    import numpy as np
-
-    rings = []
-    for wire in face.wires():
-        count = max(8, int(wire.length / step))
-        rings.append(np.array([(p.X, p.Y) for p in (wire.position_at(i / count) for i in range(count))]))
-    boundary = np.concatenate(rings)
-    box = face.bounding_box()
-    xs = np.arange(box.min.X, box.max.X, step)
-    ys = np.arange(box.min.Y, box.max.Y, step)
-    grid = np.array([(x, y) for x in xs for y in ys])
-    inside = np.zeros(len(grid), dtype=bool)
-    for ring in rings:  # even-odd ray casting over every ring
-        a, b = ring, np.roll(ring, -1, axis=0)
-        for (x1, y1), (x2, y2) in zip(a, b):
-            crosses = (y1 > grid[:, 1]) != (y2 > grid[:, 1])
-            with np.errstate(divide="ignore", invalid="ignore"):
-                at = x1 + (grid[:, 1] - y1) * (x2 - x1) / (y2 - y1)
-            inside ^= crosses & (grid[:, 0] < at)
-    points = grid[inside]
-    if not len(points):
-        return 0.0
-    best = 0.0
-    for chunk in np.array_split(points, max(1, len(points) // 2000)):
-        d = np.sqrt(((chunk[:, None, :] - boundary[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
-        best = max(best, float(d.max()))
-    return 2 * best
 
 
 # --- Assembly ------------------------------------------------------------------

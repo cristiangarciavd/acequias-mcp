@@ -25,8 +25,9 @@ covers on the print plate, for ``acequias.plate.layout_plates``:
 - ``"river_segment"``: ``RectFootprint(*segment_size(players, side))``;
   ``"river_inlay"``: ``RectFootprint(*inlay_size(players, side, clearance))``
   (``acequias.cad.river_dims``)
-- ``"box_base"``: ``RectFootprint(*box_layout(...).size)``; ``"box_lid"``: that
-  grown by ``lid_fit + wall`` on every side (``acequias.cad.box_dims``)
+- ``"box_base"``: ``RectFootprint(*box_layout(...).size)`` (its river pocket
+  sets it too); ``"box_lid"``: that, at the default river pocket, grown by
+  ``lid_fit + wall`` on every side (``acequias.cad.box_dims``)
 
 Unlike ``acequias.cad.pieces`` this module imports neither build123d nor
 trimesh, so the layout needs no CAD. It reads only the sizes that set the
@@ -109,14 +110,12 @@ def piece_footprint(piece_type: str, variant: object = None, **params: Any) -> F
         side = _size(piece_type, params, "side")
         return RectFootprint(*inlay_size(variant, side, _size(piece_type, params, "clearance")))
     if piece_type in ("box_base", "box_lid"):
-        layout = box_layout(
-            _size(piece_type, params, "wall"),
-            _size(piece_type, params, "pocket_clearance"),
-            _size(piece_type, params, "well_clearance"),
-        )
+        sizes = [_size(piece_type, params, name)
+                 for name in ("wall", "pocket_clearance", "well_clearance")]
         if piece_type == "box_base":
-            return RectFootprint(*layout.size)
-        return RectFootprint(*lid_size(layout, _size(piece_type, params, "lid_fit")))
+            river = [_size(piece_type, params, n) for n in ("river_length", "river_width")]
+            return RectFootprint(*box_layout(*sizes, river_length=river[0], river_width=river[1]).size)
+        return RectFootprint(*lid_size(box_layout(*sizes), _size(piece_type, params, "lid_fit")))
     raise ValueError(f"no footprint for piece type {piece_type!r}")
 
 

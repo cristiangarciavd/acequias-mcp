@@ -1445,33 +1445,35 @@ def _box_pocket_clearance() -> Any:
 
 
 def _box_well_clearance() -> Any:
-    return _fit(1.0, "Gap between the roulette's rim and the well (base and lid must match)")
+    return _fit(1.0, "Least gap between the roulette's rim and the outer wall (base and lid must match)")
 
 
 class BoxBasePieceJSON(BaseModel):
-    """The storage box's base: a vine leaf with a grape cluster, for a full 5-player set."""
+    """The storage box's base for a full 5-player set: pockets and compartments, the roulette over them."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
     type: Literal["box_base"] = Field(description='Piece type: "box_base".')
     wall: float = _box_wall()
     floor: float = _length(1.2, "Thickness of the floor (0.8 to 3)")
-    depth: float = _length(51.0, "Height of the walls over the floor (30 to 60)")
+    depth: float = _length(51.0, "Height of the outer wall over the floor (30 to 60)")
     pocket_clearance: float = _box_pocket_clearance()
     well_clearance: float = _box_well_clearance()
     river_length: float = Field(
         130.0, ge=60, le=160,
         description=(
-            "Length of the river pocket in the well, in mm, 60 to 160 (the 4 printed river "
+            "Length of the river pocket in the base's corner, in mm, 60 to 160 (the 4 printed river "
             "segments stacked, up to 128 x 83.1 x 8.5 mm each)."
         ),
     )
-    river_width: float = _length(85.2, "Width of the river pocket (at most its length)")
-    river_height: float = _length(35.0, "Height of the river pocket's walls; the roulette rests on them")
+    river_width: float = _length(85.2, "Width of the river pocket (at most its length; the lid stays within 200 mm)")
+    river_height: float = _length(
+        35.0, "Height of every wall inside (river pocket, grapes, compartments); the roulette lies on them"
+    )
 
 
 class BoxLidPieceJSON(BaseModel):
-    """The storage box's lid: "ACEQUIAS" and the leaf's veins engraved, QR plate spots inside."""
+    """The storage box's lid: "ACEQUIAS" engraved, QR plate spots inside."""
 
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -1482,7 +1484,7 @@ class BoxLidPieceJSON(BaseModel):
     lid_fit: float = _fit(0.2, "Gap between the base's wall and the lid's skirt (a friction fit)")
     top: float = _length(1.2, "Thickness of the lid's top (0.8 to 3)")
     skirt: float = _length(8.0, "How far the skirt reaches down over the base (3 to 20)")
-    engrave_depth: float = _length(0.4, "Depth of the engraved title and veins (leaves at least 0.8 of top)")
+    engrave_depth: float = _length(0.4, "Depth of the engraved title (leaves at least 0.8 of top)")
 
 
 PieceJSON = Annotated[

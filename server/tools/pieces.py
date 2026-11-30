@@ -120,8 +120,8 @@ def generate_piece_stl(
     and "roulette_pin", the printed river: "river_segment" and its water
     "river_inlay" (each needs "players": 2 for the base, 3, 4 or 5 for
     the extension that player count adds), and the storage box for a 5-player set:
-    "box_base" and "box_lid" (a vine leaf with a grape cluster, two prints
-    that each fit the bed). Every size is
+    "box_base" and "box_lid" (two prints, each at most 200 x 200 mm; the
+    roulette lies on the base's walls inside). Every size is
     in mm and optional, with the defaults of the game's geometry profile.
 
     The file goes into the output folder (the ACEQUIAS_OUTPUT_DIR
