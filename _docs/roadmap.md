@@ -42,7 +42,7 @@ MVP pieces are plain and functional; the decorative layer below comes after the 
 - [x] Each tool has unit tests with pytest
 - [x] Every generated board has at least one reachable vineyard per player
 - [x] Turn-order advantage is at most 10%, in Normal and in Flash separately: the shipped Rules v3 is at most 0.06 in every count at 4000 games (Normal 2–5p, Flash 2–3p; [results](tuning-results.md#rules-v3-final-balance-at-4000-games-2026-11-29-and-2026-11-30)). Before it, with Rules v2 and `score_aware` bots, met at Normal 2–4p and Flash 2–3p; Normal 5p is 0.114 ± 0.049, accepted by the owner as within the margin (#103). Flash is limited to 2–3 players because 4–5p failed (follow-up #104)
-- [ ] A Normal game takes about 45–60 min and a Flash game 10–20 min, estimated at 1 minute per turn: met by Rules v2 at every player count except 2-player Normal, which takes about 20 min by the owner's choice (more rounds would only add passes). Rules v3 is tuned to the turn targets of #181 instead (`V3END2_TURN_TARGETS`), and every count meets them: about 17 / 20 / 28 / 28 min for Normal 2–5p and 11 / 17 min for Flash 2–3p at 35 s per turn
+- [x] Game length: the owner accepted the Rules v3 lengths (2026-11-30), which replace the old 45–60 min Normal / 10–20 min Flash target. Every count meets the turn targets of #181 (`V3END2_TURN_TARGETS`): about 17 / 20 / 28 / 28 min for Normal 2–5p and 11 / 17 min for Flash 2–3p at 35 s per turn
 - [x] Each STL is a closed solid and fits with the other pieces
 
 ## Tuning results
