@@ -96,8 +96,8 @@ def test_summary_absent_writes_nothing_and_stdout_is_unchanged(tmp_path, monkeyp
     # Both sweeps, in run order, each headed by one line; every candidate has a row.
     headers = [line for line in text.splitlines() if line.startswith("## ")]
     assert headers == [
-        "## Sweep `b0`: 10 games per row, seed 103001. Command: `uv run python scripts/tune.py --sweep b0`",
-        "## Sweep `v3bribe`: 10 games per row, seed 168001. Command: `uv run python scripts/tune.py --sweep v3bribe`",
+        "## Sweep `b0`: 10 games per row, seed 103001. Command: `uv run python scripts/tune.py --sweep b0 --games 10`",
+        "## Sweep `v3bribe`: 10 games per row, seed 168001. Command: `uv run python scripts/tune.py --sweep v3bribe --games 10`",
     ]
     assert text.startswith(headers[0])
     assert text.count("| failed: x |") == 1 + len(tune.V3BRIBE_COSTS) * 2

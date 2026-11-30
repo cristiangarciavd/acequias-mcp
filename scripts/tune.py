@@ -2642,7 +2642,8 @@ def do_sweeps(sweeps: list[Sweep], run, modes, games: int, players_list=PLAYER_C
     at = 0
     for sweep, jobs in zip(sweeps, per_sweep):
         mine, at = outcomes[at:at + len(jobs)], at + len(jobs)
-        command = f"uv run python scripts/tune.py --sweep {sweep.name}{flags}"
+        games_flag = f" --games {games}" if games != SWEEP_GAMES else ""
+        command = f"uv run python scripts/tune.py --sweep {sweep.name}{games_flag}{flags}"
         print(f"## Sweep `{sweep.name}`: {sweep.title}\n")
         print(f"Command: `{command}`. "
               f"{games} games per row, seed {sweep.seed}. {TURNS_NOTE}\n")
