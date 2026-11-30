@@ -89,7 +89,7 @@ Each proposal gives the grams saved (share of the ~640 g set), the time saved, a
 | 1 | **No printed box** (a cardboard box or a cloth bag) | 275 g (43%), 9.2 h, 2 plates | None. Presentation only |
 | 1b | Or a thinner box: walls and floor 0.8 mm (now 1.2), lid wall 0.8 mm | 73 g (11.5%), 2.4 h | None. The box is less stiff (0.8 mm is the minimum wall) |
 | 2 | **48 canal hexes instead of 80** (same mix, 21/11/8/3/3/2). The bag stays 16 per player up to 3 players (48), and at 4 and 5 it holds all 48 | 63 g (9.9%), 2.1 h | Runs out in 0 of 24,000 games (at most 45 ever leave the bag). It is a rule change at 4-5 players (the bag size), with the same mix and no other effect. The box needs 5 hex stacks, not 8 |
-| 3 | **Smaller roulette**: Ø140 mm (now 160) with 1.3 mm wedges (now 1.6) | 23 g (3.6%), 0.8 h | None for play, but the sectors are smaller to read. The pointer must shrink to stay inside the rim |
+| 3 | **Smaller roulette**: Ø140 mm (now 160) with 1.3 mm wedges (now 1.6) | 23 g (3.6%), 0.8 h | Not applicable: the owner declared the roulette base and wedges final after test print 3 and will not reprint them |
 | 4 | Infill 10% (now 15%) | 8 g (1.3%) | None. Slightly weaker top surfaces on hexes and the river |
 | 5 | Half the debt tokens: 10 × 1, 8 × 2, 4 × 5, 3 × 10 (76 debt) | 6 g (1%), 0.4 h | Runs out in 0 games (at most 50 debt on the table). Players make change |
 | 6 | 20 owner pegs per player (now 28) | 3.2 g (0.5%), 0.3 h | Runs out in 0 games (at most 19), with 1 spare per player left for the 2-player maximum |
@@ -97,4 +97,4 @@ Each proposal gives the grams saved (share of the ~640 g set), the time saved, a
 
 Canals and river segments are kept unless the numbers show a clear excess. The canals do show one: 80 in the set against 45 at most out of the bag. The river segments are all used at 5 players, so they stay.
 
-Proposals 1 (or 1b) to 3 save 361 g (57%) with no printed box, or 159 g (25%) with the thinner box. Proposals 5 to 7 save little filament (11 g in all), but they shorten the fiddly small-piece plates and the sorting, and leave less to lose. If the counts are cut, keep a spare or two of each.
+Proposals 1 (or 1b) and 2 save 338 g (53%) with no printed box, or 136 g (21%) with the thinner box (proposal 3 does not apply). Proposals 5 to 7 save little filament (11 g in all), but they shorten the fiddly small-piece plates and the sorting, and leave less to lose. If the counts are cut, keep a spare or two of each.
