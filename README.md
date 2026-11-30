@@ -55,6 +55,7 @@ Read only what the task needs:
 | [`_docs/rules-history.md`](_docs/rules-history.md) | Rules v1 and v2, the variants evaluated; the reference for the v2 presets |
 | [`_docs/architecture.md`](_docs/architecture.md) | Code work: MCP tools, hex convention, domain model, config, board, engine, bots, simulation, performance, Board JSON, Rules v3 in the engine, tech stack |
 | [`_docs/pieces.md`](_docs/pieces.md) | Physical pieces: geometry profile, plates, printing, CAD pieces |
+| [`_docs/print-budget.md`](_docs/print-budget.md) | Filament, weight and print time of a 5-player set by piece type, real usage from simulation, and where to cut |
 | [`_docs/roadmap.md`](_docs/roadmap.md) | Roadmap, MVP, quality criteria, tuning results and sweeps, open questions |
 | [`_docs/tuning-results.md`](_docs/tuning-results.md) | The full tuning report of #20 and #103 |
 | [`_docs/test-print-1.md`](_docs/test-print-1.md) | The first test print report |
