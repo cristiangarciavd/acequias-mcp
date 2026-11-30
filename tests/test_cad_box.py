@@ -89,7 +89,7 @@ def test_grapes_hold_the_canal_stacks_and_the_die():
 
 def test_walls_between_pockets_are_at_least_one_wall_thick():
     layout = box_layout()
-    r, wall = layout.grape_radius, layout.wall
+    r, wall = layout.grape_radius, layout.inner_wall
     for i, a in enumerate(layout.grapes):
         assert math.dist(a, layout.well) - r - layout.well_radius >= wall - 1e-6
         for b in layout.grapes[i + 1:]:
@@ -155,8 +155,8 @@ def test_lid_is_one_watertight_solid_of_its_footprint(lid, tmp_path):
 
 @cad
 def test_box_is_cheap_in_filament(base, lid):
-    # Thin walls: under 270 cm3 of plastic for both prints (about 258 at 51 mm deep).
-    assert (base.volume + lid.volume) / 1000 < 270
+    # Thin walls (0.8 mm inside, 1.2 mm outer): under 240 cm3 for both prints (227 today).
+    assert (base.volume + lid.volume) / 1000 < 240
 
 
 @cad
@@ -222,9 +222,9 @@ def test_compartments_are_split_by_walls(base):
     for name, face in faces.items():
         if not name.startswith("well."):
             assert face.distance_to(Pos(*layout.well) * Circle(layout.well_radius)) >= (
-                layout.wall - 1e-3
+                layout.inner_wall - 1e-3
             ), name
-        assert face.distance_to(pockets) >= layout.wall - 1e-3, name
+        assert face.distance_to(pockets) >= layout.inner_wall - 1e-3, name
 
 
 @cad
@@ -268,6 +268,7 @@ def test_closed_box_has_the_lid_on_the_walls(base, lid):
     "kwargs, name",
     [
         ({"wall": 0.5}, "wall"),
+        ({"inner_wall": 0.5}, "inner_wall"),
         ({"floor": 0.5}, "floor"),
         ({"depth": 25.0}, "depth"),
         ({"depth": 32.0}, "depth"),

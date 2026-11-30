@@ -50,6 +50,7 @@ from acequias.cad.box_dims import (
     DEFAULT_DEPTH,
     DEFAULT_ENGRAVE_DEPTH,
     DEFAULT_FLOOR,
+    DEFAULT_INNER_WALL,
     DEFAULT_LID_FIT,
     DEFAULT_POCKET_CLEARANCE,
     DEFAULT_RIVER_HEIGHT,
@@ -135,8 +136,8 @@ def _outline(layout: BoxLayout) -> Sketch:
 
 def _spaces(layout: BoxLayout) -> list[Face]:
     """Every space between the lobes' walls, the well's and the grapes' (faces on ``z = 0``)."""
-    wall = layout.wall
-    inside = offset(_outline(layout), -wall)
+    inside = offset(_outline(layout), -layout.wall)
+    wall = layout.inner_wall
     cut = Sketch() + Pos(*layout.well) * Circle(layout.well_radius + wall)
     for grape in layout.grapes:
         cut += Pos(*grape) * Circle(layout.grape_radius + wall)
@@ -161,7 +162,7 @@ def _compartments(layout: BoxLayout) -> dict[str, Face]:
 
 def _river_walls(layout: BoxLayout, river_length: float, river_width: float) -> Sketch:
     """The river pocket's frame and the two walls from its ends to the well, centered on the well."""
-    wall = layout.wall
+    wall = layout.inner_wall
     frame = Rectangle(river_length + 2 * wall, river_width + 2 * wall) - Rectangle(
         river_length, river_width
     )
@@ -215,13 +216,14 @@ def box_base(
     river_length: float = DEFAULT_RIVER_LENGTH,
     river_width: float = DEFAULT_RIVER_WIDTH,
     river_height: float = DEFAULT_RIVER_HEIGHT,
+    inner_wall: float = DEFAULT_INNER_WALL,
 ) -> Solid:
     """The box's base, as printed (floor down), sizes in mm.
 
-    A ``floor`` under walls ``wall`` thick and ``depth`` high: the outer wall
-    in the leaf-and-cluster outline (``box_dims.box_layout``), the well's
-    round wall, a wall around every grape pocket, and one along each lobe's
-    vein. On the well's floor, the river pocket: a ``river_length`` x
+    A ``floor`` under walls ``depth`` high: the outer wall, ``wall`` thick,
+    in the leaf-and-cluster outline (``box_dims.box_layout``); inside,
+    ``inner_wall`` thick, the well's round wall, a wall around every grape
+    pocket, and one along each lobe's vein. On the well's floor, the river pocket: a ``river_length`` x
     ``river_width`` frame ``river_height`` high for the stacked river segments (#194), with a
     wall from each end to the well's wall.
     The roulette rests on them, over two compartments ("well.north" and
@@ -232,7 +234,7 @@ def box_base(
     ``MIN_DEPTH``..``MAX_DEPTH`` or too shallow for the roulette over the
     river, a river pocket that leaves the well, or a box over the bed.
     """
-    layout = _checked_layout(wall, pocket_clearance, well_clearance)
+    layout = _checked_layout(wall, pocket_clearance, well_clearance, inner_wall)
     _check_size("floor", floor)
     _check_range("floor", floor, MIN_WALL, MAX_WALL)
     _check_size("depth", depth)
@@ -254,12 +256,16 @@ def box_base(
     return _single_solid(body.cut(hollow).fuse(river).clean(), "box_base")
 
 
-def _checked_layout(wall: float, pocket_clearance: float, well_clearance: float) -> BoxLayout:
-    _check_size("wall", wall)
-    _check_range("wall", wall, MIN_WALL, MAX_WALL)
+def _checked_layout(
+    wall: float, pocket_clearance: float, well_clearance: float,
+    inner_wall: float = DEFAULT_INNER_WALL,
+) -> BoxLayout:
+    for name, value in (("wall", wall), ("inner_wall", inner_wall)):
+        _check_size(name, value)
+        _check_range(name, value, MIN_WALL, MAX_WALL)
     _check_fit("pocket_clearance", pocket_clearance)
     _check_fit("well_clearance", well_clearance)
-    return box_layout(wall, pocket_clearance, well_clearance)
+    return box_layout(wall, pocket_clearance, well_clearance, inner_wall)
 
 
 def _check_river(layout, depth, river_length, river_width, river_height) -> None:
@@ -268,7 +274,9 @@ def _check_river(layout, depth, river_length, river_width, river_height) -> None
         _check_size(name, value)
     if river_width > river_length:
         raise ValueError(f"river_width must be at most river_length, got {river_width!r}")
-    half_diagonal = math.hypot(river_length / 2 + layout.wall, river_width / 2 + layout.wall)
+    half_diagonal = math.hypot(
+        river_length / 2 + layout.inner_wall, river_width / 2 + layout.inner_wall
+    )
     if half_diagonal > layout.well_radius:
         raise ValueError(
             f"river_length {river_length!r} x river_width {river_width!r} does not fit the "
@@ -308,11 +316,12 @@ def box_lid(
     top: float = DEFAULT_TOP,
     skirt: float = DEFAULT_SKIRT,
     engrave_depth: float = DEFAULT_ENGRAVE_DEPTH,
+    inner_wall: float = DEFAULT_INNER_WALL,
 ) -> Solid:
     """The box's lid, as printed (top face down), sizes in mm.
 
-    ``wall``, ``pocket_clearance`` and ``well_clearance`` must match the
-    base. A top ``top`` thick over the base's outline grown by ``lid_fit``
+    ``wall``, ``pocket_clearance``, ``well_clearance`` and ``inner_wall``
+    must match the base. A top ``top`` thick over the base's outline grown by ``lid_fit``
     and ``wall``; a skirt ``wall`` thick reaches ``skirt`` down outside the
     base's wall with ``lid_fit`` between them. On top, ``TITLE`` (bundled
     font) and one vein per lobe are engraved ``engrave_depth`` deep; inside,
@@ -322,7 +331,7 @@ def box_lid(
     Raises ``ValueError`` naming the parameter for a bad size, an
     engraving that leaves under ``MIN_WALL`` of top, or a lid over the bed.
     """
-    layout = _checked_layout(wall, pocket_clearance, well_clearance)
+    layout = _checked_layout(wall, pocket_clearance, well_clearance, inner_wall)
     _check_fit("lid_fit", lid_fit)
     for name, value in (("top", top), ("skirt", skirt), ("engrave_depth", engrave_depth)):
         _check_size(name, value)
@@ -479,6 +488,7 @@ def box_fit_report(
     river_length: float = DEFAULT_RIVER_LENGTH,
     river_width: float = DEFAULT_RIVER_WIDTH,
     river_height: float = DEFAULT_RIVER_HEIGHT,
+    inner_wall: float = DEFAULT_INNER_WALL,
 ) -> list[FitRow]:
     """Every check that a full 5-player set fits the box, from the pieces' real sizes.
 
@@ -491,7 +501,7 @@ def box_fit_report(
     compartment's, and each piece's middle size against the widest it
     leaves free. Lid: each QR plate in its spot.
     """
-    layout = box_layout(wall, pocket_clearance, well_clearance)
+    layout = box_layout(wall, pocket_clearance, well_clearance, inner_wall)
     boxes = piece_boxes()
     rows: list[FitRow] = []
     grape_d = 2 * layout.grape_radius

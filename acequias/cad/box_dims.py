@@ -21,8 +21,11 @@ bounding box, which ``acequias.cad.footprints`` and the bed check read.
 The river pocket (``DEFAULT_RIVER_LENGTH``, ``DEFAULT_RIVER_WIDTH``,
 ``DEFAULT_RIVER_HEIGHT``) holds the four printed river segments (#194) in one
 stack, from their sizes in ``acequias.cad.river_dims``. That stack and the
-roulette over it set the depth: 51 mm, up from 41 mm (#227, a proposal for
-the owner: the footprint stays the same, see ``DEFAULT_DEPTH``).
+roulette over it set the depth: 51 mm (#227, see ``DEFAULT_DEPTH``).
+
+The outer wall (``DEFAULT_WALL``) is thicker than the walls inside
+(``DEFAULT_INNER_WALL``: the well's, the grapes' shared walls, the veins and
+the river frame), for stiffness at a low filament cost (#227).
 """
 
 from __future__ import annotations
@@ -51,7 +54,11 @@ MAX_FIT = 2.0
 """The largest clearance or fit in mm."""
 
 DEFAULT_WALL = 1.2
-"""Thickness in mm of every wall (three nozzle widths): thin, to save filament."""
+"""Thickness in mm of the outer wall (three nozzle widths), the lid's skirt and its QR frames."""
+
+DEFAULT_INNER_WALL = 0.8
+"""Thickness in mm of every wall inside the base (``MIN_WALL``, #227): the
+well's, the grapes' shared walls, the lobes' veins and the river frame."""
 
 DEFAULT_FLOOR = 1.2
 """Thickness in mm of the base's floor and of the lid's top."""
@@ -241,6 +248,7 @@ class BoxLayout:
     veins: tuple[tuple[tuple[float, float], tuple[float, float]], ...]
     size: tuple[float, float]
     wall: float
+    inner_wall: float = DEFAULT_INNER_WALL
 
 
 def leaf_radius(phi: float, sinus: float) -> float:
@@ -258,17 +266,18 @@ def box_layout(
     wall: float = DEFAULT_WALL,
     pocket_clearance: float = DEFAULT_POCKET_CLEARANCE,
     well_clearance: float = DEFAULT_WELL_CLEARANCE,
+    inner_wall: float = DEFAULT_INNER_WALL,
 ) -> BoxLayout:
     """The layout of the base for these sizes (see ``BoxLayout``).
 
     The leaf's sinuses lie on the well's wall, so every lobe is its own
     space; the top row of grapes touches the well's wall, and neighbouring
-    grapes share one wall.
+    grapes share one wall; walls inside are ``inner_wall`` thick, the outer one ``wall``.
     """
     well_radius = DEFAULT_ROULETTE_DIAMETER / 2 + well_clearance
     sinus = well_radius + wall
     grape_radius = CANAL_SIDE + pocket_clearance
-    pitch = 2 * grape_radius + wall
+    pitch = 2 * grape_radius + inner_wall
 
     def at(radius: float, degrees: float) -> tuple[float, float]:
         a = math.radians(degrees + TIP_ANGLE)
@@ -280,7 +289,7 @@ def box_layout(
 
     axis = math.radians(TIP_ANGLE + 180.0)
     ux, uy = math.cos(axis), math.sin(axis)
-    reach = sinus + grape_radius  # center distance that touches the well's wall
+    reach = well_radius + inner_wall + grape_radius  # touches the well's wall
     first = [(k - (CLUSTER_ROWS[0] - 1) / 2) * pitch for k in range(CLUSTER_ROWS[0])]
     u0 = max(math.sqrt(reach**2 - v**2) for v in first if abs(v) < reach)
     grapes = []
@@ -307,6 +316,7 @@ def box_layout(
         veins=tuple((moved(a), moved(b)) for a, b in veins),
         size=(max(xs) - min(xs), max(ys) - min(ys)),
         wall=wall,
+        inner_wall=inner_wall,
     )
 
 
