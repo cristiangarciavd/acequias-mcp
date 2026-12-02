@@ -23,8 +23,7 @@ part of the Inca empire. In 1561 the city of Mendoza was founded where the main
 acequias already ran. After the 1861 earthquake the city was rebuilt with acequias
 along its streets to water the trees. In 1884 the province passed its Water Law,
 still in force: it created the water authority that is today's Departamento General
-de Irrigación. Today Mendoza grows about 70% of Argentina's vineyards, all of them
-irrigated.
+de Irrigación. Today Mendoza grows about 70% of Argentina's vineyards, and the vine is its main irrigated crop.
 
 *That is why the game is called Acequias: without them, Mendoza would have no
 vineyards.*
