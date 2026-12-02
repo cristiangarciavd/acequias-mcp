@@ -10,6 +10,27 @@ and the engine is `acequias/` (`planting = vertices`, `board_shape = river_strip
 > presets `NORMAL_V3` and `FLASH_V3` (`acequias.config.RULES_V3`, #182), which the
 > engine and the MCP tools use by default; Rules v2 stays as `NORMAL_V2` / `FLASH_V2`.
 
+## A bit of history
+
+Mendoza is dry land: about 200 mm of rain falls in a year. The water comes down
+from the Andes, in rivers fed by melting snow and ice, and the acequias carry it to
+every farm. That is how the oases were born: they cover only 3 to 5% of the
+province, yet most people in Mendoza live there.
+
+The acequias are older than the city. Before the Spanish arrived, the Huarpe people
+already watered their fields with them, and in the 15th century their lands became
+part of the Inca empire. In 1561 the city of Mendoza was founded where the main
+acequias already ran. After the 1861 earthquake the city was rebuilt with acequias
+along its streets to water the trees. In 1884 the province passed its Water Law,
+still in force: it created the water authority that is today's Departamento General
+de Irrigación. Today Mendoza grows about 70% of Argentina's vineyards, all of them
+irrigated.
+
+*That is why the game is called Acequias: without them, Mendoza would have no
+vineyards.*
+
+Sources: [A short history of Mendoza's acequias](acequias-history.md).
+
 ## Goal
 
 Build canals that carry water from the river, plant vineyards along them, and score
