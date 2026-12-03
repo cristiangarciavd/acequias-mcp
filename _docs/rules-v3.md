@@ -49,6 +49,7 @@ the most points when the game ends.
 | Vineyard supply | Shared vineyard pieces per varietal: 2 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (14 in all), or 3 and 1 (20 in all) in Normal with 4 or 5 players |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
 | Debt tokens | Track what each player paid for bribes: 15 of value 1, 10 of 2, 6 of 5 and 4 of 10 (105 in all), sized by value: 10, 12, 14 and 16 mm across. Make change freely (for example five 1s for a 5) |
+| Box | Box base with compartments and a lid with an engraved vine leaf. Inside the lid, two QR plates link to the Spanish and English rulebooks. 10 round lifters for the canal and die pockets and 9 thin drawers for the rectangular compartments let players lift the pieces out without turning the box over. |
 
 There is no season die and no vineyard tiles under Rules v3.
 
