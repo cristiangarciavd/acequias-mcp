@@ -52,6 +52,7 @@ Read only what the task needs:
 | [`_docs/varietals.md`](_docs/varietals.md) | The 8 varietals: print colors, points, sourced facts |
 | [`_docs/blends.md`](_docs/blends.md) | The cortes (blends) research |
 | [`_docs/action-die.md`](_docs/action-die.md) | What each Rules v3 die face means in Mendoza, and its icon |
+| [`_docs/acequias-history.md`](_docs/acequias-history.md) | Why Mendoza has acequias: climate, the Huarpe canals, the 1884 Water Law, the vineyards (research, #259) |
 | [`_docs/rules-history.md`](_docs/rules-history.md) | Rules v1 and v2, the variants evaluated; the reference for the v2 presets |
 | [`_docs/architecture.md`](_docs/architecture.md) | Code work: MCP tools, hex convention, domain model, config, board, engine, bots, simulation, performance, Board JSON, Rules v3 in the engine, tech stack |
 | [`_docs/pieces.md`](_docs/pieces.md) | Physical pieces: geometry profile, plates, printing, CAD pieces |

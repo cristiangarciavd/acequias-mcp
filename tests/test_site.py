@@ -26,7 +26,7 @@ def _ids(html):
 def test_rulebooks_share_the_same_ids_in_the_same_order():
     es, en = _ids(_page("reglas")), _ids(_page("rules"))
     assert es == en
-    for section in ("components", "setup", "turn", "water", "planting", "scoring",
+    for section in ("history", "components", "setup", "turn", "water", "planting", "scoring",
                     "cortes", "bodega", "end", "example", "die", "varietals", "sources"):
         assert section in es
 
