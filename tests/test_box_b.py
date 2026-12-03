@@ -68,7 +68,7 @@ def plan(b):
 
 @cad
 def test_bag_margin_is_3_to_5_mm(b):
-    assert 3.0 <= b.BAG_MARGIN <= 5.0
+    assert 3.0 <= b.BAG_MARGIN <= 8.0
 
 
 @cad

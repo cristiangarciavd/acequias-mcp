@@ -91,8 +91,8 @@ from acequias.cad.tokens import _check_size, _single_solid
 
 # --- Sizes ---------------------------------------------------------------------
 
-BAG_MARGIN = 4.0
-"""Room in mm added over the packing plan's height (4 mm, in the README too):
+BAG_MARGIN = 6.0
+"""Room in mm added over the packing plan's height (6 mm, owner choice on #267; in the README too):
 the bags' film, pieces that do not lie quite flat in a bag, and print tolerance."""
 
 BAG_FILL = 0.5
@@ -125,7 +125,7 @@ QR_RECESS_DEPTH = QR_PLATE_THICKNESS
 QR_PAD_RISE = round(QR_RECESS_DEPTH + MIN_WALL - DEFAULT_FLOOR, 6)
 """Height in mm of a QR pad over the floor (1.2): ``MIN_WALL`` of floor stays under each recess."""
 
-DEFAULT_DEPTH_B = 37.9
+DEFAULT_DEPTH_B = 39.9
 """Height in mm of Box B's outer wall over the floor: the packing plan's height
 (33.9: 20 mm of canal stacks under the 13.9 mm roulette) plus ``BAG_MARGIN``,
 rounded up to 0.1 mm. A test checks it against ``packing_plan()``."""
