@@ -20,7 +20,7 @@ province, yet most people in Mendoza live there.
 The acequias are older than the city. Before the Spanish arrived, the Huarpe people
 already watered their fields with them, and in the 15th century their lands became
 part of the Inca empire. In 1561 the city of Mendoza was founded where the main
-acequias already ran. After the 1861 earthquake the city was rebuilt with acequias
+acequias and canals already ran. After the 1861 earthquake the city was rebuilt with acequias
 along its streets to water the trees. In 1884 the province passed its Water Law,
 still in force: it created the water authority that is today's Departamento General
 de Irrigación. Today Mendoza grows about 70% of Argentina's vineyards, and the vine is its main irrigated crop.
