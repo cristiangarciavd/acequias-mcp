@@ -2,8 +2,12 @@
 
 Usage (from the repo root; needs the ``cad`` extra):
 
-    uv run python scripts/lifter_plates.py            # writes output/lifters/
+    uv run python scripts/lifter_plates.py --out output/lifters-2   # a new (or empty) folder
     uv run python scripts/lifter_plates.py --list     # the plate list only, no CAD
+
+Output folders are never overwritten: the script exits before any CAD work if ``--out``
+(default ``output/lifters/``) already holds any file, hidden ones included, or is a file.
+Pick a new folder name each time.
 
 Every lifter of ``acequias.cad.lifter_dims`` (one per grape pocket, and a tray and an L
 profile per rectangular compartment) on the Bambu Lab A1's whole ``PRINTER_BED``:
@@ -123,14 +127,16 @@ def build(out: Path) -> None:
         print(f"{rows[-1][0]}: {len(plate.placements)} objects, {g:.1f} g, {minutes:.0f} min", flush=True)
     fp.write_bambu_project(out / f"{PROJECT_NAME}.3mf", project, meshes,
                            [fp.FILAMENT_COLORS[COLOR]], title="Acequias box lifters")
-    (out / "README.md").write_text(readme(rows), encoding="utf-8")
+    (out / "README.md").write_text(readme(rows, out), encoding="utf-8")
 
 
-def readme(rows: Sequence[tuple[str, list[str], float, float]]) -> str:
+def readme(rows: Sequence[tuple[str, list[str], float, float]], out: Path | None = None) -> str:
     lines = [
         "# Box lifters (#261)",
         "",
-        "Lifters for the printed box base, made by `uv run python scripts/lifter_plates.py`. "
+        "Lifters for the printed box base, made by `uv run python scripts/lifter_plates.py "
+        f"--out {fp.out_label(out, OUT_DIR)}`. Output folders are never overwritten: the next "
+        "run needs a new `--out` folder. "
         f"`{PROJECT_NAME}.3mf` is a Bambu Studio project (Bambu Lab A1, 256 mm bed, one "
         "filament); `stl/` holds one STL per lifter. The box base is plate 1 only to compare "
         "against the printed one: do not print it again.",
@@ -165,6 +171,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if "final-print" in args.out.resolve().parts:
         raise SystemExit("refusing to write into output/final-print/")
+    fp.check_out(args.out, "uv run python scripts/lifter_plates.py")
     build(args.out)
     return 0
 

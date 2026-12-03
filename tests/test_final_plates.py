@@ -218,3 +218,52 @@ def test_bambu_plate_grid():
     assert fp.plate_origin(4, 20) == (pytest.approx(4 * stride), 0)
     assert fp.plate_origin(5, 20) == (0, pytest.approx(-stride))
     assert fp.plate_origin(19, 20) == (pytest.approx(4 * stride), pytest.approx(-3 * stride))
+
+
+# --- never overwrite (#263): no CAD needed, the check runs before any build ---
+
+lp = importlib.import_module("lifter_plates")
+SCRIPT_MODULES = [fp, lp]
+
+
+@pytest.mark.parametrize("mod", SCRIPT_MODULES)
+@pytest.mark.parametrize("name", ["acequias-full-set.3mf", ".hidden", "README.md"])
+def test_non_empty_out_is_refused_and_untouched(mod, name, tmp_path):
+    (tmp_path / name).write_bytes(b"owner edit")
+    before = (tmp_path / name).stat().st_mtime_ns
+    with pytest.raises(SystemExit) as err:
+        mod.main(["--out", str(tmp_path)])
+    assert str(tmp_path) in str(err.value) and "--out" in str(err.value)
+    assert [p.name for p in tmp_path.iterdir()] == [name]
+    assert (tmp_path / name).read_bytes() == b"owner edit"
+    assert (tmp_path / name).stat().st_mtime_ns == before
+
+
+@pytest.mark.parametrize("mod", SCRIPT_MODULES)
+def test_out_that_is_a_file_is_refused(mod, tmp_path):
+    target = tmp_path / "file.txt"
+    target.write_text("x")
+    with pytest.raises(SystemExit) as err:
+        mod.main(["--out", str(target)])
+    assert "is a file" in str(err.value)
+
+
+@pytest.mark.parametrize("mod", SCRIPT_MODULES)
+def test_list_works_with_non_empty_out(mod, tmp_path, capsys):
+    (tmp_path / "keep.txt").write_text("x")
+    assert mod.main(["--list", "--out", str(tmp_path)]) == 0
+    assert capsys.readouterr().out
+    assert [p.name for p in tmp_path.iterdir()] == ["keep.txt"]
+
+
+@pytest.mark.parametrize("mod", SCRIPT_MODULES)
+def test_new_and_empty_out_pass_the_check(mod, tmp_path):
+    fp.check_out(tmp_path, "cmd")
+    fp.check_out(tmp_path / "new", "cmd")
+
+
+@pytest.mark.parametrize("mod", SCRIPT_MODULES)
+def test_no_force_flag(mod, capsys):
+    with pytest.raises(SystemExit):
+        mod.main(["--help"])
+    assert "force" not in capsys.readouterr().out.lower()
