@@ -2,8 +2,12 @@
 
 Usage (from the repo root; needs the ``cad`` extra):
 
-    uv run python scripts/final_plates.py                # writes output/final-print/
+    uv run python scripts/final_plates.py --out output/final-print-2   # a new (or empty) folder
     uv run python scripts/final_plates.py --list         # the plate list only, no CAD
+
+Output folders are never overwritten: the script exits before any CAD work if ``--out``
+(default ``output/final-print/``) already holds any file, hidden ones included, or is a
+file. Pick a new folder name each time.
 
 Every piece of ``acequias.cad.piece_set.set_entries()`` (the trimmed set, #248) goes on a
 ``BED`` bed with a ``MARGIN`` margin and ``GAP`` between pieces, laid out by
@@ -513,6 +517,24 @@ def placed(mesh: Mesh, placement: Placement) -> Mesh:
     return [(x + placement.x, y + placement.y, z) for x, y, z in vertices], triangles
 
 
+def out_label(out: Path | None, default: Path) -> str:
+    """The ``--out`` value for a README: relative to the repo root when inside it."""
+    path = out if out is not None else default
+    try:
+        return path.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def check_out(out: Path, command: str) -> None:
+    """Exit with one line if ``out`` is a file or a non-empty folder (never overwrite)."""
+    if out.exists() and not out.is_dir():
+        raise SystemExit(f"{out} is a file, not a folder: pass a new folder with --out")
+    if out.is_dir() and any(out.iterdir()):
+        raise SystemExit(f"{out} is not empty and is never overwritten: "
+                         f"use a new folder, e.g. `{command} --out <new folder>`")
+
+
 def build(out: Path) -> None:
     pieces, by_id = set_pieces()
     footprints = {p.id: p.footprint for p in pieces}
@@ -550,7 +572,7 @@ def build(out: Path) -> None:
     write_bambu_project(out / f"{PROJECT_NAME}.3mf", project_plates(plates, by_id), meshes,
                         list(FILAMENT_COLORS.values()), title="Acequias full set")
     print(f"{PROJECT_NAME}.3mf: {len(plates)} plates, {len(FILAMENT_COLORS)} filaments", flush=True)
-    (out / "README.md").write_text(readme(rows, by_id), encoding="utf-8")
+    (out / "README.md").write_text(readme(rows, by_id, out), encoding="utf-8")
 
 
 def mesh_box(meshes: Sequence[Mesh]) -> tuple[float, float, float, float]:
@@ -559,7 +581,8 @@ def mesh_box(meshes: Sequence[Mesh]) -> tuple[float, float, float, float]:
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def readme(rows: Sequence[tuple[Plate, float, float]], by_id: dict[str, dict[str, Any]]) -> str:
+def readme(rows: Sequence[tuple[Plate, float, float]], by_id: dict[str, dict[str, Any]],
+           out: Path | None = None) -> str:
     total_g = sum(g for _, g, _ in rows)
     total_min = sum(m for _, _, m in rows)
     pieces = sum(len(p.placements) for p, _, _ in rows)
@@ -568,7 +591,9 @@ def readme(rows: Sequence[tuple[Plate, float, float]], by_id: dict[str, dict[str
         "",
         f"The full 5-player set (trimmed in #248, {pieces} pieces) on {len(rows)} plates, "
         f"for a {BED[0]:g} x {BED[1]:g} mm bed with a {MARGIN:g} mm margin and {GAP:g} mm "
-        "between pieces. Made by `uv run python scripts/final_plates.py`.",
+        "between pieces. Made by "
+        f"`uv run python scripts/final_plates.py --out {out_label(out, OUT_DIR)}`. Output "
+        "folders are never overwritten: the next run needs a new `--out` folder.",
         "",
         "Per plate: a `.3mf` (one object per piece, already placed), an `.stl` (the whole "
         "plate as one mesh) and an `.svg` (the layout seen from above). One color per plate. "
@@ -616,6 +641,7 @@ def main(argv: list[str] | None = None) -> int:
             contents = ", ".join(f"{n} {k}" for k, n in plate_contents(plate, by_id).items())
             print(f"{plate_name(plate)}: {contents}")
         return 0
+    check_out(args.out, "uv run python scripts/final_plates.py")
     build(args.out)
     return 0
 
