@@ -48,7 +48,7 @@ the most points when the game ends.
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
 | Vineyard supply | Shared vineyard pieces per varietal: 2 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (14 in all), or 3 and 1 (20 in all) in Normal with 4 or 5 players |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
-| Score track | A track from -20 to 60 (81 spaces), printed in 9 segments that join end to end, with one marker per player in the player's color (5 in all; see [Score track](#score-track)) |
+| Score tracker | One per player, in the player's color: a tens slider (0 to 6) and a units slider (0 to 9) that count positive points, 0 to 60 (5 in all; see [Score tracker](#score-tracker)) |
 | Debt tokens | Track what each player paid for bribes: 15 of value 1, 10 of 2, 6 of 5 and 4 of 10 (105 in all), sized by value: 10, 12, 14 and 16 mm across. Make change freely (for example five 1s for a 5) |
 | Box | Box base with compartments and a lid with an engraved vine leaf. Inside the lid, two QR plates link to the Spanish and English rulebooks. 10 round lifters for the canal and die pockets and 9 thin drawers for the rectangular compartments let players lift the pieces out without turning the box over. |
 
@@ -70,8 +70,8 @@ There is no season die and no vineyard tiles under Rules v3.
 4. **Market.** Draw 4 pieces and lay them face up: the market.
 5. **Players.** Each player takes their owner tokens and their bodega token. The
    floodgates, the debt tokens, the roulette and the die go in the middle.
-6. **Score track.** Place the score track within reach of all players and put each
-   player's marker on **0**.
+6. **Score tracker.** Each player takes their score tracker and puts both sliders (tens
+   and units) on **0**.
 7. **Start player.** Choose a start player. The start player moves to the next seat
    every round, like the *turnos de riego* (watering turns) of Mendoza's *acequias*.
 
@@ -189,16 +189,15 @@ on the board when you build (the same test as the cortes). The bodega
 is worth **12 points**, split in thirds like a vineyard (4 per watered third, for each
 canal owner). It has no varietal and is never moved or resown.
 
-### Score track
+### Score tracker
 
-The score track runs from **-20 to 60**, with one marker per player. A player's total
-changes with floodgates (a floodgate that dries or reopens a canal moves thirds between
-players) and with debt (each 1 debt takes away 1 point), so **each player moves their
-marker after each change**. Markers on the same space stack: each marker's cap takes
-another marker's peg.
+Each player has a **score tracker** with two sliders: **tens** (0 to 6) and **units**
+(0 to 9). It counts your points in your favor (0 to 60): watered thirds, cortes and
+bodega. **Debt** is not tracked there: it stays in your debt tokens, beside it. **Your
+total is the tracker minus your debt.**
 
-A total below -20 or above 60 takes the marker off the track: leave it beside that end
-of the track and keep the real total on paper until it is back on the track.
+The tracker is an aid: ideally move it whenever your points change (also when a canal
+dries), but each player decides when.
 
 The highest total wins even when it is negative: **-3 beats -8**.
 
@@ -213,7 +212,7 @@ The game ends when the first of three triggers fires:
 - **Dead turns:** every player has lost **2 turns in a row** (a lost turn is one where
   every spin failed and nothing was planted). The game ends at once.
 
-**Normal** is the full game. **Flash** is the short game for 2 or 3 players: same rules, lower score target. The supply is how many vineyard clusters go into the shared supply at setup. The score track helps check the target.
+**Normal** is the full game. **Flash** is the short game for 2 or 3 players: same rules, lower score target. The supply is how many vineyard clusters go into the shared supply at setup. Read your score tracker and subtract your debt to check the target.
 
 | Mode | Players | Clusters in the supply at setup | Target score |
 | --- | --- | --- | --- |
