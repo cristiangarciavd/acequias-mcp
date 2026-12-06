@@ -168,9 +168,15 @@ scores once (a vineyard may count for several):
 
 | Corte | Points |
 | --- | --- |
-| Malbec + Cabernet Sauvignon, Malbec + Bonarda, Malbec + Syrah | 2 each |
-| Malbec + Cabernet Franc, Chardonnay + Torrontés, Malbec + Torrontés | 3 each |
-| Malbec + Cabernet Sauvignon + Merlot, + Cabernet Franc, or + Bonarda | 4 each |
+| Malbec + Cabernet Sauvignon | 2 |
+| Malbec + Bonarda | 2 |
+| Malbec + Syrah | 2 |
+| Malbec + Cabernet Franc | 3 |
+| Chardonnay + Torrontés | 3 |
+| Malbec + Torrontés | 3 |
+| Malbec + Cabernet Sauvignon + Merlot | 4 |
+| Malbec + Cabernet Sauvignon + Cabernet Franc | 4 |
+| Malbec + Cabernet Sauvignon + Bonarda | 4 |
 | Malbec + Cabernet Sauvignon + Merlot + Cabernet Franc | 5 |
 
 ### Bodega building
@@ -207,20 +213,16 @@ The game ends when the first of three triggers fires:
 - **Dead turns:** every player has lost **2 turns in a row** (a lost turn is one where
   every spin failed and nothing was planted). The game ends at once.
 
-| Mode | Players | Supply | Score target | Main end |
-| --- | --- | --- | --- | --- |
-| **Normal** | 2 | 14 pieces | 50 | Score target |
-| **Normal** | 3 | 14 pieces | 50 | Supply |
-| **Normal** | 4 | 20 pieces | 55 | Supply |
-| **Normal** | 5 | 20 pieces | 40 | Supply |
-| **Flash** | 2 | 14 pieces | 30 | Score target |
-| **Flash** | 3 | 14 pieces | 35 | Score target |
+**Normal** is the full game. **Flash** is the short game for 2 or 3 players: same rules, lower score target. The supply is how many vineyard clusters go into the shared supply at setup. The score track helps check the target.
 
-As a safety net, the game also ends after twice the round count (Normal 2p 20, 3p 30,
-4p 24, 5p 20 rounds; Flash 12), which is rarely reached.
-
-**Flash** plays by the same rules with a lower score target, for a quick game of 2 or
-3 players.
+| Mode | Players | Clusters in the supply at setup | Target score |
+| --- | --- | --- | --- |
+| **Normal** | 2 | 14 | 50 |
+| **Normal** | 3 | 14 | 50 |
+| **Normal** | 4 | 20 | 55 |
+| **Normal** | 5 | 20 | 40 |
+| **Flash** | 2 | 14 | 30 |
+| **Flash** | 3 | 14 | 35 |
 
 Final score:
 

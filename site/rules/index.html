@@ -224,9 +224,15 @@ a{color:var(--accent)}
   <div class="scroll"><table>
     <thead><tr><th>Corte</th><th class="n">Points</th></tr></thead>
     <tbody>
-    <tr><td>Malbec + Cabernet Sauvignon · Malbec + Bonarda · Malbec + Syrah</td><td class="n">2 each</td></tr>
-    <tr><td>Malbec + Cabernet Franc · Torrontés + Chardonnay · Malbec + Torrontés</td><td class="n">3 each</td></tr>
-    <tr><td>Malbec + Cabernet Sauvignon + Merlot, + Cabernet Franc or + Bonarda</td><td class="n">4 each</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Bonarda</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Syrah</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Cabernet Franc</td><td class="n">3</td></tr>
+    <tr><td>Torrontés + Chardonnay</td><td class="n">3</td></tr>
+    <tr><td>Malbec + Torrontés</td><td class="n">3</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Merlot</td><td class="n">4</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Cabernet Franc</td><td class="n">4</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Bonarda</td><td class="n">4</td></tr>
     <tr><td>Malbec + Cabernet Sauvignon + Merlot + Cabernet Franc</td><td class="n">5</td></tr>
     </tbody>
   </table></div>
@@ -239,15 +245,18 @@ a{color:var(--accent)}
     <li><b>Score target:</b> someone reaches the target score. The round is played out.</li>
     <li><b>Dead turns:</b> every player has lost <b>2 turns in a row</b> because their spins failed. The game ends at once.</li>
   </ul>
+  <p><b>Normal</b> is the full game. <b>Flash</b> is the short game, for 2 or 3 players: same rules, lower target. The <b>clusters in the supply</b> are the vineyard clusters you put in the shared supply at setup. Use the score track to check the target.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Mode</th><th class="n">2 pl.</th><th class="n">3 pl.</th><th class="n">4 pl.</th><th class="n">5 pl.</th></tr></thead>
-    <tbody><tr><td><b>Normal</b> · clusters</td><td class="n">14</td><td class="n">14</td><td class="n">20</td><td class="n">20</td></tr>
-    <tr><td><b>Normal</b> · target</td><td class="n">50</td><td class="n">50</td><td class="n">55</td><td class="n">40</td></tr>
-    <tr><td><b>Flash</b> · clusters</td><td class="n">14</td><td class="n">14</td><td class="n">—</td><td class="n">—</td></tr>
-    <tr><td><b>Flash</b> · target</td><td class="n">30</td><td class="n">35</td><td class="n">—</td><td class="n">—</td></tr></tbody>
+    <thead><tr><th>Mode</th><th class="n">Players</th><th class="n">Clusters in the supply at setup</th><th class="n">Target score</th></tr></thead>
+    <tbody>
+    <tr><td><b>Normal</b></td><td class="n">2</td><td class="n">14</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">3</td><td class="n">14</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">4</td><td class="n">20</td><td class="n">55</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">5</td><td class="n">20</td><td class="n">40</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">2</td><td class="n">14</td><td class="n">30</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">3</td><td class="n">14</td><td class="n">35</td></tr>
+    </tbody>
   </table></div>
-  <p class="muted" style="font-size:.85rem">With 2 players and in Flash the game usually ends by the score target; with 3 to 5 in Normal, because the clusters run out. Flash is the short game, for 2 or 3 players, with the same rules and a lower target.</p>
-  <p class="muted" style="font-size:.85rem">As a safety net, the game also ends after twice the base round count: in Normal, 20 rounds with 2 players, 30 with 3, 24 with 4 and 20 with 5; in Flash, 12. This is rarely reached.</p>
   <div class="formula">Score = watered thirds + cortes + bodega − debt</div>
   <p>The highest score wins. On a tie, the player with more watered vineyards (vineyards with at least one watered third of theirs) wins. If they are still tied, they share the win.</p>
 </section>

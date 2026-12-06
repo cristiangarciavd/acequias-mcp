@@ -224,9 +224,15 @@ a{color:var(--accent)}
   <div class="scroll"><table>
     <thead><tr><th>Corte</th><th class="n">Puntos</th></tr></thead>
     <tbody>
-    <tr><td>Malbec + Cabernet Sauvignon · Malbec + Bonarda · Malbec + Syrah</td><td class="n">2 c/u</td></tr>
-    <tr><td>Malbec + Cabernet Franc · Torrontés + Chardonnay · Malbec + Torrontés</td><td class="n">3 c/u</td></tr>
-    <tr><td>Malbec + Cabernet Sauvignon + Merlot, + Cabernet Franc o + Bonarda</td><td class="n">4 c/u</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Bonarda</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Syrah</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Cabernet Franc</td><td class="n">3</td></tr>
+    <tr><td>Torrontés + Chardonnay</td><td class="n">3</td></tr>
+    <tr><td>Malbec + Torrontés</td><td class="n">3</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Merlot</td><td class="n">4</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Cabernet Franc</td><td class="n">4</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Bonarda</td><td class="n">4</td></tr>
     <tr><td>Malbec + Cabernet Sauvignon + Merlot + Cabernet Franc</td><td class="n">5</td></tr>
     </tbody>
   </table></div>
@@ -239,15 +245,18 @@ a{color:var(--accent)}
     <li><b>Meta de puntos:</b> alguien llega al puntaje meta. Se termina la ronda.</li>
     <li><b>Turnos muertos:</b> todos los jugadores perdieron <b>2 turnos seguidos</b> porque fallaron los giros. La partida termina en ese momento.</li>
   </ul>
+  <p><b>Normal</b> es la partida completa. <b>Flash</b> es la partida corta, para 2 o 3 jugadores: mismas reglas, con una meta más baja. La <b>reserva de racimos</b> es la cantidad de racimos de viña que ponés en la reserva común al empezar. Para controlar la meta, usá el marcador de puntos.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Modo</th><th class="n">2 jug.</th><th class="n">3 jug.</th><th class="n">4 jug.</th><th class="n">5 jug.</th></tr></thead>
-    <tbody><tr><td><b>Normal</b> · racimos</td><td class="n">14</td><td class="n">14</td><td class="n">20</td><td class="n">20</td></tr>
-    <tr><td><b>Normal</b> · meta</td><td class="n">50</td><td class="n">50</td><td class="n">55</td><td class="n">40</td></tr>
-    <tr><td><b>Flash</b> · racimos</td><td class="n">14</td><td class="n">14</td><td class="n">—</td><td class="n">—</td></tr>
-    <tr><td><b>Flash</b> · meta</td><td class="n">30</td><td class="n">35</td><td class="n">—</td><td class="n">—</td></tr></tbody>
+    <thead><tr><th>Modo</th><th class="n">Jugadores</th><th class="n">Reserva de racimos al empezar</th><th class="n">Meta de puntos</th></tr></thead>
+    <tbody>
+    <tr><td><b>Normal</b></td><td class="n">2</td><td class="n">14</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">3</td><td class="n">14</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">4</td><td class="n">20</td><td class="n">55</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">5</td><td class="n">20</td><td class="n">40</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">2</td><td class="n">14</td><td class="n">30</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">3</td><td class="n">14</td><td class="n">35</td></tr>
+    </tbody>
   </table></div>
-  <p class="muted" style="font-size:.85rem">Con 2 jugadores y en Flash la partida suele terminar por la meta; con 3 a 5 en Normal, porque se acaban los racimos. Flash es la partida corta, para 2 o 3 jugadores, con las mismas reglas y una meta más baja.</p>
-  <p class="muted" style="font-size:.85rem">Por las dudas, la partida también termina tras el doble de rondas de una partida base: en Normal, 20 con 2 jugadores, 30 con 3, 24 con 4 y 20 con 5; en Flash, 12. Casi nunca se llega.</p>
   <div class="formula">Puntaje = tercios con agua + cortes + bodega − deuda</div>
   <p>Gana el que tiene más puntos. Si hay empate, gana el que tiene más viñas regadas (viñas con al menos un tercio suyo con agua). Si siguen empatados, comparten la victoria.</p>
 </section>

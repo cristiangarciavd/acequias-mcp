@@ -76,11 +76,10 @@ def test_language_picker_links_both_rulebooks():
 def test_rulebook_matches_rules_v3_numbers(name):
     html = _page(name)
     # Supply and score targets per mode and player count (_docs/rules-v3.md).
-    assert re.search(r"Normal</b> · \w+</td><td class=\"n\">14</td><td class=\"n\">14</td>"
-                     r"<td class=\"n\">20</td><td class=\"n\">20</td>", html)
-    assert re.search(r"Normal</b> · \w+</td><td class=\"n\">50</td><td class=\"n\">50</td>"
-                     r"<td class=\"n\">55</td><td class=\"n\">40</td>", html)
-    assert re.search(r"Flash</b> · \w+</td><td class=\"n\">30</td><td class=\"n\">35</td>", html)
+    for mode, n, supply, target in (("Normal", 2, 14, 50), ("Normal", 3, 14, 50), ("Normal", 4, 20, 55),
+                                    ("Normal", 5, 20, 40), ("Flash", 2, 14, 30), ("Flash", 3, 14, 35)):
+        assert (f'<b>{mode}</b></td><td class="n">{n}</td><td class="n">{supply}</td>'
+                f'<td class="n">{target}</td>') in html
 
 
 def test_license_files():
@@ -195,16 +194,19 @@ def test_merlot_is_rare_and_bonarda_common():
         assert rare in merlot and common in bonarda
 
 
-def test_end_lists_the_safety_net_round_cap():
-    for name, words in (("reglas", ("20 con 2 jugadores, 30 con 3, 24 con 4 y 20 con 5", "en Flash, 12")),
-                        ("rules", ("20 rounds with 2 players, 30 with 3, 24 with 4 and 20 with 5", "in Flash, 12"))):
+def test_end_has_one_mode_table_and_no_round_cap():
+    rows = ("Normal", 2, 14, 50), ("Normal", 3, 14, 50), ("Normal", 4, 20, 55),         ("Normal", 5, 20, 40), ("Flash", 2, 14, 30), ("Flash", 3, 14, 35)
+    for name in ("reglas", "rules"):
         html = _page(name)
         end = html[html.index('id="end"'):html.index('id="example"')]
-        assert all(w in end for w in words)
-    for mode in (Mode.NORMAL, Mode.FLASH):
-        p = preset(mode)
-        assert {n: 2 * r for n, r in p.rounds.items()} == (
-            {2: 20, 3: 30, 4: 24, 5: 20} if mode is Mode.NORMAL else {2: 12, 3: 12})
+        for mode, n, supply, target in rows:
+            assert (f"<b>{mode}</b></td><td class=\"n\">{n}</td>"
+                    f"<td class=\"n\">{supply}</td><td class=\"n\">{target}</td>") in end
+        assert end.count("<table>") == 1
+        assert "twice" not in end and "doble" not in end
+        assert "usually" not in end and "suele" not in end
+        cortes = html[html.index('id="cortes"'):html.index('id="bodega"')]
+        assert cortes.count("<tr><td>") == 10 and "·" not in cortes
 
 
 @pytest.mark.parametrize("name", PAGES)
