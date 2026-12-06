@@ -108,3 +108,24 @@ def test_slider_runs_free_and_stays_captive(key):
         assert _overlap(slider_in_use(g, x, y, g.thickness), p) == 0
         past = slider_in_use(g, x + math.cos(h), y + math.sin(h), g.thickness)
         assert _overlap(past, p) > 0  # the plug stops it
+
+
+def test_tracker_script_refuses_protected_and_non_empty_folders(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    stp = importlib.import_module("score_tracker_plates")
+    for name in (*ssp.PROTECTED, "score-slider"):
+        with pytest.raises(SystemExit):
+            stp.main(["--out", str(tmp_path / "output" / name)])
+    (tmp_path / "x").mkdir()
+    (tmp_path / "x" / "a.txt").write_text("keep")
+    with pytest.raises(SystemExit):
+        stp.main(["--out", str(tmp_path / "x")])
+    assert (tmp_path / "x" / "a.txt").read_text() == "keep"
+
+
+def test_tracker_fits_five_on_one_plate_and_clearance_is_a_parameter():
+    stp = importlib.import_module("score_tracker_plates")
+    assert len(stp.layout(86, 34)) == 1
+    assert stp.tracker_spec(0.4).clearance == 0.4
+    c = d.tens_units_concept(0, 60, stp.tracker_spec(0.2))
+    assert set(range(0, 61)) <= set(d.covers(c))
