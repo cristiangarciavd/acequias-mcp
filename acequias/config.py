@@ -121,6 +121,11 @@ class EndCondition(Enum):
     vineyard supply (``Preset.vineyard_supply``) has no piece left.
     ``DEAD_TURNS`` (#181): when every player has lost ``DEAD_TURN_LIMIT``
     turns in a row (``Player.dead_turns``); it always ends the game at once.
+    ``DEAD_ROUND_ALL`` (#269, opt-in): at the end of a round, every player
+    lost their turn in that round (all their spins failed).
+    ``DEAD_ROUND_STALL`` (#269, opt-in): at the end of a round, nobody
+    planted or resowed in it and at least one player lost their turn. Both
+    need a vineyard supply and end the game at once, like ``DEAD_TURNS``.
     With ``Preset.finish_round`` the game ends after the round in which
     the trigger fired; otherwise right after the turn that fired it. A game
     whose trigger never fires ends after ``END_CAP_FACTOR`` times the round
@@ -134,6 +139,12 @@ class EndCondition(Enum):
     SCORE_TARGET = "score_target"
     SUPPLY_EMPTY = "supply_empty"
     DEAD_TURNS = "dead_turns"
+    DEAD_ROUND_ALL = "dead_round_all"
+    DEAD_ROUND_STALL = "dead_round_stall"
+
+
+AT_ONCE_ENDS = frozenset({EndCondition.DEAD_TURNS, EndCondition.DEAD_ROUND_ALL, EndCondition.DEAD_ROUND_STALL})
+"""The triggers that end the game at once, even with ``Preset.finish_round`` (#181, #269)."""
 
 
 END_CAP_FACTOR = 2
@@ -456,6 +467,9 @@ class Preset:
     plant or a resow may make: a spin that lands on a varietal with no
     piece left is spun again, up to ``max_spins`` spins in total; when all
     fail the player loses the rest of the turn. Both need vertex planting.
+    ``floodgates_per_player`` (#269, opt-in; None by default: no cap) is
+    how many floodgates each player may place in a game; a player at the
+    cap has no use for the floodgate face. It needs vertex planting.
     """
 
     mode: Mode
@@ -508,6 +522,7 @@ class Preset:
     vineyard_supply: Mapping[int, int | float] = field(default_factory=lambda: MappingProxyType({}))
     max_spins: int = 1
     end_conditions: tuple[EndCondition, ...] = ()
+    floodgates_per_player: int | None = None
 
     def __post_init__(self) -> None:
         _check_type("mode", self.mode, Mode)
@@ -661,6 +676,12 @@ class Preset:
             raise ValueError("vineyard_supply needs vertex planting")
         if self.max_spins != 1 and not vertices:
             raise ValueError("max_spins needs vertex planting")
+        if self.floodgates_per_player is not None:
+            _check_int("floodgates_per_player", self.floodgates_per_player)
+            if self.floodgates_per_player < 0:
+                raise ValueError(f"floodgates_per_player cannot be negative, got {self.floodgates_per_player}")
+            if not vertices:
+                raise ValueError("floodgates_per_player needs vertex planting")
         ends = self.end_conditions
         if isinstance(ends, (str, bytes, Mapping)) or not hasattr(ends, "__iter__"):
             raise TypeError(f"end_conditions must be a sequence of EndCondition, got {ends!r}")
@@ -681,7 +702,7 @@ class Preset:
         """Check that ``end`` (one of ``triggers``) can fire under this preset."""
         if self.planting is not PlantingRules.VERTICES:
             raise ValueError(f"end_condition {end.value} needs vertex planting")
-        if end is EndCondition.SUPPLY_EMPTY:
+        if end in (EndCondition.SUPPLY_EMPTY, EndCondition.DEAD_ROUND_ALL, EndCondition.DEAD_ROUND_STALL):
             missing = [n for n in self.player_counts if n not in self.vineyard_supply]
             if missing:
                 raise ValueError(f"end_condition {end.value} needs vineyard_supply for {missing}")

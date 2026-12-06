@@ -126,6 +126,7 @@ V3_SCORING_DEFAULTS = dict(
     vineyard_supply={},  # #181
     max_spins=1,
     end_conditions=(),
+    floodgates_per_player=None,  # #269
 )
 
 # Rules v2, approved by the owner on #103 and shipped in #126.

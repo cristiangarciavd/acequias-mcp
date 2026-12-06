@@ -149,9 +149,13 @@ PlantingName = Literal["hexes", "vertices"]
 BoardShapeName = Literal["field", "river_strip"]
 BlendRuleName = Literal["each_once", "disjoint"]
 EndConditionName = Literal[
-    "rounds", "bag_empty", "vineyards_out", "score_target", "supply_empty", "dead_turns"
+    "rounds", "bag_empty", "vineyards_out", "score_target", "supply_empty", "dead_turns",
+    "dead_round_all", "dead_round_stall",
 ]
-TriggerName = Literal["bag_empty", "vineyards_out", "score_target", "supply_empty", "dead_turns"]
+TriggerName = Literal[
+    "bag_empty", "vineyards_out", "score_target", "supply_empty", "dead_turns",
+    "dead_round_all", "dead_round_stall",
+]
 BodegaPlacementName = Literal["new_spot", "replace"]
 DieFaceName = Literal["floodgate", "release", "resow", "move", "good_season", "drought"]
 ModeName = Literal["normal", "flash"]
@@ -710,7 +714,14 @@ _MAX_SPINS_DESCRIPTION = (
 _END_CONDITIONS_DESCRIPTION = (
     'Rules v3 (#181): several end triggers at once (no "rounds", no repeats); the first to fire '
     'ends the game. "supply_empty": the vineyard supply is empty; "dead_turns": every player '
-    'has lost 2 turns in a row (ends the game at once). Needs end_condition "rounds".'
+    'has lost 2 turns in a row (ends the game at once); "dead_round_all" (#269): every player '
+    'lost their turn in the same round; "dead_round_stall" (#269): a round in which nobody planted '
+    'or resowed and a player lost their turn (both end the game at once at the end of that round '
+    'and need a vineyard supply). Needs end_condition "rounds".'
+)
+_FLOODGATES_PER_PLAYER_DESCRIPTION = (
+    "Rules v3 (#269): how many floodgates each player may place in a game (null: no cap); a player "
+    "at the cap has no use for the floodgate face. Needs planting \"vertices\"."
 )
 
 
@@ -850,6 +861,10 @@ class PresetJSON(BaseModel):
     )
     end_conditions: list[TriggerName] | None = Field(
         default=None, exclude_if=_is_none, description=_END_CONDITIONS_DESCRIPTION + " Left out when []."
+    )
+    floodgates_per_player: int | None = Field(
+        default=None, exclude_if=_is_none,
+        description=_FLOODGATES_PER_PLAYER_DESCRIPTION + " Left out when null.",
     )
 
 
@@ -995,6 +1010,9 @@ class PresetOverridesJSON(TypedDict, total=False):
     ]
     max_spins: Annotated[StrictInt, Field(description=_MAX_SPINS_DESCRIPTION + " 1 or more.")]
     end_conditions: Annotated[list[TriggerName], Field(description=_END_CONDITIONS_DESCRIPTION)]
+    floodgates_per_player: Annotated[
+        StrictInt | None, Field(description=_FLOODGATES_PER_PLAYER_DESCRIPTION + " An int is 0 or more.")
+    ]
 
 
 def _blend_from_json(item: object) -> Blend:

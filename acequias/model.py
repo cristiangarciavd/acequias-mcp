@@ -823,6 +823,8 @@ class Player:
     ``dead_turns`` (#181) counts the player's own turns in a row that were
     lost turns (``ActionsLeft.lost``); any other turn of theirs sets it
     back to 0. ``lost_turns`` counts all their lost turns so far.
+    ``floodgates`` (#269) counts the floodgates they placed, kept only under
+    ``Preset.floodgates_per_player`` (0 otherwise).
     """
 
     id: str
@@ -832,6 +834,7 @@ class Player:
     drought: int = 0
     dead_turns: int = 0
     lost_turns: int = 0
+    floodgates: int = 0
 
     def __post_init__(self) -> None:
         _check_type("Player.id", self.id, str)
@@ -841,7 +844,8 @@ class Player:
         _check_int("Player.drought", self.drought)
         _check_int("Player.dead_turns", self.dead_turns)
         _check_int("Player.lost_turns", self.lost_turns)
-        for name in ("debt", "season", "drought", "dead_turns", "lost_turns"):
+        _check_int("Player.floodgates", self.floodgates)
+        for name in ("debt", "season", "drought", "dead_turns", "lost_turns", "floodgates"):
             if getattr(self, name) < 0:
                 raise ValueError(f"{name} cannot be negative, got {getattr(self, name)}")
 
@@ -880,6 +884,10 @@ class GameState:
     (``EndCondition``): the one that fired, or ``ROUNDS`` when a preset
     with end triggers reached its round cap; ``None`` until then and
     always under the round count end.
+
+    ``round_grew`` (#269) says a turn of the current round ended with a
+    plant or a resow that succeeded (``ActionsLeft.planted``); it goes back
+    to False when the round ends. ``DEAD_ROUND_STALL`` reads it.
     """
 
     board: Board
@@ -896,9 +904,11 @@ class GameState:
     actions_left: ActionsLeft | None = None
     end_triggered: int | None = None
     end_trigger: EndCondition | None = None
+    round_grew: bool = False
 
     def __post_init__(self) -> None:
         _check_type("GameState.board", self.board, Board)
+        _check_type("GameState.round_grew", self.round_grew, bool)
         if self.end_trigger is not None:
             from acequias.config import EndCondition  # local: config imports this module
 

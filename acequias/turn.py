@@ -830,7 +830,7 @@ def _v3_rolled(state: GameState, player: str, face: DieFace, preset: Preset) -> 
     else:
         left = ActionsLeft(1, 1)
     state = replace(state, players=players, actions_left=left)
-    if face.is_season or not _v3_face_uses(state.board, player, face, preset):
+    if face.is_season or not _v3_face_uses(state, player, face, preset):
         return state
     return replace(state, pending_face=face)
 
@@ -853,10 +853,18 @@ def _resolve_v3_face(
         if preset.vineyard_supply:  # a resow that succeeds counts as planted (#184)
             state = replace(state, actions_left=replace(state.actions_left, planted=True))
     cost = bribe_on_use(state, action, preset)
+    gates = int(isinstance(action, PlaceFloodgate) and preset.floodgates_per_player is not None)
     players = state.players
-    if cost:
-        players = tuple(replace(p, debt=p.debt + cost) if p.id == player else p for p in players)
+    if cost or gates:
+        players = tuple(replace(p, debt=p.debt + cost, floodgates=p.floodgates + gates) if p.id == player else p
+                        for p in players)
     return replace(state, board=board, players=players, pending_face=None)
+
+
+def _at_floodgate_cap(state: GameState, player: str, preset: Preset) -> bool:
+    """Whether ``player`` has placed ``Preset.floodgates_per_player`` floodgates (#269); never without a cap."""
+    cap = preset.floodgates_per_player
+    return cap is not None and any(p.id == player and p.floodgates >= cap for p in state.players)
 
 
 def _v3_face_board(state: GameState, player: str, action: Action, preset: Preset) -> Board:
@@ -868,6 +876,8 @@ def _v3_face_board(state: GameState, player: str, action: Action, preset: Preset
     face = state.pending_face
     board = state.board
     if face is DieFace.FLOODGATE and isinstance(action, PlaceFloodgate):
+        if _at_floodgate_cap(state, player, preset):
+            raise IllegalAction(f"{player} has placed all {preset.floodgates_per_player} of their floodgates")
         board = _floodgate_board(state, action)
     elif face is DieFace.RELEASE and isinstance(action, Release):
         board = _release_board(state, action)
@@ -921,8 +931,12 @@ def _v3_board_after(state: GameState, player: str, action: Action) -> tuple[Boar
     raise IllegalAction(f"{type(action).__name__} changes no board under Rules v3")
 
 
-def _v3_face_uses(board: Board, player: str, face: DieFace, preset: Preset) -> list[Action]:
-    """Every use of a personal ``face`` for ``player`` under Rules v3, in ``legal_actions`` order."""
+def _v3_face_uses(state: GameState, player: str, face: DieFace, preset: Preset) -> list[Action]:
+    """Every use of a personal ``face`` for ``player`` under Rules v3, in ``legal_actions`` order;
+    none for the floodgate face once ``player`` is at ``Preset.floodgates_per_player`` (#269)."""
+    board = state.board
+    if face is DieFace.FLOODGATE and _at_floodgate_cap(state, player, preset):
+        return []
     if face is DieFace.RESOW:
         return [ResowVineyard(v.vertex) for v in board.planted]
     if face is DieFace.MOVE:
@@ -1056,7 +1070,7 @@ def _legal_v3(state: GameState, player: str, preset: Preset) -> tuple[Action, ..
         return ()
     face = state.pending_face
     if face is not None:
-        uses = _v3_face_uses(state.board, player, face, preset)
+        uses = _v3_face_uses(state, player, face, preset)
         if face in _BRIBE_FACES and not preset.bribe_optional:
             return tuple(uses)
         return (*uses, DeclineFace())
