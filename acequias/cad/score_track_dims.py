@@ -41,7 +41,7 @@ SEGMENT_LENGTH = SEGMENT_SPACES * SPACE_PITCH
 """Length in mm of a segment (54); the first hole is half a pitch from its left end."""
 EDGE_WALL = (SPACE_PITCH - HOLE_DIAMETER) / 2
 """Plastic in mm between a hole and the end of its segment (0.85, over ``MIN_WALL``)."""
-MARKER_CAP_DIAMETER = 5.8
+MARKER_CAP_DIAMETER = 5.9
 """Cap across in mm: under ``SPACE_PITCH``, so markers on neighbouring scores both sit."""
 MARKER_CAP_HEIGHT = 3.0
 """Cap height in mm (easy to grip, taller than the owner peg's 1.2)."""
