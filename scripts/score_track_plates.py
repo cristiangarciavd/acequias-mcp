@@ -132,7 +132,8 @@ def readme(out: Path, rows, marker_row) -> str:
         "every other space",
         f"- {PLAYERS} markers, one per player: the owner peg's peg (3.6 mm) on a 5.8 mm cap, "
         "3 mm high, printed cap down; the cap is narrower than the 6 mm pitch, so markers on "
-        "neighbouring scores both sit. Print one in each player color",
+        "neighbouring scores both sit. Its underside has a track-size hole, so markers on the same "
+        "space stack (5 stacked: 15 mm); in play only, they are stored loose in a bag. Print one in each player color",
         "",
         "## Files",
         "",

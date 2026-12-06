@@ -81,5 +81,13 @@ def score_track_segment(index: int) -> Solid:
 
 
 def score_marker() -> Solid:
-    """A player's marker: the owner peg's peg on a taller, narrower cap, cap down."""
-    return owner_token(cap_diameter=MARKER_CAP_DIAMETER, cap_height=MARKER_CAP_HEIGHT)
+    """A player's marker: the owner peg's peg on a taller, narrower cap, cap down.
+
+    The cap's underside (the face on the bed) has a track-size hole, so another marker's peg
+    fits it: markers on the same space stack, up to ``PLAYERS`` high."""
+    marker = owner_token(cap_diameter=MARKER_CAP_DIAMETER, cap_height=MARKER_CAP_HEIGHT)
+    hole = Solid.make_cylinder(HOLE_DIAMETER / 2, HOLE_DEPTH)
+    solids = (marker - hole).solids()
+    if len(solids) != 1:
+        raise RuntimeError(f"the marker came out as {len(solids)} solids, not 1")
+    return solids[0]

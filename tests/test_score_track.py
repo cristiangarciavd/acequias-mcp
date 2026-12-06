@@ -75,3 +75,21 @@ def test_segment_and_marker_are_single_solids_of_the_stated_size():
     assert score_marker().bounding_box().size.X == pytest.approx(d.MARKER_CAP_DIAMETER, abs=1e-3)
     with pytest.raises(ValueError):
         score_track_segment(d.SEGMENT_COUNT)
+
+
+def test_markers_stack_in_one_space():
+    from acequias.cad.channel import HOLE_DEPTH, PEG_GAP
+
+    assert d.MARKER_CAP_HEIGHT >= HOLE_DEPTH + 0.8  # floor over the cap's hole
+    assert d.STACK_HEIGHT == d.PLAYERS * d.MARKER_CAP_HEIGHT == 15.0
+
+
+@cad
+def test_marker_cap_takes_another_markers_peg():
+    from acequias.cad.score_track import score_marker
+
+    m = score_marker()
+    b = m.bounding_box()
+    assert b.size.X == pytest.approx(d.MARKER_CAP_DIAMETER, abs=1e-3)
+    # the hole (track-size) is cut in the underside, so the peg (3.6 mm) of another marker fits
+    assert m.volume < 97.58 - 25  # hole volume pi * 2.15^2 * 2 = 29 mm3 removed

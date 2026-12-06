@@ -53,6 +53,10 @@ ZERO_SIZE = 4.6
 LETTER_SIZE = 3.0
 """Font size in mm of the segment letters at both ends (A to I)."""
 PLAYERS = 5
+STACK_HEIGHT = PLAYERS * MARKER_CAP_HEIGHT
+"""Height in mm over the track of 5 stacked markers: each cap holds the next one's peg in a
+track-size hole (``HOLE_DEPTH`` deep under its cap), so markers on one space stack. In play only;
+the markers are stored loose in a bag, not on the track."""
 """One marker per player."""
 
 LETTERS = "ABCDEFGHI"

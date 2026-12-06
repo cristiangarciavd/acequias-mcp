@@ -188,7 +188,8 @@ canal owner). It has no varietal and is never moved or resown.
 The score track runs from **-20 to 60**, with one marker per player. A player's total
 changes with floodgates (a floodgate that dries or reopens a canal moves thirds between
 players) and with debt (each 1 debt takes away 1 point), so **each player moves their
-marker after each change**.
+marker after each change**. Markers on the same space stack: each marker's cap takes
+another marker's peg.
 
 A total below -20 or above 60 takes the marker off the track: leave it beside that end
 of the track and keep the real total on paper until it is back on the track.
