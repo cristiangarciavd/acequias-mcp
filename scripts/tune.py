@@ -213,7 +213,7 @@ winner scored below 0, the mean final score, floodgates placed per game, and the
 each trigger ended; then the edge cases (no dead-round end, round cap hits, gap failures). The
 overnight run (#269) used 8 workers and its own checkpoint folder:
 
-    uv run python scripts/tune.py --sweep v3dead --games 1000 --workers 8 \
+    uv run python scripts/tune.py --sweep v3dead --games 2000 --workers 8 \
         --checkpoint-dir output/tuning-269/checkpoints --summary output/tuning-269/summary.md
 
 Turns and minutes count turns (rounds x P), not log records: under action
