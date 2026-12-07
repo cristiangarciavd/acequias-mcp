@@ -203,6 +203,19 @@ with the rule before it: run it here, then with this ``tune.py`` on a checkout f
 
     uv run python scripts/tune.py --sweep v3held --games 1000
 
+Sweep ``v3dead`` (#269, playtest 1) plays the shipped presets, Normal 2p-5p and Flash 2p-3p,
+score_aware, seed ``V3DEAD_SWEEP_SEED``: the shipped end (dead turns), ``max_spins`` 2, the
+dead-round ends (a) ``dead_round_all`` and (b) ``dead_round_stall`` in place of the dead-turn
+end, and, Normal only, bribe ``V3DEAD_BRIBES`` and a floodgate cap per player
+(``V3DEAD_FLOODGATE_CAPS``). Its table (``dead_stats``) gives turns and rounds (mean, SD,
+range), the first-to-last win-rate gap against ``ADVANTAGE_TARGET``, the share of games whose
+winner scored below 0, the mean final score, floodgates placed per game, and the share of games
+each trigger ended; then the edge cases (no dead-round end, round cap hits, gap failures). The
+overnight run (#269) used 8 workers and its own checkpoint folder:
+
+    uv run python scripts/tune.py --sweep v3dead --games 2000 --workers 8 \
+        --checkpoint-dir output/tuning-269/checkpoints --summary output/tuning-269/summary.md
+
 Turns and minutes count turns (rounds x P), not log records: under action
 die rules a die turn is 2 records, so ``turns_per_game`` would overcount. A candidate the preset or the board
 generator rejects is printed as infeasible with its error, and the run goes
@@ -1367,11 +1380,48 @@ def v3held_sweeps() -> tuple[Sweep, ...]:
                   {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3HELD_SWEEP_SEED),)
 
 
+V3DEAD_SWEEP_SEED = 269_001
+"""The run seed of sweep ``v3dead`` (#269); no earlier run used it."""
+V3DEAD_NAME = "v3dead"
+V3DEAD_BRIBES = (3,)
+"""Sweep ``v3dead``'s Normal bribes besides the shipped one (2, the shipped row)."""
+V3DEAD_FLOODGATE_CAPS = (1, 2)
+"""Sweep ``v3dead``'s Normal floodgate caps per player (``Preset.floodgates_per_player``)."""
+_SHIPPED_ENDS = (EndCondition.SUPPLY_EMPTY, EndCondition.SCORE_TARGET, EndCondition.DEAD_TURNS)
+
+
+def v3dead_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
+    """Sweep ``v3dead``'s rows of ``mode``: every row writes ``end_conditions`` out (so the
+    ``v3end2`` summary applies); the dead-round rows replace the dead-turn end."""
+    shipped = RULES_V3[mode]
+    assert shipped.end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
+    rows: list[tuple[str, dict]] = [
+        ("shipped (dead turns)", {"end_conditions": _SHIPPED_ENDS}),
+        ("spins 2", {"end_conditions": _SHIPPED_ENDS, "max_spins": 2}),
+        ("dead round a", {"end_conditions": _SHIPPED_ENDS[:2] + (EndCondition.DEAD_ROUND_ALL,)}),
+        ("dead round b", {"end_conditions": _SHIPPED_ENDS[:2] + (EndCondition.DEAD_ROUND_STALL,)}),
+    ]
+    if mode is Mode.NORMAL:
+        rows += [(f"bribe {cost}", {"end_conditions": _SHIPPED_ENDS, "action_die_cost": cost})
+                 for cost in V3DEAD_BRIBES]
+        rows += [(f"floodgate cap {cap}", {"end_conditions": _SHIPPED_ENDS, "floodgates_per_player": cap})
+                 for cap in V3DEAD_FLOODGATE_CAPS]
+    return tuple(rows)
+
+
+def v3dead_sweeps() -> tuple[Sweep, ...]:
+    """Sweep ``v3dead`` (#269): end rule, spins and floodgate options on the shipped presets."""
+    return (Sweep(V3DEAD_NAME, "Playtest 1 (#269): end rule, spins and floodgate options on the shipped "
+                               "presets, Normal 2p-5p and Flash 2p-3p",
+                  {mode: v3dead_candidates(mode) for mode in Mode}, ("score_aware",),
+                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3DEAD_SWEEP_SEED),)
+
+
 V1_SWEEPS = SWEEPS
 """The sweeps of #20 (Rules v1, greedy and mixed seatings)."""
 SWEEPS = (V1_SWEEPS + v2_sweeps() + strip_sweeps() + v3_sweeps() + v3split_sweeps() + v3blends_sweeps()
           + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps()
-          + v3held_sweeps() + v3river_sweeps())
+          + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps())
 SWEEP_NAMES = tuple(s.name for s in SWEEPS)
 
 
@@ -1867,6 +1917,8 @@ def job_data(job: Job, games: list[GameRecord]) -> dict:
         data["river_stats"] = river_stats(games)
     if is_v3end2(job.overrides):
         data["end2_stats"] = end2_stats(games)
+        if job.seed == V3DEAD_SWEEP_SEED:
+            data["dead_stats"] = dead_stats(games)
     elif is_v3end(job.overrides):
         data["end_stats"] = end_stats(games)
     return data
@@ -2057,7 +2109,9 @@ def end2_stats(records: list[GameRecord]) -> dict[str, object]:
         rounds += record.log[-1].round if record.log else 0
         lost += sum(p.lost_turns for p in record.final.players)
         bodegas += sum(s.bodega > 0 or s.buildings > 0 for s in record.scores.values())
-        ended[END2_NAMES[record.final.end_trigger or EndCondition.ROUNDS]] += 1
+        name = END2_NAMES.get(record.final.end_trigger or EndCondition.ROUNDS)
+        if name is not None:  # a #269 dead-round end has its own column in ``dead_stats``
+            ended[name] += 1
     games = len(records)
     players = len(records[0].start.players)
     return {
@@ -2067,6 +2121,120 @@ def end2_stats(records: list[GameRecord]) -> dict[str, object]:
         "lost": lost / games,
         "bodega": bodegas / (games * players),
     }
+
+
+DEAD_NAMES = {
+    EndCondition.SUPPLY_EMPTY: "supply",
+    EndCondition.SCORE_TARGET: "target",
+    EndCondition.DEAD_TURNS: "dead turns",
+    EndCondition.DEAD_ROUND_ALL: "dead round a",
+    EndCondition.DEAD_ROUND_STALL: "dead round b",
+    EndCondition.ROUNDS: "cap",
+}
+"""``v3dead`` (#269): the name of each trigger that can end a game; anything else is ``other``."""
+
+
+def _mean_sd(values: list[float]) -> dict[str, float]:
+    mean = sum(values) / len(values)
+    sd = math.sqrt(sum((v - mean) ** 2 for v in values) / (len(values) - 1)) if len(values) > 1 else 0.0
+    return {"mean": mean, "sd": sd, "min": float(min(values)), "max": float(max(values))}
+
+
+def dead_stats(records: list[GameRecord]) -> dict[str, object]:
+    """Playtest 1 figures (#269), from the logs and final states (no replay): ``turns`` and
+    ``rounds`` per game (mean, SD, min, max; a turn is a run of log records by one player in one
+    round), ``winner_negative`` (the share of games whose best total is below 0),
+    ``winning_score`` and ``mean_score`` (mean best total and mean total of every player),
+    ``lost`` (lost turns per game), ``ended`` (the share of games each trigger ended,
+    ``DEAD_NAMES`` plus ``other``) and ``capped`` (games the round cap ended)."""
+    turns: list[int] = []
+    rounds: list[int] = []
+    best: list[int] = []
+    totals: list[int] = []
+    lost = 0
+    ended = dict.fromkeys((*DEAD_NAMES.values(), "other"), 0)
+    for record in records:
+        count, last = 0, None
+        for r in record.log:
+            if (r.round, r.player) != last:
+                count += 1
+                last = (r.round, r.player)
+        turns.append(count)
+        rounds.append(record.log[-1].round if record.log else 0)
+        scores = [s.total for s in record.scores.values()]
+        best.append(max(scores))
+        totals += scores
+        lost += sum(p.lost_turns for p in record.final.players)
+        ended[DEAD_NAMES.get(record.final.end_trigger or EndCondition.ROUNDS, "other")] += 1
+    games = len(records)
+    return {
+        "turns": _mean_sd(turns),
+        "rounds": _mean_sd(rounds),
+        "winner_negative": sum(b < 0 for b in best) / games,
+        "winning_score": sum(best) / games,
+        "mean_score": sum(totals) / len(totals),
+        "lost": lost / games,
+        "ended": {k: n / games for k, n in ended.items()},
+        "capped": ended["cap"],
+    }
+
+
+def seat_gap(data: Mapping[str, object]) -> float:
+    """The first-to-last win-rate gap (#269): |win rate of round 1's first position - last's|."""
+    rates = data["win_rate_by_position"]
+    return abs(rates[0] - rates[-1])
+
+
+DEAD_HEADER = (
+    "| Candidate | P | First-last gap | Gap <= 0.10 | Win rate by position | Turns mean ± SD (range) "
+    "| Rounds mean ± SD (range) | Winner < 0 | Winning score | Mean score | Floodgates per game "
+    "| Lost turns per game | Supply / target / dead turns / dead round a / dead round b / cap / other |"
+)
+"""The columns of sweep ``v3dead`` (#269)."""
+DEAD_COLUMNS = 13
+
+
+def _msd(s: Mapping[str, float]) -> str:
+    return f"{s['mean']:.1f} ± {s['sd']:.1f} ({s['min']:.0f}-{s['max']:.0f})"
+
+
+def dead_row(job: Job, outcome: Outcome) -> str:
+    """A ``v3dead`` row: ``DEAD_HEADER``'s columns."""
+    head = f"| {job.label} | {job.players} |"
+    data = outcome.data
+    if data is None:
+        return f"{head} {_not_run(outcome)} |" + " |" * (DEAD_COLUMNS - 3)
+    d = data["dead_stats"]
+    gap = seat_gap(data)
+    ended = " / ".join(f"{d['ended'][k]:.2f}" for k in (*DEAD_NAMES.values(), "other"))
+    return (
+        f"{head} {gap:.3f} | {'pass' if round(gap, 3) <= ADVANTAGE_TARGET else 'FAIL'} "
+        f"| {_list(data['win_rate_by_position'])} | {_msd(d['turns'])} | {_msd(d['rounds'])} "
+        f"| {d['winner_negative']:.3f} | {d['winning_score']:.1f} | {d['mean_score']:.1f} "
+        f"| {data['floodgates']['placed']:.2f} | {d['lost']:.2f} | {ended} |"
+    )
+
+
+def dead_report(rows: list[tuple[Job, Outcome]]) -> list[str]:
+    """Sweep ``v3dead``'s edge cases after its table: dead-round rows where no game ended by
+    the dead round, rows with a round cap hit, and rows whose gap is above ``ADVANTAGE_TARGET``."""
+
+    def names(items) -> str:
+        return ", ".join(items) if items else "none"
+
+    done = [(j, o.data) for j, o in rows if o.data is not None]
+    no_dead = [f"`{j.label}` {j.players}p" for j, d in done if j.label.startswith("dead round")
+               and not d["dead_stats"]["ended"][j.label]]
+    capped = [f"`{j.label}` {j.players}p ({d['dead_stats']['capped']})" for j, d in done
+              if d["dead_stats"]["capped"]]
+    failed = [f"`{j.label}` {j.players}p ({seat_gap(d):.3f})" for j, d in done
+              if round(seat_gap(d), 3) > ADVANTAGE_TARGET]
+    return [
+        f"- Dead-round rows where no game ended by the dead round: {names(no_dead)}",
+        f"- Rows with games ended by the round cap (games): {names(capped)}",
+        f"- Rows whose first-last gap is above {ADVANTAGE_TARGET:.2f}: {names(failed)}",
+        "",
+    ]
 
 
 def river_stats(records: list[GameRecord]) -> dict[str, float]:
@@ -2476,6 +2644,7 @@ SUMMARY_EXTRAS = {
     "end": ("Cap ended", "Best / worst seat"),
     "end2": ("Turns / P", f"Minutes @ {SECONDS_PER_TURN} s", "Supply / target / dead / cap", "Lost turns / game"),
     "river": ("Map W x H hexes (max)", "Map W x H cm", "Canals / game"),
+    "dead": ("Winner < 0", "Mean score", "Floodgates / game", "Dead round a / b"),
 }
 """The extra summary columns of each sweep family, taken from the raw table's figures (short
 names, to keep the file small): v3 rows: the bodega rate, planted vineyards per player, the die
@@ -2486,7 +2655,9 @@ share of games the round cap ended, the best / worst win rate by seat; ``v3end2`
 player, the minutes at ``SECONDS_PER_TURN``, the share of games each trigger ended, lost turns
 per game (its Turns and Length columns use the log's turns and ``V3END2_TURN_TARGETS``);
 ``v3river`` (#218): those of ``v3end2`` plus the map's mean bounding box (river and canals) in
-hexes (with the largest) and in cm, and the canals placed per game."""
+hexes (with the largest) and in cm, and the canals placed per game; sweep ``v3dead`` (#269): the share of games whose winner scored below 0, the
+mean final score of every player, floodgates placed per game, and the share of games ended by
+dead round (a) / (b)."""
 
 
 def advantage_verdict(advantage: float, m: float) -> str:
@@ -2511,10 +2682,11 @@ def summary_families(rows: list[tuple[Job, Outcome]], final: bool = False) -> tu
     if final or not rows:
         return ()
     overrides = rows[0][0].overrides
+    dead = ("dead",) if rows[0][0].seed == V3DEAD_SWEEP_SEED else ()  # sweep v3dead (#269)
     if is_v3river(overrides) and is_v3end2(overrides):
-        return ("v3", "end2", "river")
+        return ("v3", "end2", "river") + dead
     if is_v3end2(overrides):
-        return ("v3", "end2")
+        return ("v3", "end2") + dead
     if is_v3end(overrides):
         return ("v3", "end")
     if not is_v3(overrides):
@@ -2548,6 +2720,10 @@ def _summary_extras(family: str, job: Job, data: Mapping[str, object], end: bool
         r = data["river_stats"]
         return [f"{r['width']:.1f} x {r['height']:.1f} ({r['width_max']:g} x {r['height_max']})",
                 f"{r['width_cm']:.0f} x {r['height_cm']:.0f}", f"{data['actions_per_game']['canal']:.1f}"]
+    if family == "dead":
+        d = data["dead_stats"]
+        return [f"{d['winner_negative']:.3f}", f"{d['mean_score']:.1f}", f"{data['floodgates']['placed']:.2f}",
+                f"{d['ended']['dead round a']:.2f} / {d['ended']['dead round b']:.2f}"]
     if family == "end2":
         e = data["end2_stats"]
         return [f"{e['turns'] / job.players:.1f}", f"{e['turns'] * SECONDS_PER_TURN / 60:.0f}",
@@ -2657,6 +2833,18 @@ def do_sweeps(sweeps: list[Sweep], run, modes, games: int, players_list=PLAYER_C
                 summary += [f"### {mode.value.capitalize()}", ""] + summary_section(rows, summary_families(rows))
             print(f"### {mode.value.capitalize()}\n")
             print(f"Base: {describe(sweep.base[mode])}.\n")
+            if sweep.name == V3DEAD_NAME:
+                print("Turns are counted from the log. The gap is |win rate of round 1's first position - "
+                      "last's|; ended-by shares are per trigger (`GameState.end_trigger`; cap: the round cap).")
+                print()
+                print(DEAD_HEADER)
+                print("|" + " --- |" * DEAD_COLUMNS)
+                for job, outcome in rows:
+                    print(dead_row(job, outcome))
+                print()
+                for line in dead_report(rows):
+                    print(line)
+                continue
             if is_v3end2(rows[0][0].overrides):
                 print(f"Turns are counted from the log, per game and per player; minutes at {SECONDS_PER_TURN} s "
                       "per turn; the turn target is V3END2_TURN_TARGETS (total turns per game).")
@@ -2834,7 +3022,7 @@ def main(argv: list[str] | None = None) -> int:
                                    args.seat_bonus, args.rounds) + strip_sweeps(args.river_hexes, args.bag_per_player) \
         + v3_sweeps(args.v3_river_hexes, args.v3_bag_per_player) + v3split_sweeps() + v3blends_sweeps() \
         + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps() \
-        + v3held_sweeps() + v3river_sweeps()
+        + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps()
     flags = "" if (args.scale, args.rare_bonus) == (1, 1) else f" --scale {args.scale} --rare-bonus {args.rare_bonus}"
     if args.multiple_bodegas:
         flags += " --multiple-bodegas"

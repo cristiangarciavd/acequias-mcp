@@ -202,7 +202,7 @@ def test_trigger_on_the_first_or_last_seat_of_a_round(monkeypatch, position, fin
     order = turn_order(start, 2)
     target = order[0] if position == "first" else order[-1]
 
-    def fake(state):
+    def fake(state, round_end=False):
         return state.round == 2 and state.actions_left is None and state.pending_face is None \
             and _last_mover[0] == target
 

@@ -40,6 +40,14 @@ turn (``ActionsLeft.lost``, also counted in ``lost_turns``) and back to 0
 after any other turn. A turn in which a plant or a resow succeeded is
 never lost, even if a later plant fails (#184).
 
+Dead-round ends (#269, opt-in): ``DEAD_ROUND_ALL`` and ``DEAD_ROUND_STALL``
+are checked only when a round's last turn ends. ``DEAD_ROUND_ALL`` holds
+when every player lost their turn in that round (each one's
+``dead_turns`` is at least 1, since a player's other turns reset it);
+``DEAD_ROUND_STALL`` when nobody planted or resowed in it
+(``GameState.round_grew`` is False) and at least one player lost their
+turn. Both end the game at once, with the normal final scoring.
+
 Under Rules v3 (vertex planting) a turn is the mandatory roll, the
 face's use if one is pending, then the player's actions (one, two after a
 good season, none after a drought) or a pass; the turn moves on once no
@@ -61,7 +69,7 @@ import random
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 
-from acequias.config import DEAD_TURN_LIMIT, EndCondition, PlantingRules
+from acequias.config import AT_ONCE_ENDS, DEAD_TURN_LIMIT, EndCondition, PlantingRules
 from acequias.config import preset as shipped_preset
 from acequias.model import DieFace, GameState, SeasonRoll
 from acequias.turn import Action, RollActionDie, apply, roll_face, supply_left
@@ -135,35 +143,43 @@ def game_over(state: GameState) -> bool:
     if fired is None:
         return False
     p = state.preset or shipped_preset(state.mode)
-    if state.end_trigger is EndCondition.DEAD_TURNS:
+    if state.end_trigger in AT_ONCE_ENDS:
         return True
     return not p.finish_round or state.round > fired
 
 
-def end_fired(state: GameState) -> bool:
+def end_fired(state: GameState, round_end: bool = False) -> bool:
     """Whether one of the preset's end triggers (#163, #181) holds on ``state``; always False
     under the round count end. See ``fired_trigger``."""
-    return fired_trigger(state) is not None
+    return fired_trigger(state, round_end) is not None
 
 
-def fired_trigger(state: GameState) -> EndCondition | None:
+def fired_trigger(state: GameState, round_end: bool = False) -> EndCondition | None:
     """The first of the preset's triggers (``Preset.triggers``) that holds on ``state``, or None.
 
     ``BAG_EMPTY``: the bag and the market are empty. ``VINEYARDS_OUT``: a player
     holds ``Preset.markers_for`` vineyards. ``SCORE_TARGET``: a player's total
     (``calculate_score``) is at least ``Preset.target_for``. ``SUPPLY_EMPTY``:
     the shared vineyard supply has no piece left. ``DEAD_TURNS``: every
-    player's ``dead_turns`` is at least ``DEAD_TURN_LIMIT``.
+    player's ``dead_turns`` is at least ``DEAD_TURN_LIMIT``. The dead-round
+    triggers (#269) hold only with ``round_end`` (``state`` is right after
+    a round's last turn): ``DEAD_ROUND_ALL`` when every player's
+    ``dead_turns`` is at least 1, ``DEAD_ROUND_STALL`` when
+    ``state.round_grew`` is False and some player's is.
     """
     p = state.preset or shipped_preset(state.mode)
     for end in p.triggers:
-        if _holds(state, p, end):
+        if _holds(state, p, end, round_end):
             return end
     return None
 
 
-def _holds(state: GameState, p, end: EndCondition) -> bool:
+def _holds(state: GameState, p, end: EndCondition, round_end: bool = False) -> bool:
     players = len(state.players)
+    if end is EndCondition.DEAD_ROUND_ALL:
+        return round_end and all(pl.dead_turns >= 1 for pl in state.players)
+    if end is EndCondition.DEAD_ROUND_STALL:
+        return round_end and not state.round_grew and any(pl.dead_turns >= 1 for pl in state.players)
     if end is EndCondition.SUPPLY_EMPTY:
         left = supply_left(state)
         return left is not None and not any(n > 0 for n in left.values())
@@ -217,17 +233,19 @@ def _next_turn(state: GameState, after: GameState, player: str) -> GameState:
     if p.planting is PlantingRules.VERTICES:  # Rules v3: the turn lasts until no action is left
         if after.actions_left is None or after.actions_left.actions > 0:
             return after
-        after = replace(after, actions_left=None, players=_dead_counted(after, player))
-    if after.end_triggered is None and end_fired(after):
-        trigger = fired_trigger(after) or p.triggers[0]
+        grew = after.round_grew or (EndCondition.DEAD_ROUND_STALL in p.triggers and after.actions_left.planted)
+        after = replace(after, actions_left=None, players=_dead_counted(after, player), round_grew=grew)
+    order = turn_order(state, state.round)
+    position = order.index(player)
+    round_end = state.season_roll is None and position + 1 == len(order)
+    if after.end_triggered is None and end_fired(after, round_end):
+        trigger = fired_trigger(after, round_end) or p.triggers[0]
         after = replace(after, end_triggered=state.round, end_trigger=trigger)
-        if not p.finish_round or trigger is EndCondition.DEAD_TURNS:
+        if not p.finish_round or trigger in AT_ONCE_ENDS:
             return after
     if state.season_roll is not None:  # the season roll is done: the start player's turn
         return replace(after, current_player=after.start_player)
 
-    order = turn_order(state, state.round)
-    position = order.index(player)
     if position + 1 < len(order):
         return replace(after, current_player=order[position + 1])
     seats = _seat_order(state)
@@ -235,6 +253,8 @@ def _next_turn(state: GameState, after: GameState, player: str) -> GameState:
     round = state.round + 1
     if after.end_triggered is None and p.triggers and round > _round_count(state):
         after = replace(after, end_trigger=EndCondition.ROUNDS)  # the round cap ends the game
+    if after.round_grew:
+        after = replace(after, round_grew=False)
     if round <= _round_count(state) and p.is_season_round(round):
         return replace(
             after, round=round, start_player=start,
