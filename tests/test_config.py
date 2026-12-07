@@ -128,6 +128,8 @@ V3_SCORING_DEFAULTS = dict(
     end_conditions=(),
     floodgates_per_player=None,  # #269
     owner_pegs=None,  # #276
+    floodgate_escalating=False,  # #280
+    floodgate_supply=None,  # #280
 )
 
 # Rules v2, approved by the owner on #103 and shipped in #126.

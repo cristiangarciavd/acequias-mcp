@@ -230,6 +230,21 @@ overnight run (#276):
     uv run python scripts/tune.py --sweep v3owner --games 1500 --workers 8 \
         --checkpoint-dir output/tuning-276/checkpoints --summary output/tuning-276/summary.md
 
+Sweep ``v31`` (#280, playtest 2: the Rules v3.1 package) plays Rules v3.0 (``RULES_V30``) against
+the owner's full package, Normal 2p-5p and Flash 2p-3p, score_aware, seed ``V31_SWEEP_SEED``:
+all 20 clusters (``vineyard_supply`` 1.25), the Nth-planted end with the round played out
+(``planted_round``), the target and supply-empty ends, ``max_spins`` 2, the owner's dead round
+(``dead_round_idle``: no player played in the round), 22 owner pegs and the escalating
+floodgate bribe (``floodgate_escalating``). Its table (``v31_stats``) gives the seat
+advantage (first-last gap and the summary's advantage ± 95%), turns, end-trigger shares,
+scores, the negative-winner share, floodgates placed and removed per game, debt and floodgate
+debt per player, and the share of games whose winner changes without floodgate debt; then a
+PASS / FAIL decision line. The daytime light run (#280):
+
+    uv run python scripts/tune.py --sweep v31 --games 2000 --workers 4 \
+        --checkpoint-dir output/tuning-280/checkpoints --summary output/tuning-280/summary.md \
+        > output/tuning-280/report.md
+
 Turns and minutes count turns (rounds x P), not log records: under action
 die rules a die turn is 2 records, so ``turns_per_game`` would overcount. A candidate the preset or the board
 generator rejects is printed as infeasible with its error, and the run goes
@@ -288,6 +303,8 @@ from acequias.config import (
     RULES_V1,
     BribeRules,
     EndCondition,
+    FLOODGATE_COST_CAP,
+    FLOODGATE_REMOVE_COST,
     OWNER_PEGS,
     Preset,
     SCORE_TARGETS,
@@ -297,7 +314,7 @@ from acequias.config import (
     with_overrides,
 )
 from acequias.config import ROULETTE_SECTORS, players_text
-from acequias.config import RULES_V2, RULES_V3
+from acequias.config import RULES_V2, RULES_V30
 from acequias.config import preset as default_preset
 from acequias.model import DieFace, GameState, Mode, PieceKind, Varietal
 from acequias.sim import GameRecord, SimRules, game_seed, play_one, summarize
@@ -1057,7 +1074,7 @@ def v3_best_base(mode: Mode) -> dict[str, object]:
     (``DEFAULT_BLENDS``) with the old bodega bonus off, and the bodega building (a new spot,
     ``V3BLENDS_BUILDING_POINTS[0]`` points, ``V3BLENDS_REDS`` reds + ``V3BLENDS_WHITES[1]`` whites),
     and optional floodgate faces with bribe ``V3_BEST_BRIBE``. The presets
-    ``acequias.config.RULES_V3`` (shipped since #192) must match it (``tests/test_config_v3.py``)."""
+    ``acequias.config.RULES_V30`` (Rules v3.0, shipped from #192 to #280) must match it (``tests/test_config_v3.py``)."""
     return {
         **strip_overrides(mode, V3SPLIT_RIVER_HEXES[0], V3SPLIT_BAG_PER_PLAYER[0]),
         "varietal_points": V3_SPLIT_POINTS,
@@ -1354,7 +1371,7 @@ def v3river_label(name: str, totals: tuple[int, ...]) -> str:
 
 def v3river_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v3river``'s rows of ``mode``: ``river_rows`` for the mode's player counts (Flash 2p-3p)."""
-    counts = RULES_V3[mode].player_counts
+    counts = RULES_V30[mode].player_counts
     return tuple(
         (v3river_label(name, totals), {"river_rows": {n: totals[n - 2] for n in counts}})
         for name, totals in V3RIVER_ROWS
@@ -1363,11 +1380,11 @@ def v3river_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
 
 def v3river_sweeps() -> tuple[Sweep, ...]:
     """Sweep ``v3river`` (#218): the river strip's total length per player count, on the shipped
-    Rules v3 presets (``RULES_V3``), Normal 2p-5p and Flash 2p-3p. Run one mode and player count
+    Rules v3 presets (Rules v3.0, ``RULES_V30``), Normal 2p-5p and Flash 2p-3p. Run one mode and player count
     at a time: ``--sweep v3river --mode normal --players 5 --games 1000``."""
     return (Sweep("v3river", "Rules v3 river length per player count (#218), on the shipped presets",
                   {mode: v3river_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode},
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode},
                   V3RIVER_SWEEP_SEED),)
 V3HELD_SWEEP_SEED = 213_001
 """The run seed of sweep ``v3held``; no earlier run used it."""
@@ -1377,8 +1394,8 @@ V3HELD_LABEL = "shipped preset"
 
 def v3held_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v3held``'s row of ``mode``: the shipped preset as its base, with the shipped supply, targets and spins,
-    so the shipped preset (``acequias.config.RULES_V3``)."""
-    shipped = RULES_V3[mode]
+    so the shipped preset (``acequias.config.RULES_V30``, Rules v3.0)."""
+    shipped = RULES_V30[mode]
     return ((V3HELD_LABEL, {
         "vineyard_supply": dict(shipped.vineyard_supply),
         "score_target": dict(shipped.score_target),
@@ -1393,7 +1410,7 @@ def v3held_sweeps() -> tuple[Sweep, ...]:
     return (Sweep("v3held", "Rules v3 bodega eligibility (#213): the shipped presets, Normal 2p-5p and "
                             "Flash 2p-3p",
                   {mode: v3held_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3HELD_SWEEP_SEED),)
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode}, V3HELD_SWEEP_SEED),)
 
 
 V3DEAD_SWEEP_SEED = 269_001
@@ -1409,7 +1426,7 @@ _SHIPPED_ENDS = (EndCondition.SUPPLY_EMPTY, EndCondition.SCORE_TARGET, EndCondit
 def v3dead_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v3dead``'s rows of ``mode``: every row writes ``end_conditions`` out (so the
     ``v3end2`` summary applies); the dead-round rows replace the dead-turn end."""
-    shipped = RULES_V3[mode]
+    shipped = RULES_V30[mode]
     assert shipped.end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
     rows: list[tuple[str, dict]] = [
         ("shipped (dead turns)", {"end_conditions": _SHIPPED_ENDS}),
@@ -1430,7 +1447,7 @@ def v3dead_sweeps() -> tuple[Sweep, ...]:
     return (Sweep(V3DEAD_NAME, "Playtest 1 (#269): end rule, spins and floodgate options on the shipped "
                                "presets, Normal 2p-5p and Flash 2p-3p",
                   {mode: v3dead_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3DEAD_SWEEP_SEED),)
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode}, V3DEAD_SWEEP_SEED),)
 
 
 V3OWNER_SWEEP_SEED = 276_001
@@ -1450,7 +1467,7 @@ def v3owner_package(mode: Mode, end: EndCondition, spins: int, cap: int | None) 
     """The owner's playtest 1 package (#276) on ``mode``: full supply, the Nth-planted ``end``,
     the target, dead round (b) and finite owner pegs, with ``spins`` and floodgate ``cap``."""
     return {
-        "vineyard_supply": {n: FULL_SUPPLY for n in RULES_V3[mode].player_counts},
+        "vineyard_supply": {n: FULL_SUPPLY for n in RULES_V30[mode].player_counts},
         "end_conditions": (end, EndCondition.SCORE_TARGET, EndCondition.DEAD_ROUND_STALL),
         "owner_pegs": OWNER_PEGS, "max_spins": spins, "floodgates_per_player": cap,
     }
@@ -1458,7 +1475,7 @@ def v3owner_package(mode: Mode, end: EndCondition, spins: int, cap: int | None) 
 
 def v3owner_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v3owner``'s rows of ``mode``: the shipped rules, then the package grid."""
-    shipped = RULES_V3[mode]
+    shipped = RULES_V30[mode]
     assert shipped.end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
     rows: list[tuple[str, dict]] = [("shipped", {"end_conditions": _SHIPPED_ENDS})]
     for name, end in V3OWNER_ENDS:
@@ -1474,14 +1491,46 @@ def v3owner_sweeps() -> tuple[Sweep, ...]:
     return (Sweep(V3OWNER_NAME, "Playtest 1 rules package (#276): full supply, Nth-planted end, dead round b, "
                                 "owner pegs; spins x floodgate cap; Normal 2p-5p and Flash 2p-3p",
                   {mode: v3owner_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3OWNER_SWEEP_SEED),)
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode}, V3OWNER_SWEEP_SEED),)
+
+
+V31_SWEEP_SEED = 280_001
+"""The run seed of sweep ``v31`` (#280); no earlier run used it."""
+V31_NAME = "v31"
+V31_ENDS = (EndCondition.PLANTED_ROUND, EndCondition.SCORE_TARGET, EndCondition.SUPPLY_EMPTY,
+            EndCondition.DEAD_ROUND_IDLE)
+"""The package's end: the Nth vineyard planted (round played out), the target, the supply, the
+owner's dead round. The first that holds names the end, so the planted end wins a tie with the
+supply."""
+
+
+def v31_package(mode: Mode) -> dict:
+    """The owner's Rules v3.1 package (#280, items 1-5) on ``mode``."""
+    return {
+        "vineyard_supply": {n: FULL_SUPPLY for n in RULES_V30[mode].player_counts},
+        "end_conditions": V31_ENDS, "max_spins": 2, "owner_pegs": OWNER_PEGS, "floodgate_escalating": True,
+    }
+
+
+def v31_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
+    """Sweep ``v31``'s rows of ``mode``: the shipped rules, then the package."""
+    assert RULES_V30[mode].end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
+    return (("shipped", {"end_conditions": _SHIPPED_ENDS}), ("package", v31_package(mode)))
+
+
+def v31_sweeps() -> tuple[Sweep, ...]:
+    """Sweep ``v31`` (#280): the owner's Rules v3.1 package against the shipped rules."""
+    return (Sweep(V31_NAME, "Playtest 2 (#280): the Rules v3.1 package (full supply, Nth-planted end, 2 spins, "
+                            "owner's dead round, 22 pegs, escalating floodgate bribe) vs the shipped rules",
+                  {mode: v31_candidates(mode) for mode in Mode}, ("score_aware",),
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode}, V31_SWEEP_SEED),)
 
 
 V1_SWEEPS = SWEEPS
 """The sweeps of #20 (Rules v1, greedy and mixed seatings)."""
 SWEEPS = (V1_SWEEPS + v2_sweeps() + strip_sweeps() + v3_sweeps() + v3split_sweeps() + v3blends_sweeps()
           + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps()
-          + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps() + v3owner_sweeps())
+          + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps() + v3owner_sweeps() + v31_sweeps())
 SWEEP_NAMES = tuple(s.name for s in SWEEPS)
 
 
@@ -1977,10 +2026,12 @@ def job_data(job: Job, games: list[GameRecord]) -> dict:
         data["river_stats"] = river_stats(games)
     if is_v3end2(job.overrides):
         data["end2_stats"] = end2_stats(games)
-        if job.seed in (V3DEAD_SWEEP_SEED, V3OWNER_SWEEP_SEED):
+        if job.seed in (V3DEAD_SWEEP_SEED, V3OWNER_SWEEP_SEED, V31_SWEEP_SEED):
             data["dead_stats"] = dead_stats(games)
         if job.seed == V3OWNER_SWEEP_SEED:
             data["owner_stats"] = owner_stats(games)
+        if job.seed == V31_SWEEP_SEED:
+            data["v31_stats"] = v31_stats(games)
     elif is_v3end(job.overrides):
         data["end_stats"] = end_stats(games)
     return data
@@ -2352,6 +2403,125 @@ def owner_report(rows: list[tuple[Job, Outcome]]) -> list[str]:
     return [
         f"- Rows with games ended by the round cap (games): {names(capped)}",
         f"- Rows whose first-last gap is above {ADVANTAGE_TARGET:.2f}: {names(failed)}",
+        "",
+    ]
+
+
+V31_NAMES = {
+    EndCondition.PLANTED_ROUND: "vineyards",
+    EndCondition.SCORE_TARGET: "target",
+    EndCondition.SUPPLY_EMPTY: "supply",
+    EndCondition.DEAD_ROUND_IDLE: "dead round",
+    EndCondition.DEAD_TURNS: "dead turns",
+    EndCondition.ROUNDS: "cap",
+}
+"""``v31`` (#280): the name of each trigger that can end a game; anything else is ``other``."""
+
+
+def floodgate_debt(record: GameRecord) -> dict[str, int]:
+    """What each player paid for floodgates in one game (#280), from the log: each
+    ``PlaceFloodgate`` and ``Release`` costs ``action_die_cost``, or under
+    ``floodgate_escalating`` min(N, ``FLOODGATE_COST_CAP``) for a player's Nth placement and
+    ``FLOODGATE_REMOVE_COST`` for a removal. Assumes the optional bribe (paid on use)."""
+    p = record.start.preset
+    paid = {pl.id: 0 for pl in record.start.players}
+    placed = dict.fromkeys(paid, 0)
+    for r in record.log:
+        if isinstance(r.action, PlaceFloodgate):
+            placed[r.player] += 1
+            paid[r.player] += min(placed[r.player], FLOODGATE_COST_CAP) if p.floodgate_escalating \
+                else p.action_die_cost
+        elif isinstance(r.action, Release):
+            paid[r.player] += FLOODGATE_REMOVE_COST if p.floodgate_escalating else p.action_die_cost
+    return paid
+
+
+def v31_stats(records: list[GameRecord]) -> dict[str, object]:
+    """Playtest 2 figures (#280), from the logs and final states (no replay): ``ended`` (the share
+    of games each trigger ended, ``V31_NAMES`` plus ``other``), ``placed`` and ``removed``
+    (floodgates per game), ``debt`` (final debt per player, mean SD range), ``gate_debt`` (floodgate
+    debt per player, see ``floodgate_debt``), ``gate_debt_max`` (the most one player paid in a game)
+    and ``flipped`` (the share of games whose winners, by total, change when floodgate debt is
+    given back to every player)."""
+    ended = dict.fromkeys((*V31_NAMES.values(), "other"), 0)
+    placed = removed = flipped = 0
+    debts: list[int] = []
+    gates: list[int] = []
+    for record in records:
+        ended[V31_NAMES.get(record.final.end_trigger or EndCondition.ROUNDS, "other")] += 1
+        placed += sum(isinstance(r.action, PlaceFloodgate) for r in record.log)
+        removed += sum(isinstance(r.action, Release) for r in record.log)
+        debts += [p.debt for p in record.final.players]
+        paid = floodgate_debt(record)
+        gates += paid.values()
+        totals = {pid: s.total for pid, s in record.scores.items()}
+        back = {pid: t + paid[pid] for pid, t in totals.items()}
+        best, best_back = max(totals.values()), max(back.values())
+        flipped += ({p for p, t in totals.items() if t == best}
+                    != {p for p, t in back.items() if t == best_back})
+    games = len(records)
+    return {
+        "ended": {k: n / games for k, n in ended.items()},
+        "placed": placed / games,
+        "removed": removed / games,
+        "debt": _mean_sd(debts),
+        "gate_debt": _mean_sd(gates),
+        "gate_debt_max": max(gates),
+        "flipped": flipped / games,
+    }
+
+
+V31_HEADER = (
+    "| Candidate | P | First-last gap | Advantage ± 95% | Seat <= 0.10 | Win rate by position "
+    "| Turns mean ± SD (range) | Rounds mean ± SD (range) | Mean score | Winning score | Winner < 0 "
+    "| Floodgates placed / removed per game | Debt per player mean ± SD (range) "
+    "| Floodgate debt per player mean ± SD (range) | Flipped by floodgate debt | Lost turns per game "
+    "| Vineyards / target / supply / dead round / dead turns / cap / other |"
+)
+"""The columns of sweep ``v31`` (#280)."""
+V31_COLUMNS = 17
+
+
+def v31_seat_pass(job: Job, data: Mapping[str, object]) -> bool:
+    """Whether a ``v31`` row passes the seat count (#280): the first-last gap and the summary's
+    advantage are both at most ``ADVANTAGE_TARGET``."""
+    return (round(seat_gap(data), 3) <= ADVANTAGE_TARGET
+            and round(data["turn_order_advantage"], 3) <= ADVANTAGE_TARGET)
+
+
+def v31_row(job: Job, outcome: Outcome) -> str:
+    """A ``v31`` row: ``V31_HEADER``'s columns."""
+    head = f"| {job.label} | {job.players} |"
+    data = outcome.data
+    if data is None:
+        return f"{head} {_not_run(outcome)} |" + " |" * (V31_COLUMNS - 3)
+    d, v = data["dead_stats"], data["v31_stats"]
+    ended = " / ".join(f"{v['ended'][k]:.2f}" for k in (*V31_NAMES.values(), "other"))
+    return (
+        f"{head} {seat_gap(data):.3f} | {data['turn_order_advantage']:.3f} ± {margin(job.players, job.n):.3f} "
+        f"| {'pass' if v31_seat_pass(job, data) else 'FAIL'} | {_list(data['win_rate_by_position'])} "
+        f"| {_msd(d['turns'])} | {_msd(d['rounds'])} | {d['mean_score']:.1f} | {d['winning_score']:.1f} "
+        f"| {d['winner_negative']:.3f} | {v['placed']:.2f} / {v['removed']:.2f} | {_msd(v['debt'])} "
+        f"| {_msd(v['gate_debt'])} | {v['flipped']:.3f} | {d['lost']:.2f} | {ended} |"
+    )
+
+
+def v31_report(rows: list[tuple[Job, Outcome]]) -> list[str]:
+    """Sweep ``v31``'s edge cases and decision line after its table: round cap hits, and PASS if
+    every package row passes the seat count (``v31_seat_pass``), else FAIL naming the rows."""
+    done = [(j, o.data) for j, o in rows if o.data is not None]
+    capped = [f"`{j.label}` {j.players}p ({d['dead_stats']['capped']})" for j, d in done
+              if d["dead_stats"]["capped"]]
+    failing = [f"{j.mode.value} {j.players}p (gap {seat_gap(d):.3f}, advantage {d['turn_order_advantage']:.3f})"
+               for j, d in done if j.label == "package" and not v31_seat_pass(j, d)]
+    missing = [f"{j.mode.value} {j.players}p" for j, o in rows if j.label == "package" and o.data is None]
+    if missing:
+        decision = f"INCOMPLETE: package rows not run: {', '.join(missing)}"
+    else:
+        decision = "PASS" if not failing else f"FAIL: {', '.join(failing)}"
+    return [
+        f"- Rows with games ended by the round cap (games): {', '.join(capped) if capped else 'none'}",
+        f"- Decision (package, seat advantage <= {ADVANTAGE_TARGET:.2f}): {decision}",
         "",
     ]
 
@@ -3010,6 +3180,21 @@ def do_sweeps(sweeps: list[Sweep], run, modes, games: int, players_list=PLAYER_C
                 summary += [f"### {mode.value.capitalize()}", ""] + summary_section(rows, summary_families(rows))
             print(f"### {mode.value.capitalize()}\n")
             print(f"Base: {describe(sweep.base[mode])}.\n")
+            if sweep.name == V31_NAME:
+                print("Turns are counted from the log. Gap: |win rate of round 1's first position - last's|; "
+                      "advantage: the summary's turn-order advantage ± 95%. Ended-by shares per trigger "
+                      "(vineyards: the Nth planted; dead round: no player played). Floodgate debt: what a "
+                      "player paid to place and remove floodgates; flipped: games whose winner changes "
+                      "without it.")
+                print()
+                print(V31_HEADER)
+                print("|" + " --- |" * V31_COLUMNS)
+                for job, outcome in rows:
+                    print(v31_row(job, outcome))
+                print()
+                for line in v31_report(rows):
+                    print(line)
+                continue
             if sweep.name == V3OWNER_NAME:
                 print("Turns are counted from the log. The gap is |win rate of round 1's first position - "
                       "last's|; ended-by shares are per trigger (`GameState.end_trigger`; cap: the round cap). "
@@ -3212,7 +3397,7 @@ def main(argv: list[str] | None = None) -> int:
                                    args.seat_bonus, args.rounds) + strip_sweeps(args.river_hexes, args.bag_per_player) \
         + v3_sweeps(args.v3_river_hexes, args.v3_bag_per_player) + v3split_sweeps() + v3blends_sweeps() \
         + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps() \
-        + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps() + v3owner_sweeps()
+        + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps() + v3owner_sweeps() + v31_sweeps()
     flags = "" if (args.scale, args.rare_bonus) == (1, 1) else f" --scale {args.scale} --rare-bonus {args.rare_bonus}"
     if args.multiple_bodegas:
         flags += " --multiple-bodegas"
@@ -3245,8 +3430,9 @@ def main(argv: list[str] | None = None) -> int:
                     parser.error(f"{mode.value} mode is for {players_text(tuple(sorted(values['rounds'])))} "
                                  f"players in candidate {args.candidate[1]!r}, got --players {args.players}")
 
-    if args.sweep and V3OWNER_NAME in args.sweep and args.summary and Path(args.summary).exists():
-        parser.error(f"sweep {V3OWNER_NAME} writes to a new output: {args.summary} already exists (#276)")
+    for name in (V3OWNER_NAME, V31_NAME):
+        if args.sweep and name in args.sweep and args.summary and Path(args.summary).exists():
+            parser.error(f"sweep {name} writes to a new output: {args.summary} already exists (#276)")
     if args.list:
         for sweep in sweeps:
             print(f"{sweep.name}: {sweep.title} [{', '.join(sweep.seatings)}]")

@@ -134,8 +134,11 @@ import random
 from dataclasses import dataclass, replace
 
 from acequias.config import (
+    FLOODGATE_COST_CAP,
+    FLOODGATE_REMOVE_COST,
     BodegaPlacement,
     BribeRules,
+    EndCondition,
     PlantingRules,
     Preset,
     VarietalRules,
@@ -170,6 +173,7 @@ __all__ = [
     "BuildBodega",
     "can_build_bodega",
     "bribe_on_use",
+    "floodgates_left",
     "Plant",
     "ResowVineyard",
     "MoveVineyard",
@@ -755,14 +759,22 @@ def bribe_on_use(state: GameState, action: Action, preset: Preset) -> int:
 
     ``action_die_cost`` for a ``PlaceFloodgate`` or ``Release`` that uses a
     pending floodgate or release face when the bribe is optional, else 0
-    (mandatory mode pays it on the roll). No check that ``action`` is legal.
+    (mandatory mode pays it on the roll). Under ``Preset.floodgate_escalating``
+    (#280) the current player's Nth placement costs min(N,
+    ``FLOODGATE_COST_CAP``) and a removal ``FLOODGATE_REMOVE_COST``. No check
+    that ``action`` is legal.
     """
     if (
         preset.bribe_optional
         and state.pending_face in _BRIBE_FACES
         and isinstance(action, (PlaceFloodgate, Release))
     ):
-        return preset.action_die_cost
+        if not preset.floodgate_escalating:
+            return preset.action_die_cost
+        if isinstance(action, Release):
+            return FLOODGATE_REMOVE_COST
+        placed = next(p.floodgates for p in state.players if p.id == state.current_player)
+        return min(placed + 1, FLOODGATE_COST_CAP)
     return 0
 
 
@@ -790,25 +802,29 @@ def _apply_v3(
         _check_peg(state, player)
         board = _canal_board(state, player, action)
         state = _take_from_market(state, board, action.kind)
-        return replace(state, actions_left=replace(left, actions=left.actions - 1, canals=left.canals - 1))
+        return replace(state, actions_left=replace(left, actions=left.actions - 1, canals=left.canals - 1,
+                                                   played=_played(left, preset)))
     if isinstance(action, Plant):
         _check_plant(state, player, action.vertex, preset)
         varietal = _spin(state, preset, rng)
         if varietal is None:  # lost only if nothing was planted or resown this turn (#184)
-            return replace(state, actions_left=replace(left, actions=0, canals=0) if left.planted else _LOST)
+            lost = replace(_LOST, played=True) if left.played else _LOST  # #280: a canal first is play
+            return replace(state, actions_left=replace(left, actions=0, canals=0) if left.planted else lost)
         planted = state.board.planted + (PlantedVineyard(action.vertex, player, varietal),)
         actions = left.actions - 1
         return replace(
             state,
             board=state.board._derive(planted=planted),  # checked by _check_plant
             actions_left=replace(left, actions=actions, canals=min(left.canals, actions),
-                                 planted=bool(preset.vineyard_supply)),
+                                 planted=bool(preset.vineyard_supply), played=_played(left, preset)),
         )
     if isinstance(action, BuildBodega):
         board = _bodega_board(state, player, action.vertex, preset)
         actions = left.actions - 1
         return replace(
-            state, board=board, actions_left=replace(left, actions=actions, canals=min(left.canals, actions))
+            state, board=board,
+            actions_left=replace(left, actions=actions, canals=min(left.canals, actions),
+                                 played=_played(left, preset)),
         )
     raise IllegalAction(f"{name} is not a Rules v3 action here; place a canal, plant, or pass")
 
@@ -830,8 +846,8 @@ def _v3_rolled(state: GameState, player: str, face: DieFace, preset: Preset) -> 
     )
     if face is DieFace.GOOD_SEASON:
         left = ActionsLeft(2, 1)
-    elif face is DieFace.DROUGHT:
-        left = ActionsLeft(0, 0)
+    elif face is DieFace.DROUGHT:  # #280: a drought keeps the round alive (DEAD_ROUND_IDLE)
+        left = ActionsLeft(0, 0, played=EndCondition.DEAD_ROUND_IDLE in preset.triggers)
     else:
         left = ActionsLeft(1, 1)
     state = replace(state, players=players, actions_left=left)
@@ -858,18 +874,35 @@ def _resolve_v3_face(
         if preset.vineyard_supply:  # a resow that succeeds counts as planted (#184)
             state = replace(state, actions_left=replace(state.actions_left, planted=True))
     cost = bribe_on_use(state, action, preset)
-    gates = int(isinstance(action, PlaceFloodgate) and preset.floodgates_per_player is not None)
+    counted = preset.floodgates_per_player is not None or preset.floodgate_escalating
+    gates = int(isinstance(action, PlaceFloodgate) and counted)
     players = state.players
     if cost or gates:
         players = tuple(replace(p, debt=p.debt + cost, floodgates=p.floodgates + gates) if p.id == player else p
                         for p in players)
+    left = state.actions_left
+    if left is not None and _played(left, preset) != left.played:  # #280: a face used is play
+        state = replace(state, actions_left=replace(left, played=True))
     return replace(state, board=board, players=players, pending_face=None)
+
+
+def _played(left: ActionsLeft, preset: Preset) -> bool:
+    """``ActionsLeft.played`` after the player places something (#280): set only under
+    ``DEAD_ROUND_IDLE``, the one reader, so other games keep their states as before."""
+    return left.played or EndCondition.DEAD_ROUND_IDLE in preset.triggers
 
 
 def _at_floodgate_cap(state: GameState, player: str, preset: Preset) -> bool:
     """Whether ``player`` has placed ``Preset.floodgates_per_player`` floodgates (#269); never without a cap."""
     cap = preset.floodgates_per_player
     return cap is not None and any(p.id == player and p.floodgates >= cap for p in state.players)
+
+
+def floodgates_left(state: GameState, preset: Preset) -> int | None:
+    """The floodgates off the board under ``Preset.floodgate_supply`` (#280), None without it.
+    A removed floodgate goes back to the supply."""
+    supply = preset.floodgate_supply
+    return None if supply is None else max(0, supply - len(state.board.floodgates))
 
 
 def _v3_face_board(state: GameState, player: str, action: Action, preset: Preset) -> Board:
@@ -883,6 +916,8 @@ def _v3_face_board(state: GameState, player: str, action: Action, preset: Preset
     if face is DieFace.FLOODGATE and isinstance(action, PlaceFloodgate):
         if _at_floodgate_cap(state, player, preset):
             raise IllegalAction(f"{player} has placed all {preset.floodgates_per_player} of their floodgates")
+        if floodgates_left(state, preset) == 0:
+            raise IllegalAction(f"all {preset.floodgate_supply} floodgates are on the board: none is left")
         board = _floodgate_board(state, action)
     elif face is DieFace.RELEASE and isinstance(action, Release):
         board = _release_board(state, action)
@@ -938,9 +973,11 @@ def _v3_board_after(state: GameState, player: str, action: Action) -> tuple[Boar
 
 def _v3_face_uses(state: GameState, player: str, face: DieFace, preset: Preset) -> list[Action]:
     """Every use of a personal ``face`` for ``player`` under Rules v3, in ``legal_actions`` order;
-    none for the floodgate face once ``player`` is at ``Preset.floodgates_per_player`` (#269)."""
+    none for the floodgate face once ``player`` is at ``Preset.floodgates_per_player`` (#269) or
+    no floodgate is left (``Preset.floodgate_supply``, #280)."""
     board = state.board
-    if face is DieFace.FLOODGATE and _at_floodgate_cap(state, player, preset):
+    if face is DieFace.FLOODGATE and (_at_floodgate_cap(state, player, preset)
+                                      or floodgates_left(state, preset) == 0):
         return []
     if face is DieFace.RESOW:
         return [ResowVineyard(v.vertex) for v in board.planted]

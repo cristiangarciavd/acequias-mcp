@@ -16,6 +16,7 @@ from acequias.config import (
     NORMAL_V3,
     RIVER_SEGMENT_PLAYERS,
     RULES_V3,
+    RULES_V30,
     V3_RIVER_ROWS,
     BoardShape,
     with_overrides,
@@ -130,7 +131,7 @@ def test_v3river_rows_build_presets_on_the_shipped_presets():
     totals = dict(tune.V3RIVER_ROWS)
     for job in jobs:
         p = _preset(tune.rules_of(job))
-        assert dataclasses.replace(p, river_rows={}) == dataclasses.replace(RULES_V3[job.mode], river_rows={})
+        assert dataclasses.replace(p, river_rows={}) == dataclasses.replace(RULES_V30[job.mode], river_rows={})  # v3.0, #280
         name = job.label.split(":")[0]
         assert p.river_rows[job.players] == totals[name][job.players - 2]
         assert set(p.river_rows) == set(RULES_V3[job.mode].player_counts)

@@ -1694,3 +1694,45 @@ Owner decisions so far:
 
 - Adopt the package with spins 2, the round played out (variant a) and no floodgate cap.
 - A follow-up issue adds an escalating floodgate cost and ships the package. Nothing is shipped in #276.
+
+## Playtest 2 (Rules v3.1 package) (#280, sweep `v31`)
+
+This sweep compares Rules v3.0 (the rules shipped before #280) with the owner's full v3.1 package (bots, not people). The package has:
+
+- all 20 clusters at every player count; the game ends when the 14th (2-3p) or 20th (4-5p) vineyard is planted (`planted_round`), and the round is played out. The score target and supply-empty ends stay.
+- `max_spins` 2
+- the owner's dead round (`dead_round_idle`) in place of the dead-turn end: the game ends at the end of a round in which nobody played. In the run, a turn counted as "did nothing" only if it was lost (all spins failed or no pegs). The owner then amended the rule so that a voluntary pass also counts; see the note after the tables.
+- 22 owner pegs per player; with none left the player loses the turn
+- an escalating floodgate bribe (`floodgate_escalating`): a player's Nth placement costs min(N, 3), a removal costs 1, in both modes
+
+Sweep `v31`, `score_aware`, 2000 games per row (24000 games, 0 failed), seed 280001, 4 workers at low priority on 2026-12-07 (wall time 1 h 55 min): `uv run python scripts/tune.py --sweep v31 --games 2000 --workers 4 --checkpoint-dir output/tuning-280/checkpoints --summary output/tuning-280/summary.md` (raw table `output/tuning-280/report.md`). Gap: the win-rate gap between round 1's first and last positions. Advantage: the summary's turn-order advantage ± 95%. Ended: vineyards / target / supply / dead round / dead turns / round cap. Debt is all floodgate debt (no other bribe exists), so debt and floodgate debt per player are the same. Flipped: the share of games whose winner changes if every player's floodgate debt is given back.
+
+Normal (v3.0 -> package):
+
+| P | Gap | Advantage | Turns | Lost turns / game | Mean score | Winning score | Winner < 0 | Floodgates placed / removed | Debt per player | Flipped | Ended (package) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 0.071 -> 0.028 | 0.071 -> 0.028 ± 0.044 | 29.4 -> 26.1 | 2.94 -> 0.66 | 28.1 -> 28.0 | 38.3 -> 36.5 | 0.021 -> 0.015 | 3.76 / 1.90 -> 3.36 / 1.60 | 5.7 -> 3.6 | 0.043 -> 0.053 | 0.78 / 0.18 / 0.00 / 0.01 / - / 0.03 |
+| 3 | 0.011 -> 0.017 | 0.025 -> 0.035 ± 0.062 | 35.1 -> 29.4 | 4.42 -> 0.82 | 20.8 -> 21.8 | 29.3 -> 28.9 | 0.006 -> 0.001 | 4.09 / 1.76 -> 3.61 / 1.46 | 3.9 -> 2.3 | 0.140 -> 0.150 | 0.97 / 0.03 / 0.00 / 0.00 / - / 0.00 |
+| 4 | 0.003 -> 0.025 | 0.013 -> 0.053 ± 0.076 | **47.0 -> 52.7** | 4.70 -> 8.70 | 23.2 -> 23.1 | 32.6 -> 32.4 | 0.002 -> 0.001 | 5.06 / 2.28 -> 6.21 / 3.18 | 3.7 -> 3.3 | 0.183 -> 0.219 | 0.89 / 0.07 / 0.00 / 0.03 / - / 0.00 |
+| 5 | 0.018 -> 0.018 | 0.077 -> 0.064 ± 0.088 | **47.6 -> 52.2** | 3.95 -> 7.37 | 20.6 -> 20.3 | 30.4 -> 30.5 | 0.001 -> 0.001 | 4.43 / 1.89 -> 5.59 / 2.66 | 2.5 -> 2.2 | 0.202 -> 0.195 | 0.66 / 0.33 / 0.00 / 0.01 / - / 0.00 |
+
+Flash (v3.0 -> package):
+
+| P | Gap | Advantage | Turns | Lost turns / game | Mean score | Winning score | Winner < 0 | Floodgates placed / removed | Debt per player | Flipped | Ended (package) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2 | 0.038 -> 0.038 | 0.038 -> 0.038 ± 0.044 | 19.2 -> 19.6 | 0.46 -> 0.22 | 22.7 -> 22.0 | 30.2 -> 28.9 | 0.017 -> 0.018 | 2.48 / 1.03 -> 2.50 / 1.03 | 1.8 -> 2.4 | 0.033 -> 0.059 | 0.06 / 0.75 / 0.00 / 0.00 / - / 0.19 |
+| 3 | 0.014 -> 0.023 | 0.038 -> 0.057 ± 0.062 | 29.6 -> 27.8 | 2.32 -> 0.67 | 21.3 -> 21.1 | 30.1 -> 28.5 | 0.002 -> 0.001 | 3.73 / 1.59 -> 3.36 / 1.37 | 1.8 -> 2.1 | 0.076 -> 0.136 | 0.64 / 0.33 / 0.00 / 0.00 / - / 0.03 |
+
+Round-cap games out of 2000: Normal 2p 187 -> 60, 4p 0 -> 5; Flash 2p 362 -> 374, 3p 303 -> 51.
+
+**Decision: PASS.** Every package row has a first-last gap and an advantage of at most 0.10 (the highest advantage is 0.064 at Normal 5p and 0.057 at Flash 3p).
+
+Reading:
+
+- **Length.** The package shortens Normal 2p and 3p by 3-6 turns and Flash 3p by 2. Normal 4p and 5p get about 5 turns longer.
+- **Why 4-5p got longer** (diagnosis: a 100-games-per-row probe at Normal 4p, seed 280900, not a full run). The cause is the dead round together with 2 spins, not the escalating bribe. The owner's dead round almost never fires (0.01-0.04 of games), while dead round (b) (`dead_round_stall`) in #276 ended about half of them. So at 4-5p most games run to the 20th vineyard, and with 2 spins the late plants fail more often (lost turns 4.7 -> 8.7). Probe turns at 4p: package 52.3; with dead round (b) instead 44.9; with a flat bribe of 2 instead of the escalation 52.7; package with 3 spins 48.0 (lost turns 4.8).
+- **Escalating bribe.** Floodgates placed fall at 2-3p (Normal 3p 4.09 -> 3.61) and rise at 4-5p, where games are longer. Debt per player falls at Normal 2-4p and rises slightly in Flash, since the first floodgate costs 1 instead of 2 in Normal and costs more than Flash's 1 from the 2nd on. Floodgate debt flips the winner in at most 0.22 of games (Normal 4p), close to v3.0's 0.18-0.20. So no config is decided by floodgate spend alone, and the negative-winner share stays at 0.018 or less.
+- **Edge cases.** When the 14th or 20th vineyard is planted early in a round, the round is still played out (engine test `test_planted_round_plays_the_round_out`). The bots never ran out of pegs in #276, and the pegless rule changes nothing here.
+- **Pass amendment.** After the run the owner made a voluntary pass count as "did nothing" for the dead round. A drought, a canal, a plant, a successful resow, a bodega or a die face used still keeps the round alive. A 100-game probe at Normal 4p with the amendment: dead round 0.04 of games (0.03 before), turns 52.0. The bots rarely pass a whole round, so the sweep was not re-run.
+
+Owner decisions: ship the package as Rules v3.1 with the pass amendment (#280). One-knob candidate for the 4-5p length, not applied: 3 spins at 4-5 players.

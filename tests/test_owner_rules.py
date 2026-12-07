@@ -3,7 +3,7 @@
 import pytest
 
 from acequias.config import (
-    AT_ONCE_ENDS, NORMAL_V2, OWNER_PEGS, PLANTED_END, RULES_V3, EndCondition, vineyards_planted, with_overrides,
+    AT_ONCE_ENDS, NORMAL_V2, OWNER_PEGS, PLANTED_END, RULES_V3, RULES_V30, EndCondition, vineyards_planted, with_overrides,
 )
 from acequias.game import act, game_over
 from acequias.model import ActionsLeft, DieFace, Mode
@@ -30,10 +30,12 @@ def game(mode, players, overrides, seed):
 # --- Flags and defaults -----------------------------------------------------------
 
 
-def test_the_flags_are_off_in_the_shipped_presets():
-    for p in RULES_V3.values():
+def test_rules_v30_has_neither_flag_and_v31_ships_both_end_a_and_pegs():
+    for p in RULES_V30.values():
         assert p.owner_pegs is None
         assert not {ROUND, NOW} & set(p.triggers)
+    for p in RULES_V3.values():  # #280
+        assert p.owner_pegs == OWNER_PEGS and ROUND in p.triggers and NOW not in p.triggers
     assert NOW in AT_ONCE_ENDS and ROUND not in AT_ONCE_ENDS
     assert PLANTED_END == {2: 14, 3: 14, 4: 20, 5: 20} and OWNER_PEGS == 22
 
