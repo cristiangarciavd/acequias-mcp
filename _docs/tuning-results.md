@@ -1641,3 +1641,56 @@ Recommendation for the owner (bots, not people; nothing applied here):
 - Spins: keep 3. Spins 2 lengthens every count and fails Length at 4p, 5p and Flash 3p.
 - Bribe: keep 2. 3 barely changes anything.
 - Floodgate cap: optional. Cap 1 gives higher scores and fewer blocked canals, which addresses the negative totals people saw. Bots placed about 4 floodgates per game, so a playtest with cap 1 (or 2) would tell whether people over-use floodgates more than the bots do.
+
+## Playtest 1 (owner package) (#276, sweep `v3owner`)
+
+This sweep compares the shipped rules with the owner's combined package (bots, not people). The package has:
+
+- a full supply: all 20 clusters at every player count (`vineyard_supply` 1.25)
+- an Nth-planted end, 14 vineyards at 2-3p and 20 at 4-5p, with bodegas and resows not counted. Variant (a) `planted_round` plays the round out; variant (b) `planted_now` ends the game at once.
+- the mode's score target
+- dead round (b) (`dead_round_stall`) in place of the dead-turn end
+- 22 owner pegs per player (`owner_pegs`): a canal or a vineyard takes one, and a player with none left loses the turn
+
+The package is crossed with `max_spins` 2 or 3 and a floodgate cap of none or 1. Sweep `v3owner`, `score_aware`, 2000 games per row (108000 games, 0 failed), seed 276001, 8 workers overnight on 2026-12-06: `uv run python scripts/tune.py --sweep v3owner --games 2000 --workers 8 --checkpoint-dir output/tuning-276/checkpoints --summary output/tuning-276/summary.md` (raw table `output/tuning-276/report.md`). Columns as in #269.
+
+Turns per game (Length FAIL in bold), shipped vs the package (end a; b is within 1 turn of a):
+
+| Mode | P | Shipped | Spins 2, no cap | Spins 2, cap 1 | Spins 3, no cap | Spins 3, cap 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Normal | 2 | 29.1 | 25.0 | **23.9** | 25.2 | 24.1 |
+| Normal | 3 | 34.7 | **28.5** | **28.4** | **28.3** | **28.2** |
+| Normal | 4 | 47.1 | 43.8 | 43.6 | 43.4 | 43.1 |
+| Normal | 5 | 47.7 | 46.8 | 45.9 | 45.4 | 44.8 |
+| Flash | 2 | 19.2 | 19.3 | 18.4 | 19.4 | 18.5 |
+| Flash | 3 | 29.5 | 27.2 | 26.8 | 27.1 | 26.7 |
+
+The owner's pick (end a, spins 2, no cap), by player count:
+
+| Mode | P | Gap | Lost turns / game (shipped) | Winner < 0 (shipped) | Mean score (shipped) | Floodgates / game | Ended (planted / target / dead round b / cap) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Normal | 2 | 0.059 | 0.52 (2.80) | 0.018 (0.024) | 25.4 (28.0) | 3.27 | 0.64 / 0.14 / 0.19 / 0.02 |
+| Normal | 3 | 0.007 | 0.70 (4.16) | 0.003 (0.004) | 20.2 (20.6) | 3.18 | 0.88 / 0.02 / 0.10 / 0.00 |
+| Normal | 4 | 0.013 | 4.85 (4.65) | 0.003 (0.002) | 20.6 (23.2) | 4.68 | 0.36 / 0.04 / 0.60 / 0.00 |
+| Normal | 5 | 0.005 | 5.21 (4.07) | 0.000 (0.000) | 18.5 (20.5) | 4.38 | 0.37 / 0.24 / 0.39 / 0.00 |
+| Flash | 2 | 0.044 | 0.19 (0.45) | 0.013 (0.015) | 21.6 (22.6) | 2.56 | 0.06 / 0.71 / 0.07 / 0.16 |
+| Flash | 3 | 0.029 | 0.59 (2.37) | 0.004 (0.007) | 20.9 (21.3) | 3.41 | 0.57 / 0.33 / 0.08 / 0.01 |
+
+Shipped ends for comparison: supply 0.48 / 0.87 / 0.93 / 0.70 at Normal 2-5p, Flash 2p target 0.80 and round cap 0.19.
+
+Reading:
+
+- **Length.** The package shortens Normal games by 1-6 turns (3p -6.2) and leaves Flash about the same. Normal 3p falls under the 30-turn target in every package row (about 28.3). With cap 1, Normal 2p falls to 23.9, just under 24.
+- **Seat advantage.** The first-last gap passes in every row (at most 0.068). The summary's advantage ± 95% fails, within the margin, only with spins 3 + cap 1: Normal 4p (b) 0.111, 5p (a) 0.119 and 5p (b) 0.172. Every spins 2 row passes.
+- **End triggers.** With the full supply, the supply-empty end never fires. At 2-3p the planted end ends most games; at 4-5p dead round (b) ends 35-60% of them. Round-cap games at Normal 2p fall from 184 to about 42 of 2000, and to 1 with cap 1; Flash 2p still has 136-323.
+- **Lost turns.** Lost turns fall sharply at 2-3p (Normal 3p 4.16 -> 0.70), since 20 clusters rarely run a varietal out. At 4-5p they stay at about the shipped level with spins 2 (4.85, 5.21) and fall with spins 3 (3.35, 3.30).
+- **Spins 2 vs 3.** Spins 3 cuts lost turns and the share ended by dead round (b) (4p 0.60 -> 0.37). Turns change by under 1.5.
+- **Floodgate cap 1.** About halves floodgates placed (Normal 3p 3.18 -> 2.02). It raises the mean score by 4-10 points (Normal 2p 25.4 -> 35.0), and no winner is negative.
+- **Round out (a) vs immediate (b).** Nearly identical: turns within 1, the same trigger shares and the same gaps.
+- **Owner pegs never bind for the bots.** No row has a pegless turn. The most pegs any player held is 9-12 on average per game, at most 20 in a single game (shipped Normal 2p), and no game or turn under the shipped rules needed more than 22.
+- **Winner < 0.** At most 0.018 in the package (shipped 0.024), and 0 with cap 1.
+
+Owner decisions so far:
+
+- Adopt the package with spins 2, the round played out (variant a) and no floodgate cap.
+- A follow-up issue adds an escalating floodgate cost and ships the package. Nothing is shipped in #276.
