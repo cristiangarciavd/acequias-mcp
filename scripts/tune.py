@@ -1917,7 +1917,8 @@ def job_data(job: Job, games: list[GameRecord]) -> dict:
         data["river_stats"] = river_stats(games)
     if is_v3end2(job.overrides):
         data["end2_stats"] = end2_stats(games)
-        data["dead_stats"] = dead_stats(games)
+        if job.seed == V3DEAD_SWEEP_SEED:
+            data["dead_stats"] = dead_stats(games)
     elif is_v3end(job.overrides):
         data["end_stats"] = end_stats(games)
     return data
@@ -2643,6 +2644,7 @@ SUMMARY_EXTRAS = {
     "end": ("Cap ended", "Best / worst seat"),
     "end2": ("Turns / P", f"Minutes @ {SECONDS_PER_TURN} s", "Supply / target / dead / cap", "Lost turns / game"),
     "river": ("Map W x H hexes (max)", "Map W x H cm", "Canals / game"),
+    "dead": ("Winner < 0", "Mean score", "Floodgates / game", "Dead round a / b"),
 }
 """The extra summary columns of each sweep family, taken from the raw table's figures (short
 names, to keep the file small): v3 rows: the bodega rate, planted vineyards per player, the die
@@ -2653,7 +2655,9 @@ share of games the round cap ended, the best / worst win rate by seat; ``v3end2`
 player, the minutes at ``SECONDS_PER_TURN``, the share of games each trigger ended, lost turns
 per game (its Turns and Length columns use the log's turns and ``V3END2_TURN_TARGETS``);
 ``v3river`` (#218): those of ``v3end2`` plus the map's mean bounding box (river and canals) in
-hexes (with the largest) and in cm, and the canals placed per game."""
+hexes (with the largest) and in cm, and the canals placed per game; sweep ``v3dead`` (#269): the share of games whose winner scored below 0, the
+mean final score of every player, floodgates placed per game, and the share of games ended by
+dead round (a) / (b)."""
 
 
 def advantage_verdict(advantage: float, m: float) -> str:
@@ -2678,10 +2682,11 @@ def summary_families(rows: list[tuple[Job, Outcome]], final: bool = False) -> tu
     if final or not rows:
         return ()
     overrides = rows[0][0].overrides
+    dead = ("dead",) if rows[0][0].seed == V3DEAD_SWEEP_SEED else ()  # sweep v3dead (#269)
     if is_v3river(overrides) and is_v3end2(overrides):
-        return ("v3", "end2", "river")
+        return ("v3", "end2", "river") + dead
     if is_v3end2(overrides):
-        return ("v3", "end2")
+        return ("v3", "end2") + dead
     if is_v3end(overrides):
         return ("v3", "end")
     if not is_v3(overrides):
@@ -2715,6 +2720,10 @@ def _summary_extras(family: str, job: Job, data: Mapping[str, object], end: bool
         r = data["river_stats"]
         return [f"{r['width']:.1f} x {r['height']:.1f} ({r['width_max']:g} x {r['height_max']})",
                 f"{r['width_cm']:.0f} x {r['height_cm']:.0f}", f"{data['actions_per_game']['canal']:.1f}"]
+    if family == "dead":
+        d = data["dead_stats"]
+        return [f"{d['winner_negative']:.3f}", f"{d['mean_score']:.1f}", f"{data['floodgates']['placed']:.2f}",
+                f"{d['ended']['dead round a']:.2f} / {d['ended']['dead round b']:.2f}"]
     if family == "end2":
         e = data["end2_stats"]
         return [f"{e['turns'] / job.players:.1f}", f"{e['turns'] * SECONDS_PER_TURN / 60:.0f}",
