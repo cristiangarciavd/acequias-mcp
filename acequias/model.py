@@ -356,19 +356,24 @@ class ActionsLeft:
     no plant or resow succeeded earlier in the turn. ``planted`` (#184)
     says a plant or a resow already succeeded this turn (set only under a
     vineyard supply): a later failed plant then ends the turn without
-    making it a lost turn.
+    making it a lost turn. ``played`` (#280) says the player placed
+    something this turn (a canal, a bodega, a vineyard, or a use of the
+    die face: floodgate, release, move, resow); a lost turn may have it.
+    ``DEAD_ROUND_IDLE`` reads it.
     """
 
     actions: int
     canals: int
     lost: bool = False
     planted: bool = False
+    played: bool = False
 
     def __post_init__(self) -> None:
         _check_int("ActionsLeft.actions", self.actions)
         _check_int("ActionsLeft.canals", self.canals)
         _check_type("ActionsLeft.lost", self.lost, bool)
         _check_type("ActionsLeft.planted", self.planted, bool)
+        _check_type("ActionsLeft.played", self.played, bool)
         if self.lost and self.actions:
             raise ValueError(f"a lost turn has no action left, got {self.actions}")
         if self.lost and self.planted:
@@ -824,7 +829,8 @@ class Player:
     lost turns (``ActionsLeft.lost``); any other turn of theirs sets it
     back to 0. ``lost_turns`` counts all their lost turns so far.
     ``floodgates`` (#269) counts the floodgates they placed, kept only under
-    ``Preset.floodgates_per_player`` (0 otherwise). ``pegless_turns`` (#276)
+    ``Preset.floodgates_per_player`` or ``Preset.floodgate_escalating``
+    (#280; 0 otherwise). ``pegless_turns`` (#276)
     counts their turns lost for having no owner peg left
     (``Preset.owner_pegs``; also counted in ``lost_turns``).
     """
@@ -892,6 +898,10 @@ class GameState:
     ``round_grew`` (#269) says a turn of the current round ended with a
     plant or a resow that succeeded (``ActionsLeft.planted``); it goes back
     to False when the round ends. ``DEAD_ROUND_STALL`` reads it.
+    ``round_played`` (#280) says a turn of the current round was played:
+    not lost, or lost after placing something (``ActionsLeft.played``);
+    kept only under ``DEAD_ROUND_IDLE``, which reads it, and back to False
+    when the round ends.
     """
 
     board: Board
@@ -909,10 +919,12 @@ class GameState:
     end_triggered: int | None = None
     end_trigger: EndCondition | None = None
     round_grew: bool = False
+    round_played: bool = False
 
     def __post_init__(self) -> None:
         _check_type("GameState.board", self.board, Board)
         _check_type("GameState.round_grew", self.round_grew, bool)
+        _check_type("GameState.round_played", self.round_played, bool)
         if self.end_trigger is not None:
             from acequias.config import EndCondition  # local: config imports this module
 

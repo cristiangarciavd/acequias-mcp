@@ -131,6 +131,13 @@ class EndCondition(Enum):
     resows and moves do not count). ``PLANTED_ROUND`` follows
     ``Preset.finish_round``; ``PLANTED_NOW`` ends the game right after the
     action that planted the last one, even mid-turn.
+    ``DEAD_ROUND_IDLE`` (#280, opt-in; the owner's dead round): at the end of
+    a round, no player played in it: every turn of the round was lost to
+    failed spins or to having no owner peg (``ActionsLeft.lost``) and placed
+    nothing (``ActionsLeft.played``). A drought turn, a pass, a plant, or a
+    lost turn after a canal, floodgate, release, move or bodega is play, so
+    such a round is not dead. It needs a vineyard supply and ends the game
+    at once, like ``DEAD_TURNS``.
     With ``Preset.finish_round`` the game ends after the round in which
     the trigger fired; otherwise right after the turn that fired it. A game
     whose trigger never fires ends after ``END_CAP_FACTOR`` times the round
@@ -148,15 +155,21 @@ class EndCondition(Enum):
     DEAD_ROUND_STALL = "dead_round_stall"
     PLANTED_ROUND = "planted_round"
     PLANTED_NOW = "planted_now"
+    DEAD_ROUND_IDLE = "dead_round_idle"
 
 
 AT_ONCE_ENDS = frozenset({
     EndCondition.DEAD_TURNS, EndCondition.DEAD_ROUND_ALL, EndCondition.DEAD_ROUND_STALL, EndCondition.PLANTED_NOW,
+    EndCondition.DEAD_ROUND_IDLE,
 })
 """The triggers that end the game at once, even with ``Preset.finish_round`` (#181, #269, #276)."""
 PLANTED_END: Mapping[int, int] = MappingProxyType({2: 14, 3: 14, 4: 20, 5: 20})
 """``PLANTED_ROUND`` / ``PLANTED_NOW`` (#276): the game ends when this many vineyards have been
 planted, per player count (the owner's playtest 1 rule; both modes)."""
+FLOODGATE_COST_CAP = 3
+"""``Preset.floodgate_escalating`` (#280): the Nth floodgate a player places costs min(N, this)."""
+FLOODGATE_REMOVE_COST = 1
+"""``Preset.floodgate_escalating`` (#280): what removing a floodgate (the release face) costs."""
 OWNER_PEGS = 22
 """Owner pegs per player in the physical set (``_docs/pieces.md``; #276's ``Preset.owner_pegs``)."""
 
@@ -497,6 +510,11 @@ class Preset:
     takes one. A player with none left may not place a canal or plant; one
     with none left at the start of their turn rolls, uses nothing and
     passes: a lost turn (``Player.pegless_turns``). It needs vertex planting.
+    ``floodgate_escalating`` (#280, opt-in; off by default) replaces the
+    bribe of the floodgate faces: the Nth floodgate a player places costs
+    min(N, ``FLOODGATE_COST_CAP``) debt (``Player.floodgates`` counts them;
+    removals do not lower it), and removing one costs
+    ``FLOODGATE_REMOVE_COST``. It needs ``bribe_optional`` (paid on use).
     """
 
     mode: Mode
@@ -551,6 +569,7 @@ class Preset:
     end_conditions: tuple[EndCondition, ...] = ()
     floodgates_per_player: int | None = None
     owner_pegs: int | None = None
+    floodgate_escalating: bool = False
 
     def __post_init__(self) -> None:
         _check_type("mode", self.mode, Mode)
@@ -716,6 +735,9 @@ class Preset:
                 raise ValueError(f"owner_pegs cannot be negative, got {self.owner_pegs}")
             if not vertices:
                 raise ValueError("owner_pegs needs vertex planting")
+        _check_type("floodgate_escalating", self.floodgate_escalating, bool)
+        if self.floodgate_escalating and not self.bribe_optional:
+            raise ValueError("floodgate_escalating needs bribe_optional")
         ends = self.end_conditions
         if isinstance(ends, (str, bytes, Mapping)) or not hasattr(ends, "__iter__"):
             raise TypeError(f"end_conditions must be a sequence of EndCondition, got {ends!r}")
@@ -736,7 +758,8 @@ class Preset:
         """Check that ``end`` (one of ``triggers``) can fire under this preset."""
         if self.planting is not PlantingRules.VERTICES:
             raise ValueError(f"end_condition {end.value} needs vertex planting")
-        if end in (EndCondition.SUPPLY_EMPTY, EndCondition.DEAD_ROUND_ALL, EndCondition.DEAD_ROUND_STALL):
+        if end in (EndCondition.SUPPLY_EMPTY, EndCondition.DEAD_ROUND_ALL, EndCondition.DEAD_ROUND_STALL,
+                   EndCondition.DEAD_ROUND_IDLE):
             missing = [n for n in self.player_counts if n not in self.vineyard_supply]
             if missing:
                 raise ValueError(f"end_condition {end.value} needs vineyard_supply for {missing}")

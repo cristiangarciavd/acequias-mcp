@@ -150,11 +150,11 @@ BoardShapeName = Literal["field", "river_strip"]
 BlendRuleName = Literal["each_once", "disjoint"]
 EndConditionName = Literal[
     "rounds", "bag_empty", "vineyards_out", "score_target", "supply_empty", "dead_turns",
-    "dead_round_all", "dead_round_stall", "planted_round", "planted_now",
+    "dead_round_all", "dead_round_stall", "planted_round", "planted_now", "dead_round_idle",
 ]
 TriggerName = Literal[
     "bag_empty", "vineyards_out", "score_target", "supply_empty", "dead_turns",
-    "dead_round_all", "dead_round_stall", "planted_round", "planted_now",
+    "dead_round_all", "dead_round_stall", "planted_round", "planted_now", "dead_round_idle",
 ]
 BodegaPlacementName = Literal["new_spot", "replace"]
 DieFaceName = Literal["floodgate", "release", "resow", "move", "good_season", "drought"]
@@ -719,12 +719,18 @@ _END_CONDITIONS_DESCRIPTION = (
     'or resowed and a player lost their turn (both end the game at once at the end of that round '
     'and need a vineyard supply); "planted_round" / "planted_now" (#276): 14 vineyards planted '
     '(2-3 players) or 20 (4-5), bodegas and resows not counted; the round is played out (with '
-    'finish_round) or the game ends at once. Needs end_condition "rounds".'
+    'finish_round) or the game ends at once; "dead_round_idle" (#280): a round in which no player '
+    'played, every turn lost to failed spins or no owner peg with nothing placed (ends the game at '
+    'once; needs a vineyard supply). Needs end_condition "rounds".'
 )
 _OWNER_PEGS_DESCRIPTION = (
     "Rules v3 (#276): owner pegs per player (null: unlimited); each canal and vineyard a player "
     "holds takes one; with none left a player may not place a canal or plant, and a turn that "
     "starts with none is lost. Needs planting \"vertices\"."
+)
+_FLOODGATE_ESCALATING_DESCRIPTION = (
+    "Rules v3 (#280): escalating floodgate bribe; the Nth floodgate a player places costs min(N, 3) "
+    "debt and removing one costs 1, in place of action_die_cost. Needs bribe_optional."
 )
 _FLOODGATES_PER_PLAYER_DESCRIPTION = (
     "Rules v3 (#269): how many floodgates each player may place in a game (null: no cap); a player "
@@ -876,6 +882,9 @@ class PresetJSON(BaseModel):
     owner_pegs: int | None = Field(
         default=None, exclude_if=_is_none, description=_OWNER_PEGS_DESCRIPTION + " Left out when null.",
     )
+    floodgate_escalating: bool | None = Field(
+        default=None, exclude_if=_is_none, description=_FLOODGATE_ESCALATING_DESCRIPTION + " Left out when false.",
+    )
 
 
 @with_config(ConfigDict(extra="forbid"))
@@ -1024,6 +1033,7 @@ class PresetOverridesJSON(TypedDict, total=False):
         StrictInt | None, Field(description=_FLOODGATES_PER_PLAYER_DESCRIPTION + " An int is 0 or more.")
     ]
     owner_pegs: Annotated[StrictInt | None, Field(description=_OWNER_PEGS_DESCRIPTION + " An int is 0 or more.")]
+    floodgate_escalating: Annotated[StrictBool, Field(description=_FLOODGATE_ESCALATING_DESCRIPTION)]
 
 
 def _blend_from_json(item: object) -> Blend:
