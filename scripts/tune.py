@@ -216,6 +216,20 @@ overnight run (#269) used 8 workers and its own checkpoint folder:
     uv run python scripts/tune.py --sweep v3dead --games 2000 --workers 8 \
         --checkpoint-dir output/tuning-269/checkpoints --summary output/tuning-269/summary.md
 
+Sweep ``v3owner`` (#276, playtest 1 rules package) plays the shipped presets, Normal 2p-5p and
+Flash 2p-3p, score_aware, seed ``V3OWNER_SWEEP_SEED``, against the owner's package: the full
+supply (all 20 clusters, ``vineyard_supply`` 1.25 at every count), the Nth-planted end
+(``PLANTED_END``; (a) ``planted_round``: the round is played out, (b) ``planted_now``: the game
+ends at once), the target, the dead-round end (b) ``dead_round_stall`` and finite owner pegs
+(``owner_pegs`` ``OWNER_PEGS``), crossed with ``max_spins`` ``V3OWNER_SPINS`` and floodgate cap
+``V3OWNER_FLOODGATE_CAPS``. Its table (``owner_stats``) adds to ``v3dead``'s columns the
+lost turns from pegs and the pegs a player would need (max per game, share of games and of
+turns above ``OWNER_PEGS``). It refuses to start when its ``--summary`` file exists. The
+overnight run (#276):
+
+    uv run python scripts/tune.py --sweep v3owner --games 1500 --workers 8 \
+        --checkpoint-dir output/tuning-276/checkpoints --summary output/tuning-276/summary.md
+
 Turns and minutes count turns (rounds x P), not log records: under action
 die rules a die turn is 2 records, so ``turns_per_game`` would overcount. A candidate the preset or the board
 generator rejects is printed as infeasible with its error, and the run goes
@@ -274,6 +288,7 @@ from acequias.config import (
     RULES_V1,
     BribeRules,
     EndCondition,
+    OWNER_PEGS,
     Preset,
     SCORE_TARGETS,
     action_die_rules,
@@ -286,6 +301,7 @@ from acequias.config import RULES_V2, RULES_V3
 from acequias.config import preset as default_preset
 from acequias.model import DieFace, GameState, Mode, PieceKind, Varietal
 from acequias.sim import GameRecord, SimRules, game_seed, play_one, summarize
+from acequias.turn import pegs_used
 from acequias.sim import _bots, _preset
 from acequias.game import act, game_rngs, play_game, turn_order
 from acequias.scoring import calculate_score, winners
@@ -1417,11 +1433,55 @@ def v3dead_sweeps() -> tuple[Sweep, ...]:
                   {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3DEAD_SWEEP_SEED),)
 
 
+V3OWNER_SWEEP_SEED = 276_001
+"""The run seed of sweep ``v3owner`` (#276); no earlier run used it."""
+V3OWNER_NAME = "v3owner"
+V3OWNER_SPINS = (2, 3)
+"""Sweep ``v3owner``'s ``max_spins`` (3 is the shipped value)."""
+V3OWNER_FLOODGATE_CAPS = (None, 1)
+"""Sweep ``v3owner``'s floodgate caps per player (None: no cap, the shipped rule)."""
+V3OWNER_ENDS = (("a", EndCondition.PLANTED_ROUND), ("b", EndCondition.PLANTED_NOW))
+"""Sweep ``v3owner``'s Nth-planted end variants: (a) the round is played out, (b) at once."""
+FULL_SUPPLY = 1.25
+"""``vineyard_supply`` multiplier of the full set: 20 clusters on the 14-sector roulette."""
+
+
+def v3owner_package(mode: Mode, end: EndCondition, spins: int, cap: int | None) -> dict:
+    """The owner's playtest 1 package (#276) on ``mode``: full supply, the Nth-planted ``end``,
+    the target, dead round (b) and finite owner pegs, with ``spins`` and floodgate ``cap``."""
+    return {
+        "vineyard_supply": {n: FULL_SUPPLY for n in RULES_V3[mode].player_counts},
+        "end_conditions": (end, EndCondition.SCORE_TARGET, EndCondition.DEAD_ROUND_STALL),
+        "owner_pegs": OWNER_PEGS, "max_spins": spins, "floodgates_per_player": cap,
+    }
+
+
+def v3owner_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
+    """Sweep ``v3owner``'s rows of ``mode``: the shipped rules, then the package grid."""
+    shipped = RULES_V3[mode]
+    assert shipped.end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
+    rows: list[tuple[str, dict]] = [("shipped", {"end_conditions": _SHIPPED_ENDS})]
+    for name, end in V3OWNER_ENDS:
+        for spins in V3OWNER_SPINS:
+            for cap in V3OWNER_FLOODGATE_CAPS:
+                label = f"owner {name}, spins {spins}, cap {'none' if cap is None else cap}"
+                rows.append((label, v3owner_package(mode, end, spins, cap)))
+    return tuple(rows)
+
+
+def v3owner_sweeps() -> tuple[Sweep, ...]:
+    """Sweep ``v3owner`` (#276): the owner's playtest 1 package against the shipped rules."""
+    return (Sweep(V3OWNER_NAME, "Playtest 1 rules package (#276): full supply, Nth-planted end, dead round b, "
+                                "owner pegs; spins x floodgate cap; Normal 2p-5p and Flash 2p-3p",
+                  {mode: v3owner_candidates(mode) for mode in Mode}, ("score_aware",),
+                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3OWNER_SWEEP_SEED),)
+
+
 V1_SWEEPS = SWEEPS
 """The sweeps of #20 (Rules v1, greedy and mixed seatings)."""
 SWEEPS = (V1_SWEEPS + v2_sweeps() + strip_sweeps() + v3_sweeps() + v3split_sweeps() + v3blends_sweeps()
           + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps()
-          + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps())
+          + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps() + v3owner_sweeps())
 SWEEP_NAMES = tuple(s.name for s in SWEEPS)
 
 
@@ -1917,8 +1977,10 @@ def job_data(job: Job, games: list[GameRecord]) -> dict:
         data["river_stats"] = river_stats(games)
     if is_v3end2(job.overrides):
         data["end2_stats"] = end2_stats(games)
-        if job.seed == V3DEAD_SWEEP_SEED:
+        if job.seed in (V3DEAD_SWEEP_SEED, V3OWNER_SWEEP_SEED):
             data["dead_stats"] = dead_stats(games)
+        if job.seed == V3OWNER_SWEEP_SEED:
+            data["owner_stats"] = owner_stats(games)
     elif is_v3end(job.overrides):
         data["end_stats"] = end_stats(games)
     return data
@@ -2177,6 +2239,121 @@ def dead_stats(records: list[GameRecord]) -> dict[str, object]:
         "ended": {k: n / games for k, n in ended.items()},
         "capped": ended["cap"],
     }
+
+
+OWNER_NAMES = {
+    EndCondition.SUPPLY_EMPTY: "supply",
+    EndCondition.PLANTED_ROUND: "planted a",
+    EndCondition.PLANTED_NOW: "planted b",
+    EndCondition.SCORE_TARGET: "target",
+    EndCondition.DEAD_TURNS: "dead turns",
+    EndCondition.DEAD_ROUND_STALL: "dead round b",
+    EndCondition.ROUNDS: "cap",
+}
+"""``v3owner`` (#276): the name of each trigger that can end a game; anything else is ``other``."""
+
+
+def _turn_ends(log) -> list[tuple[int, str]]:
+    """Each turn's last log index and player: a turn is a run of records by one player in one round."""
+    ends: list[tuple[int, str]] = []
+    for i, r in enumerate(log):
+        if i + 1 == len(log) or (log[i + 1].round, log[i + 1].player) != (r.round, r.player):
+            ends.append((i, r.player))
+    return ends
+
+
+def peg_need(record: GameRecord) -> tuple[int, int, int]:
+    """``(max pegs, turns, turns over)`` of one game (#276): the most owner pegs any player holds
+    (``pegs_used``: canals plus vineyards; the final board, since neither ever leaves it under
+    ``BodegaPlacement.NEW_SPOT``), its turns, and the turns at whose end the acting player held
+    more than ``OWNER_PEGS``. Those are found by replaying the log, only in a game whose max is
+    over ``OWNER_PEGS``."""
+    final = record.final.board
+    most = max(pegs_used(final, p.id) for p in record.final.players)
+    ends = _turn_ends(record.log)
+    if most <= OWNER_PEGS:
+        return most, len(ends), 0
+    state, dice = record.start, game_rngs(record.game_seed)[0]
+    over, at = 0, 0
+    for i, r in enumerate(record.log):
+        state = act(state, r.player, r.action, dice)
+        if at < len(ends) and ends[at][0] == i:
+            over += pegs_used(state.board, ends[at][1]) > OWNER_PEGS
+            at += 1
+    return most, len(ends), over
+
+
+def owner_stats(records: list[GameRecord]) -> dict[str, object]:
+    """Playtest 1 package figures (#276): ``ended`` (the share of games each trigger ended,
+    ``OWNER_NAMES`` plus ``other``), ``pegless`` (turns lost for having no owner peg left, per
+    game), ``pegs`` (the most pegs a player held, mean SD range), ``pegs_over_games`` and
+    ``pegs_over_turns`` (the share of games and of turns above ``OWNER_PEGS``; see ``peg_need``)."""
+    ended = dict.fromkeys((*OWNER_NAMES.values(), "other"), 0)
+    pegless = 0
+    most: list[int] = []
+    turns = over = 0
+    for record in records:
+        ended[OWNER_NAMES.get(record.final.end_trigger or EndCondition.ROUNDS, "other")] += 1
+        pegless += sum(p.pegless_turns for p in record.final.players)
+        m, t, o = peg_need(record)
+        most.append(m)
+        turns += t
+        over += o
+    games = len(records)
+    return {
+        "ended": {k: n / games for k, n in ended.items()},
+        "pegless": pegless / games,
+        "pegs": _mean_sd(most),
+        "pegs_over_games": sum(m > OWNER_PEGS for m in most) / games,
+        "pegs_over_turns": over / turns if turns else 0.0,
+    }
+
+
+OWNER_HEADER = (
+    "| Candidate | P | First-last gap | Gap <= 0.10 | Win rate by position | Turns mean ± SD (range) "
+    "| Rounds mean ± SD (range) | Winner < 0 | Mean score | Floodgates per game | Lost turns per game "
+    "| Pegless turns per game | Max pegs mean ± SD (range) | Games > 22 pegs | Turns > 22 pegs "
+    "| Supply / planted a / planted b / target / dead turns / dead round b / cap / other |"
+)
+"""The columns of sweep ``v3owner`` (#276)."""
+OWNER_COLUMNS = 16
+
+
+def owner_row(job: Job, outcome: Outcome) -> str:
+    """A ``v3owner`` row: ``OWNER_HEADER``'s columns."""
+    head = f"| {job.label} | {job.players} |"
+    data = outcome.data
+    if data is None:
+        return f"{head} {_not_run(outcome)} |" + " |" * (OWNER_COLUMNS - 3)
+    d, o = data["dead_stats"], data["owner_stats"]
+    gap = seat_gap(data)
+    ended = " / ".join(f"{o['ended'][k]:.2f}" for k in (*OWNER_NAMES.values(), "other"))
+    return (
+        f"{head} {gap:.3f} | {'pass' if round(gap, 3) <= ADVANTAGE_TARGET else 'FAIL'} "
+        f"| {_list(data['win_rate_by_position'])} | {_msd(d['turns'])} | {_msd(d['rounds'])} "
+        f"| {d['winner_negative']:.3f} | {d['mean_score']:.1f} | {data['floodgates']['placed']:.2f} "
+        f"| {d['lost']:.2f} | {o['pegless']:.2f} | {_msd(o['pegs'])} | {o['pegs_over_games']:.3f} "
+        f"| {o['pegs_over_turns']:.4f} | {ended} |"
+    )
+
+
+def owner_report(rows: list[tuple[Job, Outcome]]) -> list[str]:
+    """Sweep ``v3owner``'s edge cases after its table: rows with a round cap hit and rows whose
+    gap is above ``ADVANTAGE_TARGET``."""
+
+    def names(items) -> str:
+        return ", ".join(items) if items else "none"
+
+    done = [(j, o.data) for j, o in rows if o.data is not None]
+    capped = [f"`{j.label}` {j.players}p ({d['dead_stats']['capped']})" for j, d in done
+              if d["dead_stats"]["capped"]]
+    failed = [f"`{j.label}` {j.players}p ({seat_gap(d):.3f})" for j, d in done
+              if round(seat_gap(d), 3) > ADVANTAGE_TARGET]
+    return [
+        f"- Rows with games ended by the round cap (games): {names(capped)}",
+        f"- Rows whose first-last gap is above {ADVANTAGE_TARGET:.2f}: {names(failed)}",
+        "",
+    ]
 
 
 def seat_gap(data: Mapping[str, object]) -> float:
@@ -2833,6 +3010,19 @@ def do_sweeps(sweeps: list[Sweep], run, modes, games: int, players_list=PLAYER_C
                 summary += [f"### {mode.value.capitalize()}", ""] + summary_section(rows, summary_families(rows))
             print(f"### {mode.value.capitalize()}\n")
             print(f"Base: {describe(sweep.base[mode])}.\n")
+            if sweep.name == V3OWNER_NAME:
+                print("Turns are counted from the log. The gap is |win rate of round 1's first position - "
+                      "last's|; ended-by shares are per trigger (`GameState.end_trigger`; cap: the round cap). "
+                      "Pegs: canals plus vineyards a player holds, against 22 per player.")
+                print()
+                print(OWNER_HEADER)
+                print("|" + " --- |" * OWNER_COLUMNS)
+                for job, outcome in rows:
+                    print(owner_row(job, outcome))
+                print()
+                for line in owner_report(rows):
+                    print(line)
+                continue
             if sweep.name == V3DEAD_NAME:
                 print("Turns are counted from the log. The gap is |win rate of round 1's first position - "
                       "last's|; ended-by shares are per trigger (`GameState.end_trigger`; cap: the round cap).")
@@ -3022,7 +3212,7 @@ def main(argv: list[str] | None = None) -> int:
                                    args.seat_bonus, args.rounds) + strip_sweeps(args.river_hexes, args.bag_per_player) \
         + v3_sweeps(args.v3_river_hexes, args.v3_bag_per_player) + v3split_sweeps() + v3blends_sweeps() \
         + v3bribe_sweeps() + v3end_sweeps() + v3end2_sweeps() + v3end3_sweeps() + v3end4_sweeps() \
-        + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps()
+        + v3held_sweeps() + v3river_sweeps() + v3dead_sweeps() + v3owner_sweeps()
     flags = "" if (args.scale, args.rare_bonus) == (1, 1) else f" --scale {args.scale} --rare-bonus {args.rare_bonus}"
     if args.multiple_bodegas:
         flags += " --multiple-bodegas"
@@ -3055,6 +3245,8 @@ def main(argv: list[str] | None = None) -> int:
                     parser.error(f"{mode.value} mode is for {players_text(tuple(sorted(values['rounds'])))} "
                                  f"players in candidate {args.candidate[1]!r}, got --players {args.players}")
 
+    if args.sweep and V3OWNER_NAME in args.sweep and args.summary and Path(args.summary).exists():
+        parser.error(f"sweep {V3OWNER_NAME} writes to a new output: {args.summary} already exists (#276)")
     if args.list:
         for sweep in sweeps:
             print(f"{sweep.name}: {sweep.title} [{', '.join(sweep.seatings)}]")

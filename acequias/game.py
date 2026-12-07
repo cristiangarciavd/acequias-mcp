@@ -69,7 +69,7 @@ import random
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
 
-from acequias.config import AT_ONCE_ENDS, DEAD_TURN_LIMIT, EndCondition, PlantingRules
+from acequias.config import AT_ONCE_ENDS, DEAD_TURN_LIMIT, PLANTED_END, EndCondition, PlantingRules, vineyards_planted
 from acequias.config import preset as shipped_preset
 from acequias.model import DieFace, GameState, SeasonRoll
 from acequias.turn import Action, RollActionDie, apply, roll_face, supply_left
@@ -165,7 +165,8 @@ def fired_trigger(state: GameState, round_end: bool = False) -> EndCondition | N
     triggers (#269) hold only with ``round_end`` (``state`` is right after
     a round's last turn): ``DEAD_ROUND_ALL`` when every player's
     ``dead_turns`` is at least 1, ``DEAD_ROUND_STALL`` when
-    ``state.round_grew`` is False and some player's is.
+    ``state.round_grew`` is False and some player's is. ``PLANTED_ROUND`` and
+    ``PLANTED_NOW`` (#276): ``config.vineyards_planted`` is at least ``PLANTED_END``.
     """
     p = state.preset or shipped_preset(state.mode)
     for end in p.triggers:
@@ -180,6 +181,8 @@ def _holds(state: GameState, p, end: EndCondition, round_end: bool = False) -> b
         return round_end and all(pl.dead_turns >= 1 for pl in state.players)
     if end is EndCondition.DEAD_ROUND_STALL:
         return round_end and not state.round_grew and any(pl.dead_turns >= 1 for pl in state.players)
+    if end in (EndCondition.PLANTED_ROUND, EndCondition.PLANTED_NOW):
+        return vineyards_planted(state.board, p) >= PLANTED_END[players]
     if end is EndCondition.SUPPLY_EMPTY:
         left = supply_left(state)
         return left is not None and not any(n > 0 for n in left.values())
@@ -231,7 +234,9 @@ def _next_turn(state: GameState, after: GameState, player: str) -> GameState:
         return after
     p = state.preset or shipped_preset(state.mode)
     if p.planting is PlantingRules.VERTICES:  # Rules v3: the turn lasts until no action is left
-        if after.actions_left is None or after.actions_left.actions > 0:
+        if after.actions_left is None:
+            return after
+        if after.actions_left.actions > 0 and not _planted_now(after, p):
             return after
         grew = after.round_grew or (EndCondition.DEAD_ROUND_STALL in p.triggers and after.actions_left.planted)
         after = replace(after, actions_left=None, players=_dead_counted(after, player), round_grew=grew)
@@ -374,6 +379,13 @@ def _rolled_face(state: GameState, dice_rng: random.Random) -> DieFace:
     copy = random.Random()
     copy.setstate(dice_rng.getstate())
     return roll_face(state.preset or shipped_preset(state.mode), copy)
+
+
+def _planted_now(state: GameState, p) -> bool:
+    """Whether ``PLANTED_NOW`` (#276) ends the game on ``state`` mid-turn: it is a trigger, none
+    fired yet, and it holds (the action that planted the last vineyard ends the turn too)."""
+    return (EndCondition.PLANTED_NOW in p.triggers and state.end_triggered is None
+            and _holds(state, p, EndCondition.PLANTED_NOW))
 
 
 def _dead_counted(after: GameState, player: str):

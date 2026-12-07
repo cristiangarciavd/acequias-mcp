@@ -150,11 +150,11 @@ BoardShapeName = Literal["field", "river_strip"]
 BlendRuleName = Literal["each_once", "disjoint"]
 EndConditionName = Literal[
     "rounds", "bag_empty", "vineyards_out", "score_target", "supply_empty", "dead_turns",
-    "dead_round_all", "dead_round_stall",
+    "dead_round_all", "dead_round_stall", "planted_round", "planted_now",
 ]
 TriggerName = Literal[
     "bag_empty", "vineyards_out", "score_target", "supply_empty", "dead_turns",
-    "dead_round_all", "dead_round_stall",
+    "dead_round_all", "dead_round_stall", "planted_round", "planted_now",
 ]
 BodegaPlacementName = Literal["new_spot", "replace"]
 DieFaceName = Literal["floodgate", "release", "resow", "move", "good_season", "drought"]
@@ -717,7 +717,14 @@ _END_CONDITIONS_DESCRIPTION = (
     'has lost 2 turns in a row (ends the game at once); "dead_round_all" (#269): every player '
     'lost their turn in the same round; "dead_round_stall" (#269): a round in which nobody planted '
     'or resowed and a player lost their turn (both end the game at once at the end of that round '
-    'and need a vineyard supply). Needs end_condition "rounds".'
+    'and need a vineyard supply); "planted_round" / "planted_now" (#276): 14 vineyards planted '
+    '(2-3 players) or 20 (4-5), bodegas and resows not counted; the round is played out (with '
+    'finish_round) or the game ends at once. Needs end_condition "rounds".'
+)
+_OWNER_PEGS_DESCRIPTION = (
+    "Rules v3 (#276): owner pegs per player (null: unlimited); each canal and vineyard a player "
+    "holds takes one; with none left a player may not place a canal or plant, and a turn that "
+    "starts with none is lost. Needs planting \"vertices\"."
 )
 _FLOODGATES_PER_PLAYER_DESCRIPTION = (
     "Rules v3 (#269): how many floodgates each player may place in a game (null: no cap); a player "
@@ -866,6 +873,9 @@ class PresetJSON(BaseModel):
         default=None, exclude_if=_is_none,
         description=_FLOODGATES_PER_PLAYER_DESCRIPTION + " Left out when null.",
     )
+    owner_pegs: int | None = Field(
+        default=None, exclude_if=_is_none, description=_OWNER_PEGS_DESCRIPTION + " Left out when null.",
+    )
 
 
 @with_config(ConfigDict(extra="forbid"))
@@ -1013,6 +1023,7 @@ class PresetOverridesJSON(TypedDict, total=False):
     floodgates_per_player: Annotated[
         StrictInt | None, Field(description=_FLOODGATES_PER_PLAYER_DESCRIPTION + " An int is 0 or more.")
     ]
+    owner_pegs: Annotated[StrictInt | None, Field(description=_OWNER_PEGS_DESCRIPTION + " An int is 0 or more.")]
 
 
 def _blend_from_json(item: object) -> Blend:

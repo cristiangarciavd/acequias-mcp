@@ -787,6 +787,7 @@ def _apply_v3(
     if isinstance(action, PlaceCanal):
         if left.canals == 0:
             raise IllegalAction("only one canal per turn; plant or pass")
+        _check_peg(state, player)
         board = _canal_board(state, player, action)
         state = _take_from_market(state, board, action.kind)
         return replace(state, actions_left=replace(left, actions=left.actions - 1, canals=left.canals - 1))
@@ -819,6 +820,10 @@ def _roll_v3(state: GameState, player: str, rng: random.Random, preset: Preset) 
 
 def _v3_rolled(state: GameState, player: str, face: DieFace, preset: Preset) -> GameState:
     """The state after ``player``'s mandatory roll shows ``face``; no draw. The bots plan with it."""
+    if preset.owner_pegs is not None and pegs_left(state, player) == 0:  # #276: roll and pass, lost
+        players = tuple(replace(p, pegless_turns=p.pegless_turns + 1) if p.id == player else p
+                        for p in state.players)
+        return replace(state, players=players, actions_left=_LOST)
     cost = preset.action_die_cost if face in _BRIBE_FACES and not preset.bribe_optional else 0
     players = tuple(
         replace(p, debt=p.debt + cost) if p.id == player else p for p in state.players
@@ -950,6 +955,23 @@ _LOST = ActionsLeft(0, 0, lost=True)
 """``actions_left`` after a lost turn (#181)."""
 
 
+def pegs_used(board, player: str) -> int:
+    """The owner pegs ``player`` has on the board (#276): one per canal and per vineyard they hold."""
+    return (sum(1 for c in board.canals if c.owner == player)
+            + sum(1 for v in board.planted if v.owner == player))
+
+
+def pegs_left(state: GameState, player: str) -> int | None:
+    """``player``'s owner pegs left under ``Preset.owner_pegs`` (#276); None without the rule."""
+    pegs = _preset(state).owner_pegs
+    return None if pegs is None else max(0, pegs - pegs_used(state.board, player))
+
+
+def _check_peg(state: GameState, player: str) -> None:
+    if pegs_left(state, player) == 0:
+        raise IllegalAction(f"{player} has no owner peg left: no canal or vineyard can be placed")
+
+
 def supply_left(state: GameState, without: Vertex | None = None) -> dict | None:
     """The shared vineyard supply's pieces left of each varietal (#181), None without a supply.
 
@@ -1001,6 +1023,7 @@ def _check_plant(state: GameState, player: str, vertex: Vertex, preset: Preset) 
         )
     if _supply_empty(state):
         raise IllegalAction("the vineyard supply is empty: no vineyard can be planted")
+    _check_peg(state, player)
 
 
 def can_build_bodega(board: Board, player: str, preset: Preset) -> bool:
@@ -1079,10 +1102,11 @@ def _legal_v3(state: GameState, player: str, preset: Preset) -> tuple[Action, ..
         return (RollActionDie(),)
     if left.actions == 0:
         return ()
-    canals = _canal_placements(state) if left.canals else []
+    pegs = pegs_left(state, player) != 0  # #276: no canal or plant without an owner peg
+    canals = _canal_placements(state) if left.canals and pegs else []
     plants = (
         [Plant(v) for v in plantable_spots(state.board, player, preset.vertex_needs_three_canals)]
-        if _below_cap(state, player, preset) and not _supply_empty(state)
+        if pegs and _below_cap(state, player, preset) and not _supply_empty(state)
         else []
     )
     bodegas = [BuildBodega(v) for v in _bodega_spots(state, player, preset)]
