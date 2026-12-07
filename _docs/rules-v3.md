@@ -211,16 +211,16 @@ dries), but each player decides when.
 
 At the end of every turn (anyone's), check 1 and 2. At the end of every round, check 3.
 
-1. **Vineyards.** With 2 or 3 players: the supply is down to **6 clusters** (the 14th
-   vineyard was planted). With 4 or 5 players: the supply is **empty** (the 20th was
+1. **Vineyards.** With 2 or 3 players: the supply is down to **6 clusters or fewer** (14
+   vineyards have been planted). With 4 or 5 players: the supply is **empty** (the 20th was
    planted). A resow does not change the count (the old cluster goes back and another
    comes out) and the bodega does not count. **Finish the round.**
 2. **Score target.** A player's **total score** (watered thirds + cortes + bodega -
    debt) reaches the target. The total counts, not the tracker: the tracker is only a
    player aid and does not subtract debt. **Finish the round.**
 3. **Dead round.** Nobody did anything in the whole round: each player passed, failed
-   all their spins, or had no pegs (any mix). The round stays alive if anyone placed a
-   canal, planted, resowed, built their bodega, used a die face (placed or removed a
+   all their spins (planting or resowing), or had no pegs (any mix). The round stays alive if anyone placed a
+   canal, planted or resowed successfully, built their bodega, used a die face (placed or removed a
    floodgate, resowed or moved a vineyard) or rolled a drought (a player with no pegs
    does not roll). The game ends at the end of that round.
 
@@ -229,7 +229,7 @@ round. Then the game ends, even if more than one of these happens. Then score.
 
 **Normal** is the full game. **Flash** is the short game for 2 or 3 players: same rules, lower score target. Every game starts with all 20 clusters in the supply.
 
-| Mode | Players | Clusters left in the supply that end the game | Target score |
+| Mode | Players | Clusters left in the supply (or fewer) that end the game | Target score |
 | --- | --- | --- | --- |
 | **Normal** | 2 | 6 | 50 |
 | **Normal** | 3 | 6 | 50 |

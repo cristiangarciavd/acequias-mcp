@@ -10,7 +10,7 @@ Project goals: practice MCP with a real use case (a portfolio project toward AI 
 
 ## The game
 
-Rules v3, the shipped game: every turn starts with a roll of the action die, then the player places a canal, plants a vineyard, or passes. Water flows from a river strip on the west through canals whose openings line up. Vineyards are planted on hex vertices next to the player's own watered canals, spun on the varietal roulette, and score in thirds for the owners of the watered canals around them. Cortes (blends) and one bodega building add points; the die's debt subtracts them. The game ends when the shared vineyard supply runs out, a player reaches the score target, or every player loses two turns in a row. Normal is for 2 to 5 players, Flash for 2 or 3.
+Rules v3, the shipped game: every turn starts with a roll of the action die, then the player places a canal, plants a vineyard, or passes. Water flows from a river strip on the west through canals whose openings line up. Vineyards are planted on hex vertices next to the player's own watered canals, spun on the varietal roulette, and score in thirds for the owners of the watered canals around them. Cortes (blends) and one bodega building add points; the die's debt subtracts them. The game ends after the round in which the 14th vineyard (2-3 players) or the 20th (4-5) is planted, a player's total reaches the score target, or nobody did anything (a dead round). Rules v3.1 (#280). Normal is for 2 to 5 players, Flash for 2 or 3.
 
 - Player rules: [`_docs/rules-v3.md`](_docs/rules-v3.md), and the rulebook site <https://cristiangarciavd.github.io/acequias-mcp/> (Spanish `site/reglas/`, English `site/rules/`)
 - Varietals: [`_docs/varietals.md`](_docs/varietals.md)
