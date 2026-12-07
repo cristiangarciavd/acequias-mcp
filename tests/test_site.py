@@ -133,7 +133,7 @@ def test_license_line_is_only_at_the_end(name):
 def test_varietals_wheel_sits_alone_above_the_text(name):
     html = _page(name)
     start = html.index('id="varietals-list"')
-    head = html[start:html.index('id="varietals"', start)]
+    head = html[start:html.index('id="varietal-cards"', start)]
     assert head.index('id="wheel"') < head.index("<p>")
     assert "minmax(0,220px)" not in head
 
@@ -210,7 +210,8 @@ def test_end_has_one_mode_table_and_no_round_cap():
         assert "twice" not in end and "doble" not in end
         assert "usually" not in end and "suele" not in end
         cortes = html[html.index('id="cortes"'):html.index('id="bodega"')]
-        assert cortes.count("<tr><td>") == 10 and "·" not in cortes
+        assert cortes.count("<tr>") == 10 and "·" not in cortes
+        assert [int(n) for n in re.findall(r'class="pt" rowspan="\d">(\d)<', cortes)] == [2, 3, 4, 5]
 
 
 @pytest.mark.parametrize("name", PAGES)

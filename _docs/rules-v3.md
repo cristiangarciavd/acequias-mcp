@@ -39,14 +39,14 @@ the most points when the game ends.
 
 | Component | Detail |
 | --- | --- |
-| River strip | A short chain of river hexes along the west side of the table. The rest of the table is open: no stones, no printed vineyards |
+| River strip | Four segments (base, +3, +4, +5), each with a light-blue water inlay that fits in its river recess: a short chain of river hexes along the west side of the table. The rest of the table is open: no stones, no printed vineyards |
 | Canal pieces (neutral) | Six shapes: straight, gentle curve, sharp curve, symmetric Y, T branch, claw. The bag mix is about 44% straight, 22% gentle curve, 17% sharp curve, 6% Y, 6% T, 5% claw. A set holds 64 |
-| Owner tokens | Owner pegs in your color: one on each canal you place and one on each vineyard you plant. Each player plays with **22**; a set holds 22 per player, spares included (see [Take your action](#2-take-your-action)) |
+| Owner tokens | Owner pegs in your color: one on each canal you place and one on each vineyard you plant. Each player has **22** (see [Take your action](#2-take-your-action)) |
 | Vineyards | Grape clusters colored by varietal family (violet, red or fluorescent green, with the varietal's initials), taken from the shared vineyard supply and planted on hex corners, with your owner peg on top (see [Planting](#planting)) |
 | Floodgates | Small gates that close one opening of a canal; they come only from the action die. A set holds 14, spares included |
 | Action die | Six faces: Floodgate, Release, Resow, Move, Good season, Drought (see [The action die](#1-roll-the-action-die-mandatory) and [`action-die.md`](action-die.md)) |
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
-| Vineyard supply | Shared vineyard pieces per varietal: 3 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (20 in all), at every player count |
+| Vineyard supply | Shared vineyard pieces per varietal: 3 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (20 in all: 9 violet, 5 red, 6 fluorescent green), at every player count |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
 | Score tracker | One per player, in the player's color: a tens slider (0 to 6) and a units slider (0 to 9) that count positive points, 0 to 60 (5 in all; see [Score tracker](#score-tracker)) |
 | Debt tokens | Track what each player paid for bribes: 15 of value 1, 10 of 2, 6 of 5 and 4 of 10 (105 in all), sized by value: 10, 12, 14 and 16 mm across. Make change freely (for example five 1s for a 5) |
@@ -82,7 +82,7 @@ start player. A turn has two steps.
 
 ### 1. Roll the action die (mandatory)
 
-Every turn starts with a roll. Resolve the face first:
+Every turn starts with a roll (unless you start it with no pegs: see **No pegs** below). Resolve the face first:
 
 | Face | Cost | Effect |
 | --- | --- | --- |
@@ -146,8 +146,7 @@ hexes.
   to **2 spins** in all. A Resow spins the same way; the resown vineyard's own piece
   goes back to the supply first, so its own varietal always works.
 - **Lost turn:** if every spin fails, nothing is planted (a failed resow keeps its
-  varietal) and the rest of your turn is lost. It is a lost turn only if nothing was
-  planted or resown earlier in the same turn.
+  varietal) and the rest of your turn is lost.
 
 ## Scoring
 
@@ -181,7 +180,7 @@ scores once (a vineyard may count for several):
 | Malbec + Bonarda | 2 |
 | Malbec + Syrah | 2 |
 | Malbec + Cabernet Franc | 3 |
-| Chardonnay + Torrontés | 3 |
+| Torrontés + Chardonnay | 3 |
 | Malbec + Torrontés | 3 |
 | Malbec + Cabernet Sauvignon + Merlot | 4 |
 | Malbec + Cabernet Sauvignon + Cabernet Franc | 4 |
@@ -191,7 +190,7 @@ scores once (a vineyard may count for several):
 ### Bodega building
 
 Once per game you may use an action to **build a bodega**: put your bodega token on a
-free corner where you could plant a vineyard. At that moment your canals must be
+free corner where you could plant a vineyard; it takes no owner peg. At that moment your canals must be
 watering **2 different red and 1 white** varietal (Torrontés, Chardonnay): count the
 vineyards where you own at least one watered third, whoever planted them, as they are
 on the board when you build (the same test as the cortes). The bodega
@@ -207,8 +206,6 @@ total is the tracker minus your debt.**
 
 The tracker is an aid: ideally move it whenever your points change (also when a canal
 dries), but each player decides when.
-
-The highest total wins even when it is negative: **-3 beats -8**.
 
 ## End of the game
 
@@ -227,10 +224,8 @@ At the end of every turn (anyone's), check 1 and 2. At the end of every round, c
    floodgate, resowed or moved a vineyard) or rolled a drought (a player with no pegs
    does not roll). The game ends at the end of that round.
 
-**Finish the round** means play goes on until the last player of that round has played
-(the one who plays just before, in turn order, whoever started it; the start player
-changes every round). Then the game ends. If
-several of these happen, the round is finished only once. Then score.
+**Finish the round** means play goes on until everyone has played their turn in that
+round. Then the game ends, even if more than one of these happens. Then score.
 
 **Normal** is the full game. **Flash** is the short game for 2 or 3 players: same rules, lower score target. Every game starts with all 20 clusters in the supply.
 
@@ -247,7 +242,7 @@ Final score:
 
 **split vineyard points + cortes + bodega building - debt**
 
-The highest score wins. On a tie, the tied player with more watered vineyards (those
+The highest score wins, even when it is negative: **-3 beats -8**. On a tie, the tied player with more watered vineyards (those
 with at least one watered third of theirs) wins; if that is tied too, the win is
 shared.
 
