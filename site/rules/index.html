@@ -166,7 +166,7 @@ a{color:var(--accent)}
   <div class="box">
     <h3>1 · Roll the die and do what it shows</h3>
     <div style="display:grid;gap:.7rem" id="faces"></div>
-    <p class="muted" style="font-size:.82rem"><b>Floodgate bribe</b> (Normal and Flash): your 1st floodgate costs 1 debt, your 2nd costs 2, and from your 3rd on each costs 3. Removing a floodgate always costs 1. You pay only if you place or remove the floodgate: if you do not use it, it costs nothing. <b>Memory aid:</b> keep the debt tokens you paid for placing floodgates in a separate floodgate pile; its total tells how many you placed (1 = one, 3 = two, 6 = three, then 3 more for each).</p>
+    <p class="muted" style="font-size:.82rem"><b>Floodgate bribe</b> (Normal and Flash): your 1st floodgate costs 1 debt, your 2nd costs 2, and from your 3rd on each costs 3. Removing a floodgate always costs 1. You pay only if you place or remove the floodgate: if you do not use it, it costs nothing. <b>Memory aid:</b> keep the debt tokens you paid for placing floodgates in a separate pile. If your pile is empty, your next floodgate costs 1; if it adds up to 1, it costs 2; if it adds up to 3 or more, it costs 3.</p>
   </div>
   <div class="box">
     <h3>2 · Take your action</h3>
@@ -240,13 +240,13 @@ a{color:var(--accent)}
   <h2 id="bodega">Bodega</h2>
   <p>Once per game you may use an action to <b>build your bodega</b>: put your bodega token on a free corner where you could plant. At that moment <b>your canals must be watering 2 different reds and 1 white</b> (Torrontés or Chardonnay): count the vineyards where you own at least one watered third, whoever planted them, as they are when you build. The bodega is worth <b>12</b> and is split in thirds like a vineyard: 4 for each watered third, for the owner of each canal. It has no varietal and is never moved or resown.</p>
   <h2 id="end">End of the game</h2>
-  <p>At the end of every turn, check whether one of these has happened:</p>
+  <p>At the end of every turn (anyone's), check 1 and 2. At the end of every round, check 3.</p>
   <ol>
     <li><b>Vineyards.</b> With 2 or 3 players: the supply is down to <b>6 clusters</b> (the 14th vineyard was planted). With 4 or 5 players: the supply is <b>empty</b> (the 20th was planted). A resow does not change the count (the old cluster goes back and another comes out) and the bodega does not count. <b>Finish the round.</b></li>
     <li><b>Score target.</b> A player's <b>total score</b> (watered thirds + cortes + bodega − debt) reaches the target. The total counts, not the tracker: the tracker is only a player aid and does not subtract debt. <b>Finish the round.</b></li>
-    <li><b>Dead round.</b> Nobody did anything in the whole round: each player passed, failed all their spins, or had no pegs (any mix). The round stays alive if anyone placed a canal, planted, resowed, built their bodega, used a die face (placed or removed a floodgate, resowed or moved a vineyard) or rolled a drought. The game ends at the end of that round.</li>
+    <li><b>Dead round.</b> Nobody did anything in the whole round: each player passed, failed all their spins, or had no pegs (any mix). The round stays alive if anyone placed a canal, planted, resowed, built their bodega, used a die face (placed or removed a floodgate, resowed or moved a vineyard) or rolled a drought (unless they had no pegs: with no pegs, the turn does not count as done). The game ends at the end of that round.</li>
   </ol>
-  <p><b>Finish the round</b> means play goes on up to the player seated just before the one who started this round (the start player changes every round); then the game ends. If several of these happen, the round is finished only once. Then score.</p>
+  <p><b>Finish the round</b> means play goes on until the last player of that round has played (the one who plays just before, in turn order, whoever started it; the start player changes every round). Then the game ends. If several of these happen, the round is finished only once. Then score.</p>
   <p><b>Normal</b> is the full game. <b>Flash</b> is the short game, for 2 or 3 players: same rules, lower target. Every game starts with all 20 clusters in the supply.</p>
   <div class="scroll"><table>
     <thead><tr><th>Mode</th><th class="n">Players</th><th class="n">Clusters left in the supply that end the game</th><th class="n">Target score</th></tr></thead>

@@ -97,8 +97,8 @@ The bribe is the same in Normal and Flash. You pay it only when you place or rem
 floodgate; if you decline the face, or it has no use, it costs nothing. Placing costs
 more each time (1, 2, 3, 3, ...: your Nth floodgate costs the smaller of N and 3);
 removing one always costs 1. **Memory aid:** keep the debt tokens you paid for placing
-floodgates in a separate floodgate pile; its total tells how many you placed (1 = one,
-3 = two, 6 = three, then 3 more for each).
+floodgates in a separate pile. If your pile is empty, your next floodgate costs 1; if it
+adds up to 1, it costs 2; if it adds up to 3 or more, it costs 3.
 
 ### 2. Take your action
 
@@ -211,7 +211,7 @@ The highest total wins even when it is negative: **-3 beats -8**.
 
 ## End of the game
 
-At the end of every turn, check whether one of these has happened:
+At the end of every turn (anyone's), check 1 and 2. At the end of every round, check 3.
 
 1. **Vineyards.** With 2 or 3 players: the supply is down to **6 clusters** (the 14th
    vineyard was planted). With 4 or 5 players: the supply is **empty** (the 20th was
@@ -223,11 +223,13 @@ At the end of every turn, check whether one of these has happened:
 3. **Dead round.** Nobody did anything in the whole round: each player passed, failed
    all their spins, or had no pegs (any mix). The round stays alive if anyone placed a
    canal, planted, resowed, built their bodega, used a die face (placed or removed a
-   floodgate, resowed or moved a vineyard) or rolled a drought. The game ends at the
-   end of that round.
+   floodgate, resowed or moved a vineyard) or rolled a drought (unless they had no
+   pegs: with no pegs, the turn does not count as done). The game ends at the end of
+   that round.
 
-**Finish the round** means play goes on up to the player seated just before the one
-who started this round (the start player changes every round); then the game ends. If
+**Finish the round** means play goes on until the last player of that round has played
+(the one who plays just before, in turn order, whoever started it; the start player
+changes every round). Then the game ends. If
 several of these happen, the round is finished only once. Then score.
 
 **Normal** is the full game. **Flash** is the short game for 2 or 3 players: same rules, lower score target. Every game starts with all 20 clusters in the supply.

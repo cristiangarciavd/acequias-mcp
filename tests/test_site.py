@@ -237,9 +237,9 @@ def test_rulebook_opens_with_its_full_page_cover(name):
 
 def test_rules_v31_texts_in_both_rulebooks():
     """#280: 2 spins, no pegs, the escalating bribe with the floodgate-pile aid, the dead round."""
-    for name, words in (("reglas", ("<b>2 giros</b>", "Sin pincitos.", "pila de compuertas aparte",
+    for name, words in (("reglas", ("<b>2 giros</b>", "Sin pincitos.", "pila aparte",
                                     "Ronda muerta.", "Terminar la ronda", "sacó sequía")),
-                        ("rules", ("<b>2 spins</b>", "No pegs.", "separate floodgate pile",
+                        ("rules", ("<b>2 spins</b>", "No pegs.", "separate pile",
                                    "Dead round.", "Finish the round", "rolled a drought"))):
         html = _page(name)
         for word in words:
