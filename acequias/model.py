@@ -824,7 +824,9 @@ class Player:
     lost turns (``ActionsLeft.lost``); any other turn of theirs sets it
     back to 0. ``lost_turns`` counts all their lost turns so far.
     ``floodgates`` (#269) counts the floodgates they placed, kept only under
-    ``Preset.floodgates_per_player`` (0 otherwise).
+    ``Preset.floodgates_per_player`` (0 otherwise). ``pegless_turns`` (#276)
+    counts their turns lost for having no owner peg left
+    (``Preset.owner_pegs``; also counted in ``lost_turns``).
     """
 
     id: str
@@ -835,6 +837,7 @@ class Player:
     dead_turns: int = 0
     lost_turns: int = 0
     floodgates: int = 0
+    pegless_turns: int = 0
 
     def __post_init__(self) -> None:
         _check_type("Player.id", self.id, str)
@@ -845,7 +848,8 @@ class Player:
         _check_int("Player.dead_turns", self.dead_turns)
         _check_int("Player.lost_turns", self.lost_turns)
         _check_int("Player.floodgates", self.floodgates)
-        for name in ("debt", "season", "drought", "dead_turns", "lost_turns", "floodgates"):
+        _check_int("Player.pegless_turns", self.pegless_turns)
+        for name in ("debt", "season", "drought", "dead_turns", "lost_turns", "floodgates", "pegless_turns"):
             if getattr(self, name) < 0:
                 raise ValueError(f"{name} cannot be negative, got {getattr(self, name)}")
 
