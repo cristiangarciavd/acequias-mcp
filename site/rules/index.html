@@ -158,6 +158,7 @@ a{color:var(--accent)}
     <li><b>Cluster supply.</b> Build the shared supply: 2 clusters of each varietal with two sectors on the roulette and 1 Merlot and 1 Cabernet Franc (14 in all). In Normal with 4 or 5 players use 3 of each, and 1 Merlot and 1 Cabernet Franc (20 in all).</li>
     <li><b>Market.</b> Draw 4 pieces and lay them face up next to the river: this is the market.</li>
     <li><b>Players.</b> Each player takes their owner pegs and their bodega token. The floodgates, the debt tokens, the roulette and the die go in the middle.</li>
+    <li><b>Score tracker.</b> Each player takes their score tracker and puts both sliders (tens and units) on <b>0</b>.</li>
     <li><b>Start player.</b> Choose who starts. Each round the next player starts, like the <i>turnos de riego</i> (watering turns) of Mendoza's <i>acequias</i>.</li>
   </ol>
   <h2 id="turn">The turn</h2>
@@ -223,9 +224,15 @@ a{color:var(--accent)}
   <div class="scroll"><table>
     <thead><tr><th>Corte</th><th class="n">Points</th></tr></thead>
     <tbody>
-    <tr><td>Malbec + Cabernet Sauvignon · Malbec + Bonarda · Malbec + Syrah</td><td class="n">2 each</td></tr>
-    <tr><td>Malbec + Cabernet Franc · Torrontés + Chardonnay · Malbec + Torrontés</td><td class="n">3 each</td></tr>
-    <tr><td>Malbec + Cabernet Sauvignon + Merlot, + Cabernet Franc or + Bonarda</td><td class="n">4 each</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Bonarda</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Syrah</td><td class="n">2</td></tr>
+    <tr><td>Malbec + Cabernet Franc</td><td class="n">3</td></tr>
+    <tr><td>Torrontés + Chardonnay</td><td class="n">3</td></tr>
+    <tr><td>Malbec + Torrontés</td><td class="n">3</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Merlot</td><td class="n">4</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Cabernet Franc</td><td class="n">4</td></tr>
+    <tr><td>Malbec + Cabernet Sauvignon + Bonarda</td><td class="n">4</td></tr>
     <tr><td>Malbec + Cabernet Sauvignon + Merlot + Cabernet Franc</td><td class="n">5</td></tr>
     </tbody>
   </table></div>
@@ -238,17 +245,24 @@ a{color:var(--accent)}
     <li><b>Score target:</b> someone reaches the target score. The round is played out.</li>
     <li><b>Dead turns:</b> every player has lost <b>2 turns in a row</b> because their spins failed. The game ends at once.</li>
   </ul>
+  <p><b>Normal</b> is the full game. <b>Flash</b> is the short game, for 2 or 3 players: same rules, lower target. The <b>clusters in the supply</b> are the vineyard clusters you put in the shared supply at setup. To check the target, read your tracker and subtract your debt.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Mode</th><th class="n">2 pl.</th><th class="n">3 pl.</th><th class="n">4 pl.</th><th class="n">5 pl.</th></tr></thead>
-    <tbody><tr><td><b>Normal</b> · clusters</td><td class="n">14</td><td class="n">14</td><td class="n">20</td><td class="n">20</td></tr>
-    <tr><td><b>Normal</b> · target</td><td class="n">50</td><td class="n">50</td><td class="n">55</td><td class="n">40</td></tr>
-    <tr><td><b>Flash</b> · clusters</td><td class="n">14</td><td class="n">14</td><td class="n">—</td><td class="n">—</td></tr>
-    <tr><td><b>Flash</b> · target</td><td class="n">30</td><td class="n">35</td><td class="n">—</td><td class="n">—</td></tr></tbody>
+    <thead><tr><th>Mode</th><th class="n">Players</th><th class="n">Clusters in the supply at setup</th><th class="n">Target score</th></tr></thead>
+    <tbody>
+    <tr><td><b>Normal</b></td><td class="n">2</td><td class="n">14</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">3</td><td class="n">14</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">4</td><td class="n">20</td><td class="n">55</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">5</td><td class="n">20</td><td class="n">40</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">2</td><td class="n">14</td><td class="n">30</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">3</td><td class="n">14</td><td class="n">35</td></tr>
+    </tbody>
   </table></div>
-  <p class="muted" style="font-size:.85rem">With 2 players and in Flash the game usually ends by the score target; with 3 to 5 in Normal, because the clusters run out. Flash is the short game, for 2 or 3 players, with the same rules and a lower target.</p>
-  <p class="muted" style="font-size:.85rem">As a safety net, the game also ends after twice the base round count: in Normal, 20 rounds with 2 players, 30 with 3, 24 with 4 and 20 with 5; in Flash, 12. This is rarely reached.</p>
   <div class="formula">Score = watered thirds + cortes + bodega − debt</div>
   <p>The highest score wins. On a tie, the player with more watered vineyards (vineyards with at least one watered third of theirs) wins. If they are still tied, they share the win.</p>
+  <h2 id="score-track">Score tracker</h2>
+  <p>Each player has a <b>score tracker</b> with two sliders: <b>tens</b> (0 to 6) and <b>units</b> (0 to 9). It counts your points in your favor (0 to 60): watered thirds, cortes and bodega. <b>Debt</b> is not tracked there: it stays in your debt tokens, beside it. <b>Your total is the tracker minus your debt.</b></p>
+  <p>The tracker is an aid: ideally move it whenever your points change (also when a canal dries), but each player decides when. Start with both sliders on <b>0</b>.</p>
+  <p><b>The highest total wins even when it is negative: −3 beats −8.</b></p>
 </section>
 
 <!-- 6 · Example game -->
@@ -442,6 +456,7 @@ const SHAPES=[["Straight",["E","W"]],["Gentle curve",["E","NW"]],["Sharp curve",
   add("Floodgates","14 in the box, spares included. Close one canal opening. They come only from the die.",s=>{el(s,"rect",{x:-6,y:-24,width:12,height:48,rx:2,fill:v("gate")});el(s,"rect",{x:-3,y:-8,width:6,height:8,fill:v("paper")});});
   add("Bodega token","One per player. Built once per game on a corner, worth 12.",s=>{el(s,"path",{d:"M -22 22 L -22 -4 L 0 -22 L 22 -4 L 22 22 Z",fill:v("accent"),stroke:v("fg"),"stroke-width":1.5});el(s,"rect",{x:-6,y:6,width:12,height:16,fill:v("paper")});});
   add("Debt tokens","Worth 1, 2, 5 or 10: 15 of 1, 10 of 2, 6 of 5 and 4 of 10 (105 in all). The higher the value, the bigger the token: 10, 12, 14 and 16 mm. They hold the debt from your bribes: each 1 debt takes away 1 point at the end. Make change whenever you like: for example, swap five 1s for a 5.",s=>{el(s,"circle",{r:18,fill:v("dry"),stroke:v("fg"),"stroke-width":1.5});el(s,"text",{x:0,y:6,"text-anchor":"middle","font-size":17,"font-family":"var(--mono)",fill:v("fg")},"−1");});
+  add("Score tracker","One per player, in their color: a tens slider (0 to 6) and a units slider (0 to 9). It counts your points in your favor; debt stays in tokens. The highest total wins even when it is negative.",s=>{[-5,5].forEach((y,k)=>{el(s,"rect",{x:-30,y:y-3,width:60,height:6,rx:3,fill:v("paper"),stroke:v("fg"),"stroke-width":1});el(s,"circle",{cx:-24+k*30,cy:y,r:4,fill:v("p1"),stroke:v("fg"),"stroke-width":.8});});});
   add("Roulette","14 sectors. Picks the varietal of each new vineyard and of a resow.",s=>{for(let i=0;i<14;i++){const a0=rad(i*360/14),a1=rad((i+1)*360/14);el(s,"path",{d:`M0 0 L${30*Math.cos(a0)} ${30*Math.sin(a0)} A30 30 0 0 1 ${30*Math.cos(a1)} ${30*Math.sin(a1)} Z`,fill:[VIOLET,RED,FLUO][i%3],stroke:v("paper"),"stroke-width":1});}el(s,"circle",{r:7,fill:v("paper")});});
   add("Action die","A 6-sided die: floodgate, release, resow, move, good season and drought.",s=>{const g=el(s,"g",{transform:"scale(.9)"});el(g,"rect",{x:-34,y:-34,width:68,height:68,rx:12,fill:v("paper"),stroke:v("fg"),"stroke-width":2.5});ICONS.season(el(g,"g",{style:"color:var(--fg)"}));});
   add("Box","Box base with compartments and a lid with an engraved vine leaf. Inside the lid, two QR plates link to the Spanish and English rulebooks. 10 round lifters for the canal and die pockets and 9 thin drawers for the rectangular compartments let you lift the pieces out without turning the box over.",s=>{el(s,"rect",{x:-26,y:-6,width:52,height:26,rx:3,fill:v("paper"),stroke:v("fg"),"stroke-width":1.5});el(s,"rect",{x:-28,y:-16,width:56,height:10,rx:3,fill:v("accent"),stroke:v("fg"),"stroke-width":1.5});el(s,"path",{d:"M -8 12 L 0 -2 L 8 12 Z",fill:v("fg")});});

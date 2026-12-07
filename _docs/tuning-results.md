@@ -1593,3 +1593,51 @@ Sweep `v3held` on the shipped presets, `score_aware`, 4000 games per row, seed 2
 | Flash | 3 | 0.023 ± 0.044 | 0.023 ± 0.044 | 30.27 | 29.3 | 17 |
 
 Every count is at most 0.06 and passes the 0.10 bound outright (not only within margin), and every length passes. Bodega rate 0.72 to 0.81. This settles the turn-order criterion for the shipped game.
+
+## Playtest 1: end rule, spins and floodgate options (#269, sweep `v3dead`)
+
+The first real 3-player Normal game ran out of supply with every canal closed and all totals negative. This sweep asks how the game should end then, and how long it lasts. Sweep `v3dead` on the shipped presets, `score_aware`, 2000 games per row (72000 games), seed 269001, 8 workers overnight on 2026-12-06: `uv run python scripts/tune.py --sweep v3dead --games 2000 --workers 8 --checkpoint-dir output/tuning-269/checkpoints --summary output/tuning-269/summary.md` (raw table `output/tuning-269/v3dead.md`). Rows: the shipped preset (its end already includes the dead-turn end: every player lost 2 turns in a row), `max_spins` 2 (shipped 3), and the two opt-in dead-round ends in place of the dead-turn end: (a) `dead_round_all`, every player lost their turn in the same round; (b) `dead_round_stall`, a round with no plant or resow and at least one lost turn. Normal only: bribe 3 (shipped 2) and a cap of 1 or 2 floodgates per player (`floodgates_per_player`; no cap shipped).
+
+Column meanings: gap is |round 1 first position's win rate - last's| (the bound is 0.10). Length is `pass` when the mean total turns per game fall in `V3END2_TURN_TARGETS` (#181: Normal 2p 24-36, 3p 30-40, 4p 36-48, 5p 40-50; Flash 2p 16-24, 3p 24-30), about 30-40 s per turn. Winner < 0 is the share of games whose best total is below 0. Ended is the share of games ended by supply / target / dead turns / dead round a / dead round b / round cap.
+
+Normal 3p (the playtest's case):
+
+| Row | Gap | Turns ± SD | Rounds | Length | Winner < 0 | Winning / mean score | Floodgates / game | Lost turns / game | Ended (supply / target / dead / a / b / cap) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| shipped | 0.038 | 34.8 ± 6.8 | 11.6 | pass | 0.005 | 29.8 / 21.4 | 4.03 | 4.09 | 0.88 / 0.09 / 0.03 / - / - / 0.00 |
+| spins 2 | 0.019 | 39.3 ± 8.9 | 13.1 | pass | 0.013 | 28.6 / 20.1 | 4.63 | 7.31 | 0.82 / 0.07 / 0.11 / - / - / 0.00 |
+| dead round a | 0.031 | 33.8 ± 6.1 | 11.3 | pass | 0.004 | 29.4 / 21.2 | 3.89 | 3.69 | 0.74 / 0.09 / - / 0.17 / - / 0.00 |
+| dead round b | 0.017 | 29.6 ± 5.0 | 9.9 | FAIL (< 30) | 0.006 | 26.8 / 19.4 | 3.37 | 2.32 | 0.39 / 0.06 / - / - / 0.54 / 0.00 |
+| bribe 3 | 0.012 | 34.8 ± 6.7 | 11.6 | pass | 0.012 | 28.4 / 20.2 | 3.69 | 4.15 | 0.89 / 0.07 / 0.04 / - / - / 0.00 |
+| floodgate cap 1 | 0.031 | 34.1 ± 6.4 | 11.4 | pass | 0.000 | 38.6 / 29.5 | 2.23 | 3.93 | 0.82 / 0.14 / 0.04 / - / - / 0.00 |
+| floodgate cap 2 | 0.023 | 34.4 ± 6.4 | 11.5 | pass | 0.000 | 33.1 / 24.3 | 3.42 | 4.00 | 0.87 / 0.10 / 0.03 / - / - / 0.00 |
+
+Every player count, turns per game (Length FAIL in bold) and the share ended by the new rule:
+
+| Mode | P | Shipped | Spins 2 | Dead round a (ended by a) | Dead round b (ended by b) | Bribe 3 | Cap 1 | Cap 2 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Normal | 2 | 29.1 | 31.3 | 27.8 (0.27) | 24.3 (0.60) | 29.5 | 27.0 | 28.1 |
+| Normal | 3 | 34.8 | 39.3 | 33.8 (0.17) | **29.6** (0.54) | 34.8 | 34.1 | 34.4 |
+| Normal | 4 | 47.0 | **52.5** | 46.5 (0.06) | 43.5 (0.36) | 46.9 | 46.3 | 46.8 |
+| Normal | 5 | 47.2 | **52.0** | 47.0 (0.02) | 45.1 (0.20) | 47.4 | 46.3 | 47.1 |
+| Flash | 2 | 19.0 | 19.4 | 18.9 (0.02) | 18.5 (0.13) | - | - | - |
+| Flash | 3 | 29.1 | **30.7** | 28.9 (0.06) | 27.1 (0.32) | - | - | - |
+
+Winner < 0 stays rare everywhere: at most 0.029 (Normal 2p, bribe 3), 0.018 for shipped Normal 2p, 0.000 at 5p and with any floodgate cap. Winning score with cap 1 vs shipped: Normal 2p 48.7 vs 38.9, 3p 38.6 vs 29.8, 4p 41.4 vs 32.9, 5p 35.5 vs 30.9.
+
+Reading:
+
+- Spins 2 makes games longer, not shorter: more spins fail, so lost turns nearly double (3p 4.09 -> 7.31) and the game drags on (3p +4.5 turns; 4p, 5p and Flash 3p fail Length).
+- Dead round (b) shortens games the most (3p -5.2 turns, 2p -4.8) and ends 20-60% of Normal games. At 3p it falls 0.4 turns under the 30-turn target. It also cuts 2p round-cap games from 171 to 24 of 2000. Dead round (a) rarely fires at 4p and 5p (0.06 / 0.02) and changes little.
+- Bribe 3 changes little: 0.1-0.6 fewer floodgates per game and 1-3 points off the winning score.
+- A floodgate cap of 1 roughly halves floodgates placed (3p 4.03 -> 2.23) and raises winning scores by about 5-10 points (3p +8.8). No game then has a negative winner.
+- Seat advantage: no row fails. The first-last gap is at most 0.038 and the summary's advantage at most 0.077 ± 0.062.
+
+Edge cases: every dead-round row has games ended by its rule. Round cap hits, out of 2000 games: Normal 2p 24-346 per row (shipped 171, spins 2 346, dead round b 24); spins 2 also 1-5 games at Normal 3p, 4p and 5p, and shipped 1 game at 4p. Flash 2p and 3p: 59-541 per row (shipped 339 / 266). Flash ends by the round cap often in every row.
+
+Recommendation for the owner (bots, not people; nothing applied here):
+
+- End rule: adopt dead round (b) in place of the dead-turn end. It is the rule that actually ends a stalled game, like the playtest's (no one can plant, someone's spins fail), and it does not hurt seat balance. Before shipping, check that Normal 3p still meets the turn target, or accept 29.6 turns.
+- Spins: keep 3. Spins 2 lengthens every count and fails Length at 4p, 5p and Flash 3p.
+- Bribe: keep 2. 3 barely changes anything.
+- Floodgate cap: optional. Cap 1 gives higher scores and fewer blocked canals, which addresses the negative totals people saw. Bots placed about 4 floodgates per game, so a playtest with cap 1 (or 2) would tell whether people over-use floodgates more than the bots do.

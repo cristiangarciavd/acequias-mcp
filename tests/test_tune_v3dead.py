@@ -55,3 +55,14 @@ def test_v3dead_table_has_its_columns(capsys):
         assert d["turns"]["min"] <= d["turns"]["mean"] <= d["turns"]["max"]
         assert len(_cells(tune.dead_row(job, outcome))) == tune.DEAD_COLUMNS
     assert len(tune.dead_report(list(zip(jobs, outcomes)))) == 4
+
+
+def test_v3dead_summary_has_the_dead_columns():
+    jobs = tune.sweep_jobs(_sweep(), [Mode.FLASH], 2, [2])[:1]
+    rows = [(job, tune.Outcome("ok", data=tune.job_data(job, tune.run_chunk(job, 0, job.n).records))) for job in jobs]
+    families = tune.summary_families(rows)
+    assert families == ("v3", "end2", "river", "dead")  # the shipped base sets river_rows
+    section = tune.summary_section(rows, families)
+    header, row = section[2], section[4]
+    assert "Winner < 0" in header and "Floodgates / game" in header
+    assert len(_cells(row)) == len(_cells(header))
