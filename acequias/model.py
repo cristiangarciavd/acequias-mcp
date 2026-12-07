@@ -830,7 +830,7 @@ class Player:
     lost turns (``ActionsLeft.lost``); any other turn of theirs sets it
     back to 0. ``lost_turns`` counts all their lost turns so far.
     ``floodgates`` (#269) counts the floodgates they placed, kept only under
-    ``Preset.floodgates_per_player``, ``Preset.floodgate_escalating`` or ``Preset.floodgate_supply``
+    ``Preset.floodgates_per_player`` or ``Preset.floodgate_escalating``
     (#280; 0 otherwise). ``pegless_turns`` (#276)
     counts their turns lost for having no owner peg left
     (``Preset.owner_pegs``; also counted in ``lost_turns``).

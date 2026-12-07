@@ -874,8 +874,7 @@ def _resolve_v3_face(
         if preset.vineyard_supply:  # a resow that succeeds counts as planted (#184)
             state = replace(state, actions_left=replace(state.actions_left, planted=True))
     cost = bribe_on_use(state, action, preset)
-    counted = (preset.floodgates_per_player is not None or preset.floodgate_escalating
-               or preset.floodgate_supply is not None)
+    counted = preset.floodgates_per_player is not None or preset.floodgate_escalating
     gates = int(isinstance(action, PlaceFloodgate) and counted)
     players = state.players
     if cost or gates:
@@ -900,10 +899,10 @@ def _at_floodgate_cap(state: GameState, player: str, preset: Preset) -> bool:
 
 
 def floodgates_left(state: GameState, preset: Preset) -> int | None:
-    """The floodgates not yet placed under ``Preset.floodgate_supply`` (#280), None without it.
-    A removed floodgate leaves the game, so it does not come back."""
+    """The floodgates off the board under ``Preset.floodgate_supply`` (#280), None without it.
+    A removed floodgate goes back to the supply."""
     supply = preset.floodgate_supply
-    return None if supply is None else max(0, supply - sum(p.floodgates for p in state.players))
+    return None if supply is None else max(0, supply - len(state.board.floodgates))
 
 
 def _v3_face_board(state: GameState, player: str, action: Action, preset: Preset) -> Board:
@@ -918,7 +917,7 @@ def _v3_face_board(state: GameState, player: str, action: Action, preset: Preset
         if _at_floodgate_cap(state, player, preset):
             raise IllegalAction(f"{player} has placed all {preset.floodgates_per_player} of their floodgates")
         if floodgates_left(state, preset) == 0:
-            raise IllegalAction(f"all {preset.floodgate_supply} floodgates have been placed: none is left")
+            raise IllegalAction(f"all {preset.floodgate_supply} floodgates are on the board: none is left")
         board = _floodgate_board(state, action)
     elif face is DieFace.RELEASE and isinstance(action, Release):
         board = _release_board(state, action)

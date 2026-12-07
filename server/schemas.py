@@ -733,8 +733,8 @@ _FLOODGATE_ESCALATING_DESCRIPTION = (
     "debt and removing one costs 1, in place of action_die_cost. Needs bribe_optional."
 )
 _FLOODGATE_SUPPLY_DESCRIPTION = (
-    "Rules v3 (#280): floodgates in the game (null: unlimited); a removed floodgate leaves the game, "
-    "so once this many have been placed nobody can place one (removing still works). Needs planting "
+    "Rules v3 (#280): floodgates in the game (null: unlimited); a removed floodgate goes back to the "
+    "supply, so with this many on the board nobody can place one (removing still works). Needs planting "
     "\"vertices\"."
 )
 _FLOODGATES_PER_PLAYER_DESCRIPTION = (

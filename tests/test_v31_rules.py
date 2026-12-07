@@ -7,8 +7,11 @@ import pytest
 from acequias.config import (
     AT_ONCE_ENDS, FLASH, FLOODGATE_COST_CAP, NORMAL, NORMAL_V2, RULES_V30, EndCondition, with_overrides,
 )
+from acequias.board import planting_spots
 from acequias.game import act, game_over
-from acequias.model import ActionsLeft, DieFace, Direction, Mode, PieceKind, Player
+from acequias.model import (
+    ActionsLeft, Board, DieFace, Direction, Floodgate, Hex, Mode, PieceKind, PlacedCanal, Player, Terrain, Tile,
+)
 from acequias.sim import SimRules, _preset_values, play_one
 from acequias.turn import (
     DeclineFace, IllegalAction, Pass, PlaceCanal, PlaceFloodgate, Plant, Release, RollActionDie, apply, floodgates_left,
@@ -16,7 +19,7 @@ from acequias.turn import (
 from server.schemas import overrides_from_json
 from test_end_supply import ALL_PIECES, M, S, filled, without
 from test_end_supply import state as supply_state
-from test_v3_turn import C, D, EAST_OF_C, GATE, NORTH_OF_B, V3, Rigged, board, rolled, state
+from test_v3_turn import C, D, EAST_OF_C, NORTH_OF_B, V3, Rigged, board, rolled, state
 
 IDLE = EndCondition.DEAD_ROUND_IDLE
 ESCALATING = with_overrides(V3, bribe_optional=True, action_die_cost=2, floodgate_escalating=True)
@@ -206,28 +209,30 @@ def test_a_game_with_the_full_package_plays_to_the_end(players):
 # --- Floodgate supply (#280) -------------------------------------------------------------
 
 
-def _supply_state(placed, on_board=()):
-    """p1 and p2 have placed ``placed`` floodgates between them, under a supply of 14."""
-    s = state(board(floodgates=on_board), preset=with_overrides(ESCALATING, floodgate_supply=14))
-    return dataclasses.replace(s, players=(Player("p1", 1, floodgates=placed - placed // 2),
-                                           Player("p2", 2, floodgates=placed // 2)))
+ROW = tuple(Hex(q, 0) for q in range(1, 16))
+"""15 straight canals of p1 in a row east of the river: 15 open east edges."""
 
 
-def test_the_last_floodgate_can_be_placed_then_none():
-    s = rolled(_supply_state(13), DieFace.FLOODGATE)
-    assert floodgates_left(s, s.preset) == 1 and s.pending_face is DieFace.FLOODGATE
-    after = apply(s, "p1", PlaceFloodgate(C, Direction.E), Rigged())
-    assert floodgates_left(after, after.preset) == 0
+def _row_state(gates):
+    """p1 to roll, with floodgates on the east edges of the first ``gates`` canals of ``ROW``."""
+    tiles = (Tile(Hex(0, 0), Terrain.RIVER),) + tuple(Tile(h, Terrain.EMPTY) for h in ROW)
+    b = Board(tiles=tiles, canals=tuple(PlacedCanal(h, PieceKind.STRAIGHT, 0, "p1") for h in ROW),
+              floodgates=tuple(Floodgate(h, Direction.E) for h in ROW[:gates]), spots=planting_spots(tiles))
+    return state(b, preset=with_overrides(ESCALATING, floodgate_supply=14))
 
 
-def test_with_no_floodgate_left_the_face_does_nothing_and_removing_still_works():
-    s = rolled(_supply_state(14, on_board=(GATE,)), DieFace.FLOODGATE)
-    assert s.pending_face is None and s.actions_left == ActionsLeft(1, 1)
+def test_14_on_the_board_block_a_placement_and_removing_frees_one():
+    s = rolled(_row_state(14), DieFace.FLOODGATE)
+    assert floodgates_left(s, s.preset) == 0 and s.pending_face is None and s.actions_left == ActionsLeft(1, 1)
     forced = dataclasses.replace(s, pending_face=DieFace.FLOODGATE)
     with pytest.raises(IllegalAction, match="none is left"):
-        apply(forced, "p1", PlaceFloodgate(D, Direction.E), Rigged())
-    released = apply(rolled(_supply_state(14, on_board=(GATE,)), DieFace.RELEASE), "p1", Release(C, Direction.E), Rigged())
-    assert not released.board.floodgates and floodgates_left(released, released.preset) == 0  # it leaves the game
+        apply(forced, "p1", PlaceFloodgate(ROW[14], Direction.E), Rigged())
+    removed = apply(rolled(_row_state(14), DieFace.RELEASE), "p1", Release(ROW[0], Direction.E), Rigged())
+    assert len(removed.board.floodgates) == 13 and floodgates_left(removed, removed.preset) == 1  # back to the supply
+    again = rolled(dataclasses.replace(removed, actions_left=None, pending_face=None), DieFace.FLOODGATE)
+    assert again.pending_face is DieFace.FLOODGATE
+    placed = apply(again, "p1", PlaceFloodgate(ROW[14], Direction.E), Rigged())
+    assert len(placed.board.floodgates) == 14 and floodgates_left(placed, placed.preset) == 0
 
 
 def test_the_shipped_rules_have_14_floodgates_and_v30_none():

@@ -43,7 +43,7 @@ the most points when the game ends.
 | Canal pieces (neutral) | Six shapes: straight, gentle curve, sharp curve, symmetric Y, T branch, claw. The bag mix is about 44% straight, 22% gentle curve, 17% sharp curve, 6% Y, 6% T, 5% claw. A set holds 64 |
 | Owner tokens | Owner pegs in your color: one on each canal you place and one on each vineyard you plant. Each player has **22** (see [Take your action](#2-take-your-action)) |
 | Vineyards | Grape clusters colored by varietal family (violet, red or fluorescent green, with the varietal's initials), taken from the shared vineyard supply and planted on hex corners, with your owner peg on top (see [Planting](#planting)) |
-| Floodgates | Small gates that close one opening of a canal; they come only from the action die. There are **14**: with none left, no one can place one (removing still works; a removed floodgate leaves the game) |
+| Floodgates | Small gates that close one opening of a canal; they come only from the action die. There are **14**. A removed floodgate goes back to the pile; if all 14 are on the table, no one can place one (removing still works) |
 | Action die | Six faces: Floodgate, Release, Resow, Move, Good season, Drought (see [The action die](#1-roll-the-action-die-mandatory) and [`action-die.md`](action-die.md)) |
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
 | Vineyard supply | Shared vineyard pieces per varietal: 3 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (20 in all: 9 violet, 5 red, 6 fluorescent green), at every player count |
@@ -86,8 +86,8 @@ Every turn starts with a roll (unless you start it with no pegs: see **No pegs**
 
 | Face | Cost | Effect |
 | --- | --- | --- |
-| **Floodgate** | Bribe: your **1st** floodgate **1 debt**, your **2nd 2**, from your **3rd** on **3** | You **may** place a floodgate on an open canal opening, anyone's. There are 14: with none left you cannot place one (you can still remove one) |
-| **Release** | Bribe: **1 debt** | You **may** remove one floodgate from the board, anyone's. It leaves the game |
+| **Floodgate** | Bribe: your **1st** floodgate **1 debt**, your **2nd 2**, from your **3rd** on **3** | You **may** place a floodgate on an open canal opening, anyone's. There are 14 floodgates. A floodgate you remove goes back to the pile. If all 14 are on the table, you cannot place one (you can still remove one) |
+| **Release** | Bribe: **1 debt** | You **may** remove one floodgate from the board, anyone's. It goes back to the pile |
 | **Resow** | Free | You **may** spin the roulette again for any planted vineyard, yours or a rival's: first choose the vineyard, then spin. The new result stands, even if it is worse. It stays where it is and keeps its owner |
 | **Move** | Free | You **may** move one of **your** vineyards to another corner where you could plant a new one. It keeps its varietal |
 | **Good season** | Free | This turn you take **2 actions**: plant + plant, or canal + plant (in either order). Never 2 canals |

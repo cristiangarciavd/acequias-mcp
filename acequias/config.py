@@ -517,10 +517,10 @@ class Preset:
     removals do not lower it), and removing one costs
     ``FLOODGATE_REMOVE_COST``. It needs ``bribe_optional`` (paid on use).
     ``floodgate_supply`` (#280; None by default: unlimited) is how many
-    floodgates a game has in all. A removed floodgate leaves the game, so
-    once the players have placed that many (``Player.floodgates`` summed),
-    the floodgate face has no use; removing still works. It needs vertex
-    planting.
+    floodgates a game has. A removed floodgate goes back to the supply, so
+    it limits the floodgates on the board at once: with that many on the
+    board the floodgate face has no use; removing still works. It needs
+    vertex planting.
     """
 
     mode: Mode
