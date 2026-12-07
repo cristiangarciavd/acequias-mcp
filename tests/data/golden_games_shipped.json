@@ -4107,6 +4107,7 @@
      "dead_round_idle"
     ],
     "floodgate_escalating": true,
+    "floodgate_supply": 14,
     "grape_clusters_per_player": null,
     "hexes_per_player": 18,
     "market_size": 4,
@@ -8177,6 +8178,7 @@
      "dead_round_idle"
     ],
     "floodgate_escalating": true,
+    "floodgate_supply": 14,
     "grape_clusters_per_player": null,
     "hexes_per_player": 18,
     "market_size": 4,
@@ -11887,6 +11889,7 @@
      "dead_round_idle"
     ],
     "floodgate_escalating": true,
+    "floodgate_supply": 14,
     "grape_clusters_per_player": null,
     "hexes_per_player": 18,
     "market_size": 4,
@@ -15362,6 +15365,7 @@
      "dead_round_idle"
     ],
     "floodgate_escalating": true,
+    "floodgate_supply": 14,
     "grape_clusters_per_player": null,
     "hexes_per_player": 18,
     "market_size": 4,
@@ -19994,6 +19998,7 @@
      "dead_round_idle"
     ],
     "floodgate_escalating": true,
+    "floodgate_supply": 14,
     "grape_clusters_per_player": null,
     "hexes_per_player": 14,
     "market_size": 4,
@@ -26850,6 +26855,7 @@
      "dead_round_idle"
     ],
     "floodgate_escalating": true,
+    "floodgate_supply": 14,
     "grape_clusters_per_player": null,
     "hexes_per_player": 14,
     "market_size": 4,

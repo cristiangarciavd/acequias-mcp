@@ -732,6 +732,11 @@ _FLOODGATE_ESCALATING_DESCRIPTION = (
     "Rules v3 (#280): escalating floodgate bribe; the Nth floodgate a player places costs min(N, 3) "
     "debt and removing one costs 1, in place of action_die_cost. Needs bribe_optional."
 )
+_FLOODGATE_SUPPLY_DESCRIPTION = (
+    "Rules v3 (#280): floodgates in the game (null: unlimited); a removed floodgate leaves the game, "
+    "so once this many have been placed nobody can place one (removing still works). Needs planting "
+    "\"vertices\"."
+)
 _FLOODGATES_PER_PLAYER_DESCRIPTION = (
     "Rules v3 (#269): how many floodgates each player may place in a game (null: no cap); a player "
     "at the cap has no use for the floodgate face. Needs planting \"vertices\"."
@@ -885,6 +890,9 @@ class PresetJSON(BaseModel):
     floodgate_escalating: bool | None = Field(
         default=None, exclude_if=_is_none, description=_FLOODGATE_ESCALATING_DESCRIPTION + " Left out when false.",
     )
+    floodgate_supply: int | None = Field(
+        default=None, exclude_if=_is_none, description=_FLOODGATE_SUPPLY_DESCRIPTION + " Left out when null.",
+    )
 
 
 @with_config(ConfigDict(extra="forbid"))
@@ -1034,6 +1042,9 @@ class PresetOverridesJSON(TypedDict, total=False):
     ]
     owner_pegs: Annotated[StrictInt | None, Field(description=_OWNER_PEGS_DESCRIPTION + " An int is 0 or more.")]
     floodgate_escalating: Annotated[StrictBool, Field(description=_FLOODGATE_ESCALATING_DESCRIPTION)]
+    floodgate_supply: Annotated[
+        StrictInt | None, Field(description=_FLOODGATE_SUPPLY_DESCRIPTION + " An int is 0 or more.")
+    ]
 
 
 def _blend_from_json(item: object) -> Blend:

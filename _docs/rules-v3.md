@@ -43,14 +43,14 @@ the most points when the game ends.
 | Canal pieces (neutral) | Six shapes: straight, gentle curve, sharp curve, symmetric Y, T branch, claw. The bag mix is about 44% straight, 22% gentle curve, 17% sharp curve, 6% Y, 6% T, 5% claw. A set holds 64 |
 | Owner tokens | Owner pegs in your color: one on each canal you place and one on each vineyard you plant. Each player has **22** (see [Take your action](#2-take-your-action)) |
 | Vineyards | Grape clusters colored by varietal family (violet, red or fluorescent green, with the varietal's initials), taken from the shared vineyard supply and planted on hex corners, with your owner peg on top (see [Planting](#planting)) |
-| Floodgates | Small gates that close one opening of a canal; they come only from the action die. A set holds 14, spares included |
+| Floodgates | Small gates that close one opening of a canal; they come only from the action die. There are **14**: with none left, no one can place one (removing still works; a removed floodgate leaves the game) |
 | Action die | Six faces: Floodgate, Release, Resow, Move, Good season, Drought (see [The action die](#1-roll-the-action-die-mandatory) and [`action-die.md`](action-die.md)) |
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
 | Vineyard supply | Shared vineyard pieces per varietal: 3 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (20 in all: 9 violet, 5 red, 6 fluorescent green), at every player count |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
 | Score tracker | One per player, in the player's color: a tens slider (0 to 6) and a units slider (0 to 9) that count positive points, 0 to 60 (5 in all; see [Score tracker](#score-tracker)) |
 | Debt tokens | Track what each player paid for bribes: 15 of value 1, 10 of 2, 6 of 5 and 4 of 10 (105 in all), sized by value: 10, 12, 14 and 16 mm across. Make change freely (for example five 1s for a 5) |
-| Box | Box base with compartments and a lid with an engraved vine leaf. Inside the lid, two QR plates link to the Spanish and English rulebooks. 10 round lifters for the canal and die pockets and 9 thin drawers for the rectangular compartments let players lift the pieces out without turning the box over. |
+| Box | A base with no inner walls, with the two QR plates on its floor (they link to the Spanish and English rulebooks), and a lid with an engraved vine leaf |
 
 There is no season die and no vineyard tiles under Rules v3.
 
@@ -63,7 +63,7 @@ There is no season die and no vineyard tiles under Rules v3.
    all). The segments have no joints: they sit on the table and meet along the hex
    outline. One river hex per row; the full 5-player strip has a slight inward bend, and
    a shorter strip is its middle part. All water comes from the river.
-2. **Bag.** Fill the bag with **16 canal pieces per player**, at most 64 (so 5
+2. **Bag.** You need an opaque bag to shuffle and draw the canals (not in the box). Fill the bag with **16 canal pieces per player**, at most 64 (so 5
    players use 64, the whole set), split by the bag mix above, and shuffle it. The bag holds no floodgates.
 3. **Vineyard supply.** Build the shared supply (see [Components](#components)): all 20
    vineyard pieces, whatever the player count.
@@ -77,8 +77,8 @@ There is no season die and no vineyard tiles under Rules v3.
 
 ## Turn
 
-Each round, every player takes one turn in seat order, starting with the round's
-start player. A turn has two steps.
+Each round, every player takes one turn, counterclockwise (to the right), starting with
+the round's start player. A turn has two steps.
 
 ### 1. Roll the action die (mandatory)
 
@@ -86,7 +86,7 @@ Every turn starts with a roll (unless you start it with no pegs: see **No pegs**
 
 | Face | Cost | Effect |
 | --- | --- | --- |
-| **Floodgate** | Bribe: your **1st** floodgate **1 debt**, your **2nd 2**, from your **3rd** on **3** | You **may** place a floodgate on an open canal opening, anyone's |
+| **Floodgate** | Bribe: your **1st** floodgate **1 debt**, your **2nd 2**, from your **3rd** on **3** | You **may** place a floodgate on an open canal opening, anyone's. There are 14: with none left you cannot place one (you can still remove one) |
 | **Release** | Bribe: **1 debt** | You **may** remove one floodgate from the board, anyone's. It leaves the game |
 | **Resow** | Free | You **may** spin the roulette again for any planted vineyard, yours or a rival's: first choose the vineyard, then spin. The new result stands, even if it is worse. It stays where it is and keeps its owner |
 | **Move** | Free | You **may** move one of **your** vineyards to another corner where you could plant a new one. It keeps its varietal |

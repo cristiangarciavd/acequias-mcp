@@ -168,6 +168,8 @@ planted, per player count (the owner's playtest 1 rule; both modes)."""
 FLOODGATE_COST_CAP = 3
 """``Preset.floodgate_escalating`` (#280): the Nth floodgate a player places costs min(N, this)."""
 FLOODGATE_REMOVE_COST = 1
+FLOODGATES = 14
+"""Floodgates in the box (#280): ``Preset.floodgate_supply`` of the shipped rules."""
 """``Preset.floodgate_escalating`` (#280): what removing a floodgate (the release face) costs."""
 OWNER_PEGS = 22
 """Owner pegs per player in the physical set (``_docs/pieces.md``; #276's ``Preset.owner_pegs``)."""
@@ -514,6 +516,11 @@ class Preset:
     min(N, ``FLOODGATE_COST_CAP``) debt (``Player.floodgates`` counts them;
     removals do not lower it), and removing one costs
     ``FLOODGATE_REMOVE_COST``. It needs ``bribe_optional`` (paid on use).
+    ``floodgate_supply`` (#280; None by default: unlimited) is how many
+    floodgates a game has in all. A removed floodgate leaves the game, so
+    once the players have placed that many (``Player.floodgates`` summed),
+    the floodgate face has no use; removing still works. It needs vertex
+    planting.
     """
 
     mode: Mode
@@ -569,6 +576,7 @@ class Preset:
     floodgates_per_player: int | None = None
     owner_pegs: int | None = None
     floodgate_escalating: bool = False
+    floodgate_supply: int | None = None
 
     def __post_init__(self) -> None:
         _check_type("mode", self.mode, Mode)
@@ -737,6 +745,12 @@ class Preset:
         _check_type("floodgate_escalating", self.floodgate_escalating, bool)
         if self.floodgate_escalating and not self.bribe_optional:
             raise ValueError("floodgate_escalating needs bribe_optional")
+        if self.floodgate_supply is not None:
+            _check_int("floodgate_supply", self.floodgate_supply)
+            if self.floodgate_supply < 0:
+                raise ValueError(f"floodgate_supply cannot be negative, got {self.floodgate_supply}")
+            if not vertices:
+                raise ValueError("floodgate_supply needs vertex planting")
         ends = self.end_conditions
         if isinstance(ends, (str, bytes, Mapping)) or not hasattr(ends, "__iter__"):
             raise TypeError(f"end_conditions must be a sequence of EndCondition, got {ends!r}")
@@ -1297,6 +1311,7 @@ def _v3(p: Preset) -> Preset:
         max_spins=V3_MAX_SPINS,
         owner_pegs=OWNER_PEGS,
         floodgate_escalating=True,
+        floodgate_supply=FLOODGATES,
     )
 
 
@@ -1316,6 +1331,7 @@ V30_OVERRIDES: Mapping[Mode, Mapping[str, object]] = MappingProxyType({
         "end_conditions": (EndCondition.SUPPLY_EMPTY, EndCondition.SCORE_TARGET, EndCondition.DEAD_TURNS),
         "owner_pegs": None,
         "floodgate_escalating": False,
+        "floodgate_supply": None,
     })
     for mode in Mode
 })

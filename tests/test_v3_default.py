@@ -35,7 +35,7 @@ V2_DEFAULTS_JSON = {
     "planting": "hexes", "board_shape": "field", "bag_size": {}, "blends": [], "varietal_bodega": True,
     "bodega_building": False, "bodega_min_whites": 2, "bribe_optional": False, "end_conditions": [],
     "vineyard_supply": {}, "score_target": {}, "max_spins": 1,
-    "owner_pegs": None, "floodgate_escalating": False,  # Rules v3.1 (#280)
+    "owner_pegs": None, "floodgate_escalating": False, "floodgate_supply": None,  # Rules v3.1 (#280)
 }
 """The Rules v2 values a ``simulate_game`` preset leaves out (they are the engine defaults)."""
 

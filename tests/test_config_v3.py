@@ -52,6 +52,7 @@ def test_shipped_presets_are_rules_v3_and_v2_is_kept():
 def test_v3_preset_values(mode, n):
     p = RULES_V3[mode]
     assert p.max_spins == 2 and p.owner_pegs == OWNER_PEGS == 22 and p.floodgate_escalating
+    assert p.floodgate_supply == 14
     assert p.end_conditions == (EndCondition.PLANTED_ROUND, EndCondition.SCORE_TARGET, EndCondition.SUPPLY_EMPTY,
                                 EndCondition.DEAD_ROUND_IDLE)
     assert p.end_condition is EndCondition.ROUNDS and p.finish_round
@@ -86,7 +87,8 @@ def test_v3_presets_match_the_tuned_setup(mode):
     tuned = with_overrides(preset(mode), **{**tune.V1_OVERRIDES[mode], **tune.v3end2_base(mode), **row})
     assert tuned == RULES_V30[mode]
     # #280: Rules v3.1 is sweep v31's package row
-    assert with_overrides(RULES_V30[mode], **tune.v31_package(mode)) == RULES_V3[mode]
+    # #280: Rules v3.1 is sweep v31's package row plus the 14-floodgate supply (added after the sweep)
+    assert with_overrides(RULES_V30[mode], **tune.v31_package(mode), floodgate_supply=14) == RULES_V3[mode]
 
 
 @pytest.mark.parametrize(("mode", "n"), GAMES)
