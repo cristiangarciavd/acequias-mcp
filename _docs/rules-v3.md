@@ -115,7 +115,8 @@ Unless you rolled a Drought, take **one** action (two after a Good season):
 
 **No pegs.** Each canal and each vineyard you place takes one of your 22 owner pegs.
 With no pegs left you cannot place a canal or plant. If you start your turn with no
-pegs, you still roll the die, do nothing (whatever it shows) and lose the turn.
+pegs, you pass: you do not roll the die, you do nothing (no floodgates either) and you
+lose the turn.
 
 ## Water
 
@@ -223,9 +224,8 @@ At the end of every turn (anyone's), check 1 and 2. At the end of every round, c
 3. **Dead round.** Nobody did anything in the whole round: each player passed, failed
    all their spins, or had no pegs (any mix). The round stays alive if anyone placed a
    canal, planted, resowed, built their bodega, used a die face (placed or removed a
-   floodgate, resowed or moved a vineyard) or rolled a drought (unless they had no
-   pegs: with no pegs, the turn does not count as done). The game ends at the end of
-   that round.
+   floodgate, resowed or moved a vineyard) or rolled a drought (a player with no pegs
+   does not roll). The game ends at the end of that round.
 
 **Finish the round** means play goes on until the last player of that round has played
 (the one who plays just before, in turn order, whoever started it; the start player
