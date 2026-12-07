@@ -48,8 +48,9 @@ when every player lost their turn in that round (each one's
 (``GameState.round_grew`` is False) and at least one player lost their
 turn. Both end the game at once, with the normal final scoring.
 ``DEAD_ROUND_IDLE`` (#280, the owner's dead round) holds when no turn of
-the round was played (``GameState.round_played`` is False): every turn
-was lost to failed spins or no owner peg, with nothing placed first.
+the round was played (``GameState.round_played`` is False): every player
+passed, failed all spins, or had no owner peg, with nothing placed, no
+die face used and no drought rolled (``ActionsLeft.played``).
 
 Under Rules v3 (vertex planting) a turn is the mandatory roll, the
 face's use if one is pending, then the player's actions (one, two after a
@@ -246,8 +247,7 @@ def _next_turn(state: GameState, after: GameState, player: str) -> GameState:
             return after
         left = after.actions_left
         grew = after.round_grew or (EndCondition.DEAD_ROUND_STALL in p.triggers and left.planted)
-        played = after.round_played or (EndCondition.DEAD_ROUND_IDLE in p.triggers
-                                        and (not left.lost or left.played))
+        played = after.round_played or (EndCondition.DEAD_ROUND_IDLE in p.triggers and left.played)
         after = replace(after, actions_left=None, players=_dead_counted(after, player), round_grew=grew,
                         round_played=played)
     order = turn_order(state, state.round)

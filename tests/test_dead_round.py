@@ -119,7 +119,7 @@ def test_the_default_preset_never_fires_a_dead_round(seed):
     record = play_one(SimRules(NORMAL.mode, 3, ("greedy",) * 3), seed)
     assert record.final.end_trigger not in DEAD_ROUNDS
     assert not record.final.round_grew
-    assert all(p.floodgates == 0 for p in record.final.players)
+    assert record.final.preset.floodgates_per_player is None  # no cap (#280 counts floodgates to price them)
 
 
 @pytest.mark.parametrize("trigger", DEAD_ROUNDS)

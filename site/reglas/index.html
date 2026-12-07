@@ -155,9 +155,9 @@ a{color:var(--accent)}
   <ol>
     <li><b>Río.</b> Armá la tira de río con el tramo base y un tramo más por cada jugador después del segundo. Toda el agua sale del río.</li>
     <li><b>Bolsa.</b> Poné en la bolsa 16 acequias por jugador, 64 como máximo, y mezclalas. En la bolsa no hay compuertas.</li>
-    <li><b>Reserva de racimos.</b> Armá la reserva compartida: 2 racimos de cada varietal que tiene dos sectores en la ruleta y 1 de Merlot y 1 de Cabernet Franc (14 en total). En Normal con 4 o 5 jugadores van 3 de cada uno, y 1 de Merlot y 1 de Cabernet Franc (20 en total).</li>
+    <li><b>Reserva de racimos.</b> Armá la reserva compartida con los 20 racimos: 3 de cada varietal que tiene dos sectores en la ruleta, 1 de Merlot y 1 de Cabernet Franc. Siempre van los 20, juegue quien juegue.</li>
     <li><b>Mercado.</b> Sacá 4 piezas y dejalas boca arriba al lado del río: es el mercado.</li>
-    <li><b>Jugadores.</b> Cada uno toma sus pincitos de dueño y su ficha de bodega. Las compuertas, las fichas de deuda, la ruleta y el dado van al centro.</li>
+    <li><b>Jugadores.</b> Cada uno toma sus <b>22 pincitos de dueño</b> y su ficha de bodega. Las compuertas, las fichas de deuda, la ruleta y el dado van al centro.</li>
     <li><b>Marcador.</b> Cada jugador toma su marcador de puntos y pone las dos correderas (decenas y unidades) en <b>0</b>.</li>
     <li><b>Primer jugador.</b> Elijan quién empieza. En cada ronda empieza el siguiente jugador, como los <i>turnos de riego</i> de las acequias de Mendoza.</li>
   </ol>
@@ -166,7 +166,7 @@ a{color:var(--accent)}
   <div class="box">
     <h3>1 · Tirá el dado y cumplí lo que sale</h3>
     <div style="display:grid;gap:.7rem" id="faces"></div>
-    <p class="muted" style="font-size:.82rem">La coima de las compuertas cuesta 2 de deuda en Normal y 1 en Flash. Se paga solo si ponés o sacás la compuerta: si no la usás, no cuesta nada.</p>
+    <p class="muted" style="font-size:.82rem"><b>Coima de las compuertas</b> (Normal y Flash): tu 1.ª compuerta cuesta 1 de deuda, la 2.ª cuesta 2 y desde la 3.ª cada una cuesta 3. Sacar una compuerta cuesta siempre 1. Se paga solo si ponés o sacás la compuerta: si no la usás, no cuesta nada. <b>Ayuda:</b> guardá las fichas de deuda que pagaste por poner compuertas en una pila de compuertas aparte; su total te dice cuántas pusiste (1 = una, 3 = dos, 6 = tres, y después 3 más por cada una).</p>
   </div>
   <div class="box">
     <h3>2 · Hacé tu acción</h3>
@@ -177,6 +177,7 @@ a{color:var(--accent)}
       <li><b>Construir tu bodega</b> (ver "Bodega"). Una vez por partida.</li>
       <li><b>Pasar.</b> Siempre se puede.</li>
     </ul>
+    <p><b>Sin pincitos.</b> Cada acequia y cada viña que ponés lleva uno de tus 22 pincitos. Sin pincitos no podés colocar acequias ni plantar. Si empezás tu turno sin pincitos, tirás el dado igual, no hacés nada (salga lo que salga) y perdés el turno.</p>
   </div>
 </section>
 
@@ -201,8 +202,8 @@ a{color:var(--accent)}
       <li>Podés plantar en una esquina libre que toque <b>una acequia tuya con agua</b>. La esquina toca la acequia si la acequia está en uno de sus 3 hexágonos, sin importar hacia dónde miran las bocas.</li>
       <li>Los otros dos hexágonos pueden ser cualquier cosa: acequias de rivales, el río o mesa vacía.</li>
       <li>Girá la ruleta: tomá de la reserva un racimo de ese varietal y ponelo con tu pincito arriba. La viña es tuya. Si la reserva está vacía, ya no se puede plantar.</li>
-      <li><b>Volver a girar.</b> Si sale un varietal que ya no tiene racimos en la reserva, girá de nuevo, hasta <b>3 giros</b> en total. En la resiembra el racimo viejo vuelve primero a la reserva, así que su propio varietal siempre sirve.</li>
-      <li><b>Turno perdido.</b> Si fallan los 3 giros no plantás nada (una resiembra fallida conserva su varietal) y perdés el resto del turno. Solo cuenta como turno perdido si en ese turno no plantaste ni resembraste nada antes.</li>
+      <li><b>Volver a girar.</b> Si sale un varietal que ya no tiene racimos en la reserva, girá de nuevo, hasta <b>2 giros</b> en total. En la resiembra el racimo viejo vuelve primero a la reserva, así que su propio varietal siempre sirve.</li>
+      <li><b>Turno perdido.</b> Si fallan los 2 giros no plantás nada (una resiembra fallida conserva su varietal) y perdés el resto del turno. Solo cuenta como turno perdido si en ese turno no plantaste ni resembraste nada antes.</li>
     </ul>
     <div class="box"><svg id="plantDiag" role="img" aria-label="Esquinas donde se puede plantar"></svg>
       <p class="muted" style="font-size:.8rem">Las 6 esquinas de una acequia tuya con agua son lugares para plantar.</p></div>
@@ -239,22 +240,23 @@ a{color:var(--accent)}
   <h2 id="bodega">Bodega</h2>
   <p>Una vez por partida podés usar una acción para <b>construir tu bodega</b>: poné tu ficha de bodega en una esquina libre donde podrías plantar. En ese momento <b>tus acequias tienen que estar regando 2 tintos distintos y 1 blanco</b> (Torrontés o Chardonnay): cuentan las viñas donde cobrás al menos un tercio con agua, las haya plantado quien sea, tal como están cuando construís. La bodega vale <b>12</b> y se reparte en tercios como una viña: 4 por cada tercio con agua, para el dueño de cada acequia. No tiene varietal y nunca se muda ni se resiembra.</p>
   <h2 id="end">Fin de la partida</h2>
-  <p>La partida termina con lo primero que pase de estas tres cosas:</p>
-  <ul>
-    <li><b>Se vacía la reserva:</b> alguien toma el último racimo. Se termina la ronda.</li>
-    <li><b>Meta de puntos:</b> alguien llega al puntaje meta. Se termina la ronda.</li>
-    <li><b>Turnos muertos:</b> todos los jugadores perdieron <b>2 turnos seguidos</b> porque fallaron los giros. La partida termina en ese momento.</li>
-  </ul>
-  <p><b>Normal</b> es la partida completa. <b>Flash</b> es la partida corta, para 2 o 3 jugadores: mismas reglas, con una meta más baja. La <b>reserva de racimos</b> es la cantidad de racimos de viña que ponés en la reserva común al empezar. Para controlar la meta, mirá tu marcador y restale tu deuda.</p>
+  <p>Al final de cada turno, fijate si pasó alguna de estas cosas:</p>
+  <ol>
+    <li><b>Viñas.</b> Con 2 o 3 jugadores: en la reserva quedan <b>6 racimos</b> (se plantó la viña número 14). Con 4 o 5 jugadores: la reserva queda <b>vacía</b> (se plantó la número 20). Una resiembra no cambia la cuenta (el racimo viejo vuelve y sale otro) y la bodega no cuenta. <b>Se termina la ronda.</b></li>
+    <li><b>Meta de puntos.</b> El <b>puntaje total</b> de alguien (tercios con agua + cortes + bodega − deuda) llega a la meta. Cuenta el total, no el marcador: el marcador es solo una ayuda y no resta la deuda. <b>Se termina la ronda.</b></li>
+    <li><b>Ronda muerta.</b> En toda la ronda nadie hizo nada: cada jugador pasó, falló todos sus giros o no tenía pincitos (cualquier mezcla). La ronda sigue viva si alguien colocó una acequia, plantó, resembró, construyó su bodega, usó una cara del dado (puso o sacó una compuerta, resembró o mudó una viña) o sacó sequía. La partida termina al final de esa ronda.</li>
+  </ol>
+  <p><b>Terminar la ronda</b> quiere decir seguir jugando hasta el jugador sentado justo antes del que empezó esta ronda (el que empieza cambia en cada ronda); ahí termina la partida. Si pasan varias de estas cosas, la ronda se termina una sola vez. Después se cuenta el puntaje.</p>
+  <p><b>Normal</b> es la partida completa. <b>Flash</b> es la partida corta, para 2 o 3 jugadores: mismas reglas, con una meta más baja. Siempre se empieza con los 20 racimos en la reserva.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Modo</th><th class="n">Jugadores</th><th class="n">Reserva de racimos al empezar</th><th class="n">Meta de puntos</th></tr></thead>
+    <thead><tr><th>Modo</th><th class="n">Jugadores</th><th class="n">Racimos en la reserva que terminan la partida</th><th class="n">Meta de puntos</th></tr></thead>
     <tbody>
-    <tr><td><b>Normal</b></td><td class="n">2</td><td class="n">14</td><td class="n">50</td></tr>
-    <tr><td><b>Normal</b></td><td class="n">3</td><td class="n">14</td><td class="n">50</td></tr>
-    <tr><td><b>Normal</b></td><td class="n">4</td><td class="n">20</td><td class="n">55</td></tr>
-    <tr><td><b>Normal</b></td><td class="n">5</td><td class="n">20</td><td class="n">40</td></tr>
-    <tr><td><b>Flash</b></td><td class="n">2</td><td class="n">14</td><td class="n">30</td></tr>
-    <tr><td><b>Flash</b></td><td class="n">3</td><td class="n">14</td><td class="n">35</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">2</td><td class="n">6</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">3</td><td class="n">6</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">4</td><td class="n">0</td><td class="n">55</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">5</td><td class="n">0</td><td class="n">40</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">2</td><td class="n">6</td><td class="n">30</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">3</td><td class="n">6</td><td class="n">35</td></tr>
     </tbody>
   </table></div>
   <div class="formula">Puntaje = tercios con agua + cortes + bodega − deuda</div>
@@ -377,9 +379,9 @@ const ICONS={
   drought:g=>[-10,0,10].forEach((y,i)=>el(g,"path",{d:`M -18 ${y} q 6 -6 12 0 t 12 0 ${i===1?"t 8 0":""}`,fill:"none",stroke:"currentColor","stroke-width":3.5,"stroke-linecap":"round"}))
 };
 const FACES=[
- {k:"floodgate",n:"Compuerta",cost:"Coima: 2 de deuda (Flash: 1), solo si la ponés",rule:"<b>Si querés</b>, ponés una compuerta en una boca abierta de cualquier acequia.",
+ {k:"floodgate",n:"Compuerta",cost:"Coima: tu 1.ª compuerta 1 de deuda, la 2.ª 2, desde la 3.ª 3; solo si la ponés",rule:"<b>Si querés</b>, ponés una compuerta en una boca abierta de cualquier acequia.",
   lore:"La compuerta deja entrar el agua a un canal o la corta. Quien maneja la compuerta decide quién riega: un tomero o un vecino que la cierra en el momento justo puede dejar seca una finca todo un turno. En el juego cuesta una coima: pagás para que cierren la compuerta donde le duele al rival, o donde te protege a vos."},
- {k:"release",n:"Quitar compuerta",cost:"Coima: 2 de deuda (Flash: 1), solo si la sacás",rule:"<b>Si querés</b>, sacás una compuerta de la mesa, de quien sea. Sale del juego.",
+ {k:"release",n:"Quitar compuerta",cost:"Coima: 1 de deuda, solo si la sacás",rule:"<b>Si querés</b>, sacás una compuerta de la mesa, de quien sea. Sale del juego.",
   lore:"El trato contrario: pagás para que abran una compuerta cerrada y la saquen, y el agua vuelve a correr por el canal hasta las viñas que dependen de ella."},
  {k:"resow",n:"Resiembra",cost:"Gratis",rule:"<b>Si querés</b>, primero elegís una viña plantada, tuya o de otro, y recién después girás la ruleta: el varietal que sale reemplaza al anterior, aunque sea peor. La viña queda en su lugar y con su dueño.",
   lore:"El productor que reinjerta o replanta una parcela con otra variedad. En Mendoza las viñas cambian con los gustos y los mercados: en los últimos años creció mucho el Cabernet Franc, mientras bajaban el Cabernet Sauvignon y el Syrah."},
@@ -448,7 +450,7 @@ const SHAPES=[["Recta",["E","W"]],["Curva suave",["E","NW"]],["Curva cerrada",["
   const add=(name,desc,draw)=>{const c=document.createElement("div");c.className="card";const s=el(c,"svg",{viewBox:"-40 -40 80 80",width:72,height:72,role:"img","aria-label":name});draw(s);
     c.insertAdjacentHTML("beforeend",`<b>${name}</b><small>${desc}</small>`);box.appendChild(c);};
   add("Pincitos de dueño","Del color de cada jugador: 22 cada uno, con repuestos. Uno en cada acequia y uno en cada racimo que plantás.",s=>["p1","p2","p3","p4","p5"].forEach((p,i)=>{el(s,"rect",{x:-27+i*12,y:-4,width:5,height:14,fill:v(p),stroke:v("fg"),"stroke-width":.8});el(s,"ellipse",{cx:-24.5+i*12,cy:-5,rx:5,ry:2.4,fill:v(p),stroke:v("fg"),"stroke-width":.8});}));
-  add("Racimos","Reserva compartida de 14 (20 en Normal con 4 o 5 jugadores), del color del varietal, con la sigla en un costado y un agujero arriba para el pincito.",s=>{
+  add("Racimos","Reserva compartida de 20, del color del varietal, con la sigla en un costado y un agujero arriba para el pincito.",s=>{
     [[-12,-6],[0,-6],[12,-6],[-6,5],[6,5],[0,16]].forEach(([x,y])=>el(s,"circle",{cx:x,cy:y,r:8,fill:VIOLET,stroke:v("fg"),"stroke-width":.8}));
     el(s,"rect",{x:-11,y:-4,width:22,height:13,rx:2,fill:VIOLET,stroke:v("paper"),"stroke-width":1});
     el(s,"text",{x:0,y:6.5,"text-anchor":"middle","font-size":10,"font-family":"var(--mono)",fill:"#fff","font-weight":700},"Ma");
@@ -496,10 +498,10 @@ const STEPS=[
   {who:"p1",die:"resow",text:"Resiembra, pero todavía no hay viñas. Coloca una garra junto al río: la boca oeste toma agua.",do:s=>s.canals.push({h:[1,1],o:["W","SW","SE"],p:"p1"})},
   {who:"p2",die:"season",text:"Buena temporada: coloca una recta con toma en el río y planta junto a la garra de Rojo. Sale Malbec (6): Verde 2, Rojo 2, y el tercio vacío se pierde.",
     do:s=>{s.canals.push({h:[0,2],o:["W","E"],p:"p2"});s.vines.push({id:"A",hx:[[0,2],[1,1],[1,2]],v:"Malbec",by:"p2"});}},
-  {who:"p1",die:"floodgate",text:"Compuerta: paga 2 de deuda y cierra la toma de Verde, que se seca. Coloca una curva cerrada pegada a su garra: el Malbec ahora da Rojo 4, Verde 0.",
-    do:s=>{s.debt.p1+=2;s.gates.push({h:[0,2],d:"W"});s.canals.push({h:[1,2],o:["NW","NE"],p:"p1"});}},
-  {who:"p2",die:"release",text:"Quitar compuerta: paga 2 de deuda y su acequia vuelve a tener agua. Coloca otra recta junto al río.",
-    do:s=>{s.debt.p2+=2;s.gates=[];s.canals.push({h:[0,3],o:["W","E"],p:"p2"});}},
+  {who:"p1",die:"floodgate",text:"Compuerta: es su primera, así que paga 1 de deuda y cierra la toma de Verde, que se seca. Coloca una curva cerrada pegada a su garra: el Malbec ahora da Rojo 4, Verde 0.",
+    do:s=>{s.debt.p1+=1;s.gates.push({h:[0,2],d:"W"});s.canals.push({h:[1,2],o:["NW","NE"],p:"p1"});}},
+  {who:"p2",die:"release",text:"Quitar compuerta: paga 1 de deuda y su acequia vuelve a tener agua. Coloca otra recta junto al río.",
+    do:s=>{s.debt.p2+=1;s.gates=[];s.canals.push({h:[0,3],o:["W","E"],p:"p2"});}},
   {who:"p1",die:"season",text:"Buena temporada: coloca una curva suave y planta entre 3 acequias suyas. Sale Cabernet Franc (9): los 9 son de Rojo, y Malbec + Cabernet Franc le da su primer corte.",
     do:s=>{s.canals.push({h:[2,1],o:["SW","E"],p:"p1"});s.vines.push({id:"B",hx:[[1,1],[2,1],[1,2]],v:"Cabernet Franc",by:"p1"});}},
   {who:"p2",die:"resow",text:"Resiembra sobre el Cabernet Franc de Rojo: sale Torrontés (6) y Rojo pierde 3. Planta entre sus 2 rectas y la curva de Rojo: Chardonnay, Verde 4, Rojo 2.",

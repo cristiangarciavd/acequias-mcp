@@ -356,10 +356,11 @@ class ActionsLeft:
     no plant or resow succeeded earlier in the turn. ``planted`` (#184)
     says a plant or a resow already succeeded this turn (set only under a
     vineyard supply): a later failed plant then ends the turn without
-    making it a lost turn. ``played`` (#280) says the player placed
-    something this turn (a canal, a bodega, a vineyard, or a use of the
-    die face: floodgate, release, move, resow); a lost turn may have it.
-    ``DEAD_ROUND_IDLE`` reads it.
+    making it a lost turn. ``played`` (#280) says the turn keeps the round
+    alive: the player placed a canal, planted, built a bodega, used a die
+    face (floodgate, release, move, a resow that succeeded) or rolled a
+    drought; a lost turn may have it. Set only under ``DEAD_ROUND_IDLE``,
+    which reads it.
     """
 
     actions: int
@@ -898,8 +899,8 @@ class GameState:
     ``round_grew`` (#269) says a turn of the current round ended with a
     plant or a resow that succeeded (``ActionsLeft.planted``); it goes back
     to False when the round ends. ``DEAD_ROUND_STALL`` reads it.
-    ``round_played`` (#280) says a turn of the current round was played:
-    not lost, or lost after placing something (``ActionsLeft.played``);
+    ``round_played`` (#280) says a turn of the current round kept it alive
+    (``ActionsLeft.played``);
     kept only under ``DEAD_ROUND_IDLE``, which reads it, and back to False
     when the round ends.
     """

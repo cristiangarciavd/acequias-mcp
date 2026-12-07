@@ -230,7 +230,7 @@ overnight run (#276):
     uv run python scripts/tune.py --sweep v3owner --games 1500 --workers 8 \
         --checkpoint-dir output/tuning-276/checkpoints --summary output/tuning-276/summary.md
 
-Sweep ``v31`` (#280, playtest 2: the Rules v3.1 package) plays the shipped presets against
+Sweep ``v31`` (#280, playtest 2: the Rules v3.1 package) plays Rules v3.0 (``RULES_V30``) against
 the owner's full package, Normal 2p-5p and Flash 2p-3p, score_aware, seed ``V31_SWEEP_SEED``:
 all 20 clusters (``vineyard_supply`` 1.25), the Nth-planted end with the round played out
 (``planted_round``), the target and supply-empty ends, ``max_spins`` 2, the owner's dead round
@@ -314,7 +314,7 @@ from acequias.config import (
     with_overrides,
 )
 from acequias.config import ROULETTE_SECTORS, players_text
-from acequias.config import RULES_V2, RULES_V3
+from acequias.config import RULES_V2, RULES_V30
 from acequias.config import preset as default_preset
 from acequias.model import DieFace, GameState, Mode, PieceKind, Varietal
 from acequias.sim import GameRecord, SimRules, game_seed, play_one, summarize
@@ -1074,7 +1074,7 @@ def v3_best_base(mode: Mode) -> dict[str, object]:
     (``DEFAULT_BLENDS``) with the old bodega bonus off, and the bodega building (a new spot,
     ``V3BLENDS_BUILDING_POINTS[0]`` points, ``V3BLENDS_REDS`` reds + ``V3BLENDS_WHITES[1]`` whites),
     and optional floodgate faces with bribe ``V3_BEST_BRIBE``. The presets
-    ``acequias.config.RULES_V3`` (shipped since #192) must match it (``tests/test_config_v3.py``)."""
+    ``acequias.config.RULES_V30`` (Rules v3.0, shipped from #192 to #280) must match it (``tests/test_config_v3.py``)."""
     return {
         **strip_overrides(mode, V3SPLIT_RIVER_HEXES[0], V3SPLIT_BAG_PER_PLAYER[0]),
         "varietal_points": V3_SPLIT_POINTS,
@@ -1371,7 +1371,7 @@ def v3river_label(name: str, totals: tuple[int, ...]) -> str:
 
 def v3river_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v3river``'s rows of ``mode``: ``river_rows`` for the mode's player counts (Flash 2p-3p)."""
-    counts = RULES_V3[mode].player_counts
+    counts = RULES_V30[mode].player_counts
     return tuple(
         (v3river_label(name, totals), {"river_rows": {n: totals[n - 2] for n in counts}})
         for name, totals in V3RIVER_ROWS
@@ -1380,11 +1380,11 @@ def v3river_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
 
 def v3river_sweeps() -> tuple[Sweep, ...]:
     """Sweep ``v3river`` (#218): the river strip's total length per player count, on the shipped
-    Rules v3 presets (``RULES_V3``), Normal 2p-5p and Flash 2p-3p. Run one mode and player count
+    Rules v3 presets (Rules v3.0, ``RULES_V30``), Normal 2p-5p and Flash 2p-3p. Run one mode and player count
     at a time: ``--sweep v3river --mode normal --players 5 --games 1000``."""
     return (Sweep("v3river", "Rules v3 river length per player count (#218), on the shipped presets",
                   {mode: v3river_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode},
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode},
                   V3RIVER_SWEEP_SEED),)
 V3HELD_SWEEP_SEED = 213_001
 """The run seed of sweep ``v3held``; no earlier run used it."""
@@ -1394,8 +1394,8 @@ V3HELD_LABEL = "shipped preset"
 
 def v3held_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v3held``'s row of ``mode``: the shipped preset as its base, with the shipped supply, targets and spins,
-    so the shipped preset (``acequias.config.RULES_V3``)."""
-    shipped = RULES_V3[mode]
+    so the shipped preset (``acequias.config.RULES_V30``, Rules v3.0)."""
+    shipped = RULES_V30[mode]
     return ((V3HELD_LABEL, {
         "vineyard_supply": dict(shipped.vineyard_supply),
         "score_target": dict(shipped.score_target),
@@ -1410,7 +1410,7 @@ def v3held_sweeps() -> tuple[Sweep, ...]:
     return (Sweep("v3held", "Rules v3 bodega eligibility (#213): the shipped presets, Normal 2p-5p and "
                             "Flash 2p-3p",
                   {mode: v3held_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3HELD_SWEEP_SEED),)
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode}, V3HELD_SWEEP_SEED),)
 
 
 V3DEAD_SWEEP_SEED = 269_001
@@ -1426,7 +1426,7 @@ _SHIPPED_ENDS = (EndCondition.SUPPLY_EMPTY, EndCondition.SCORE_TARGET, EndCondit
 def v3dead_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v3dead``'s rows of ``mode``: every row writes ``end_conditions`` out (so the
     ``v3end2`` summary applies); the dead-round rows replace the dead-turn end."""
-    shipped = RULES_V3[mode]
+    shipped = RULES_V30[mode]
     assert shipped.end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
     rows: list[tuple[str, dict]] = [
         ("shipped (dead turns)", {"end_conditions": _SHIPPED_ENDS}),
@@ -1447,7 +1447,7 @@ def v3dead_sweeps() -> tuple[Sweep, ...]:
     return (Sweep(V3DEAD_NAME, "Playtest 1 (#269): end rule, spins and floodgate options on the shipped "
                                "presets, Normal 2p-5p and Flash 2p-3p",
                   {mode: v3dead_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3DEAD_SWEEP_SEED),)
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode}, V3DEAD_SWEEP_SEED),)
 
 
 V3OWNER_SWEEP_SEED = 276_001
@@ -1467,7 +1467,7 @@ def v3owner_package(mode: Mode, end: EndCondition, spins: int, cap: int | None) 
     """The owner's playtest 1 package (#276) on ``mode``: full supply, the Nth-planted ``end``,
     the target, dead round (b) and finite owner pegs, with ``spins`` and floodgate ``cap``."""
     return {
-        "vineyard_supply": {n: FULL_SUPPLY for n in RULES_V3[mode].player_counts},
+        "vineyard_supply": {n: FULL_SUPPLY for n in RULES_V30[mode].player_counts},
         "end_conditions": (end, EndCondition.SCORE_TARGET, EndCondition.DEAD_ROUND_STALL),
         "owner_pegs": OWNER_PEGS, "max_spins": spins, "floodgates_per_player": cap,
     }
@@ -1475,7 +1475,7 @@ def v3owner_package(mode: Mode, end: EndCondition, spins: int, cap: int | None) 
 
 def v3owner_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v3owner``'s rows of ``mode``: the shipped rules, then the package grid."""
-    shipped = RULES_V3[mode]
+    shipped = RULES_V30[mode]
     assert shipped.end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
     rows: list[tuple[str, dict]] = [("shipped", {"end_conditions": _SHIPPED_ENDS})]
     for name, end in V3OWNER_ENDS:
@@ -1491,7 +1491,7 @@ def v3owner_sweeps() -> tuple[Sweep, ...]:
     return (Sweep(V3OWNER_NAME, "Playtest 1 rules package (#276): full supply, Nth-planted end, dead round b, "
                                 "owner pegs; spins x floodgate cap; Normal 2p-5p and Flash 2p-3p",
                   {mode: v3owner_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V3OWNER_SWEEP_SEED),)
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode}, V3OWNER_SWEEP_SEED),)
 
 
 V31_SWEEP_SEED = 280_001
@@ -1507,14 +1507,14 @@ supply."""
 def v31_package(mode: Mode) -> dict:
     """The owner's Rules v3.1 package (#280, items 1-5) on ``mode``."""
     return {
-        "vineyard_supply": {n: FULL_SUPPLY for n in RULES_V3[mode].player_counts},
+        "vineyard_supply": {n: FULL_SUPPLY for n in RULES_V30[mode].player_counts},
         "end_conditions": V31_ENDS, "max_spins": 2, "owner_pegs": OWNER_PEGS, "floodgate_escalating": True,
     }
 
 
 def v31_candidates(mode: Mode) -> tuple[tuple[str, dict], ...]:
     """Sweep ``v31``'s rows of ``mode``: the shipped rules, then the package."""
-    assert RULES_V3[mode].end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
+    assert RULES_V30[mode].end_conditions == _SHIPPED_ENDS, "edit _SHIPPED_ENDS to the shipped end"
     return (("shipped", {"end_conditions": _SHIPPED_ENDS}), ("package", v31_package(mode)))
 
 
@@ -1523,7 +1523,7 @@ def v31_sweeps() -> tuple[Sweep, ...]:
     return (Sweep(V31_NAME, "Playtest 2 (#280): the Rules v3.1 package (full supply, Nth-planted end, 2 spins, "
                             "owner's dead round, 22 pegs, escalating floodgate bribe) vs the shipped rules",
                   {mode: v31_candidates(mode) for mode in Mode}, ("score_aware",),
-                  {mode: diff_from(V1_PRESET[mode], RULES_V3[mode]) for mode in Mode}, V31_SWEEP_SEED),)
+                  {mode: diff_from(V1_PRESET[mode], RULES_V30[mode]) for mode in Mode}, V31_SWEEP_SEED),)
 
 
 V1_SWEEPS = SWEEPS

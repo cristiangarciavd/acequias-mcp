@@ -5,7 +5,7 @@ No real sweep: a few 2-game Flash jobs run in process.
 
 from __future__ import annotations
 
-from acequias.config import RULES_V3, EndCondition
+from acequias.config import RULES_V30 as RULES_V3, EndCondition
 from acequias.model import Mode
 from acequias.sim import _preset
 from test_split_scoring import _tune

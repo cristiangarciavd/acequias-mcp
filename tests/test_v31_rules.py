@@ -5,12 +5,12 @@ import dataclasses
 import pytest
 
 from acequias.config import (
-    AT_ONCE_ENDS, FLASH, FLOODGATE_COST_CAP, NORMAL, NORMAL_V2, EndCondition, with_overrides,
+    AT_ONCE_ENDS, FLASH, FLOODGATE_COST_CAP, NORMAL, NORMAL_V2, RULES_V30, EndCondition, with_overrides,
 )
 from acequias.game import act, game_over
 from acequias.model import ActionsLeft, DieFace, Direction, Mode, PieceKind, Player
 from acequias.sim import SimRules, _preset_values, play_one
-from acequias.turn import PlaceCanal, PlaceFloodgate, Plant, Pass, Release, RollActionDie, apply
+from acequias.turn import DeclineFace, PlaceCanal, PlaceFloodgate, Plant, Pass, Release, RollActionDie, apply
 from server.schemas import overrides_from_json
 from test_end_supply import ALL_PIECES, M, S, filled, without
 from test_end_supply import state as supply_state
@@ -23,12 +23,14 @@ ESCALATING = with_overrides(V3, bribe_optional=True, action_die_cost=2, floodgat
 # --- Flags and defaults -------------------------------------------------------------
 
 
-def test_the_flags_are_off_in_the_shipped_presets():
+def test_rules_v31_ships_the_flags_and_v30_has_neither():
     for p in (NORMAL, FLASH):
+        assert p.floodgate_escalating and IDLE in p.triggers
+    for p in RULES_V30.values():
         assert not p.floodgate_escalating and IDLE not in p.triggers
     assert IDLE in AT_ONCE_ENDS and FLOODGATE_COST_CAP == 3
-    assert "floodgate_escalating" not in _preset_values(NORMAL)
-    assert _preset_values(with_overrides(NORMAL, floodgate_escalating=True))["floodgate_escalating"] is True
+    assert "floodgate_escalating" not in _preset_values(RULES_V30[Mode.NORMAL])
+    assert _preset_values(NORMAL)["floodgate_escalating"] is True
 
 
 def test_the_flags_are_checked_and_read_from_json():
@@ -135,10 +137,35 @@ def test_a_canal_before_the_failed_spin_is_play():
     assert end.end_triggered is None and end.round == 2
 
 
-def test_a_pass_is_play():
-    s = act(supply_state(ONE_M, preset=idle()), "p1", RollActionDie(), Rigged(DieFace.GOOD_SEASON))
-    s = act(s, "p1", Pass(), Rigged())
+def _passed(s, player):
+    s = act(s, player, RollActionDie(), Rigged(DieFace.GOOD_SEASON))
+    return act(s, player, Pass(), Rigged())
+
+
+def test_a_round_where_everyone_passed_ends_the_game():
+    s = _passed(supply_state(ONE_M, preset=idle()), "p1")
+    assert not s.round_played and s.end_triggered is None
+    end = _passed(s, "p2")
+    assert end.end_trigger is IDLE and game_over(end) and end.round == 1
+
+
+def test_a_round_of_passes_and_failed_spins_ends_the_game():
+    s = _passed(supply_state(ONE_M, preset=idle()), "p1")
     end = _failed_plant(s, "p2", NORTH_OF_B)
+    assert end.end_trigger is IDLE and game_over(end)
+
+
+def test_a_declined_face_is_not_play():
+    s = act(supply_state(ONE_M, preset=idle(bribe_optional=True)), "p1", RollActionDie(), Rigged(DieFace.FLOODGATE))
+    s = act(act(s, "p1", DeclineFace(), Rigged()), "p1", Pass(), Rigged())
+    assert s.current_player == "p2" and not s.round_played
+
+
+def test_a_used_face_keeps_the_round_alive():
+    s = act(supply_state(ONE_M, preset=idle(bribe_optional=True)), "p1", RollActionDie(), Rigged(DieFace.FLOODGATE))
+    s = act(act(s, "p1", PlaceFloodgate(C, Direction.E), Rigged()), "p1", Pass(), Rigged())
+    assert s.round_played
+    end = _passed(s, "p2")
     assert end.end_triggered is None and end.round == 2
 
 
@@ -151,9 +178,9 @@ def test_a_round_of_pegless_turns_ends_the_game():
 
 
 def test_an_empty_peg_pile_loses_the_turn_and_the_game_goes_on():
-    """14 pegs: p2 (canal B and 13 vineyards) has none left, p1 (canals A and C) has 12."""
+    """14 pegs: p2 (canal B and 13 vineyards) has none left; p1 (canals A and C) places a canal."""
     s = act(supply_state(ONE_M, preset=idle(owner_pegs=14)), "p1", RollActionDie(), Rigged(DieFace.GOOD_SEASON))
-    s = act(s, "p1", Pass(), Rigged())
+    s = act(act(s, "p1", PlaceCanal(PieceKind.STRAIGHT, D, 0), Rigged()), "p1", Pass(), Rigged())
     end = act(s, "p2", RollActionDie(), Rigged(DieFace.GOOD_SEASON))
     assert end.player("p2").pegless_turns == 1 and end.player("p2").lost_turns == 1
     assert end.end_triggered is None and not game_over(end) and end.round == 2

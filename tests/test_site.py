@@ -72,12 +72,16 @@ def test_language_picker_links_both_rulebooks():
     assert (SITE / ".nojekyll").is_file()
 
 
+END_ROWS = (("Normal", 2, 6, 50), ("Normal", 3, 6, 50), ("Normal", 4, 0, 55), ("Normal", 5, 0, 40),
+            ("Flash", 2, 6, 30), ("Flash", 3, 6, 35))
+"""Rules v3.1 (#280): mode, players, clusters left in the supply that end the game, target."""
+
+
 @pytest.mark.parametrize("name", PAGES)
 def test_rulebook_matches_rules_v3_numbers(name):
     html = _page(name)
-    # Supply and score targets per mode and player count (_docs/rules-v3.md).
-    for mode, n, supply, target in (("Normal", 2, 14, 50), ("Normal", 3, 14, 50), ("Normal", 4, 20, 55),
-                                    ("Normal", 5, 20, 40), ("Flash", 2, 14, 30), ("Flash", 3, 14, 35)):
+    # Clusters left in the supply that end the game, and score targets (_docs/rules-v3.md, Rules v3.1).
+    for mode, n, supply, target in END_ROWS:
         assert (f'<b>{mode}</b></td><td class="n">{n}</td><td class="n">{supply}</td>'
                 f'<td class="n">{target}</td>') in html
 
@@ -195,7 +199,7 @@ def test_merlot_is_rare_and_bonarda_common():
 
 
 def test_end_has_one_mode_table_and_no_round_cap():
-    rows = ("Normal", 2, 14, 50), ("Normal", 3, 14, 50), ("Normal", 4, 20, 55),         ("Normal", 5, 20, 40), ("Flash", 2, 14, 30), ("Flash", 3, 14, 35)
+    rows = END_ROWS
     for name in ("reglas", "rules"):
         html = _page(name)
         end = html[html.index('id="end"'):html.index('id="example"')]
@@ -229,3 +233,15 @@ def test_rulebook_opens_with_its_full_page_cover(name):
     assert '<img src="cover.svg"' in html[front : html.index("</section>", front)]
     assert '@page front{background:url("cover.svg")' in html
     assert ".front{page:front;break-after:page" in html
+
+
+def test_rules_v31_texts_in_both_rulebooks():
+    """#280: 2 spins, no pegs, the escalating bribe with the floodgate-pile aid, the dead round."""
+    for name, words in (("reglas", ("<b>2 giros</b>", "Sin pincitos.", "pila de compuertas aparte",
+                                    "Ronda muerta.", "Terminar la ronda", "sacó sequía")),
+                        ("rules", ("<b>2 spins</b>", "No pegs.", "separate floodgate pile",
+                                   "Dead round.", "Finish the round", "rolled a drought"))):
+        html = _page(name)
+        for word in words:
+            assert word in html, (name, word)
+        assert "3 giros" not in html and "3 spins" not in html

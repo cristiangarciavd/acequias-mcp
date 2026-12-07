@@ -155,9 +155,9 @@ a{color:var(--accent)}
   <ol>
     <li><b>River.</b> Build the river strip from the base segment and one more segment for each player after the second. All water comes from the river.</li>
     <li><b>Bag.</b> Put 16 canals per player in the bag, at most 64, and shuffle them. The bag holds no floodgates.</li>
-    <li><b>Cluster supply.</b> Build the shared supply: 2 clusters of each varietal with two sectors on the roulette and 1 Merlot and 1 Cabernet Franc (14 in all). In Normal with 4 or 5 players use 3 of each, and 1 Merlot and 1 Cabernet Franc (20 in all).</li>
+    <li><b>Cluster supply.</b> Build the shared supply with all 20 clusters: 3 of each varietal with two sectors on the roulette, 1 Merlot and 1 Cabernet Franc. Always all 20, whatever the player count.</li>
     <li><b>Market.</b> Draw 4 pieces and lay them face up next to the river: this is the market.</li>
-    <li><b>Players.</b> Each player takes their owner pegs and their bodega token. The floodgates, the debt tokens, the roulette and the die go in the middle.</li>
+    <li><b>Players.</b> Each player takes their <b>22 owner pegs</b> and their bodega token. The floodgates, the debt tokens, the roulette and the die go in the middle.</li>
     <li><b>Score tracker.</b> Each player takes their score tracker and puts both sliders (tens and units) on <b>0</b>.</li>
     <li><b>Start player.</b> Choose who starts. Each round the next player starts, like the <i>turnos de riego</i> (watering turns) of Mendoza's <i>acequias</i>.</li>
   </ol>
@@ -166,7 +166,7 @@ a{color:var(--accent)}
   <div class="box">
     <h3>1 · Roll the die and do what it shows</h3>
     <div style="display:grid;gap:.7rem" id="faces"></div>
-    <p class="muted" style="font-size:.82rem">The floodgate bribe costs 2 debt in Normal and 1 in Flash. You pay it only if you place or remove the floodgate: if you do not use it, it costs nothing.</p>
+    <p class="muted" style="font-size:.82rem"><b>Floodgate bribe</b> (Normal and Flash): your 1st floodgate costs 1 debt, your 2nd costs 2, and from your 3rd on each costs 3. Removing a floodgate always costs 1. You pay only if you place or remove the floodgate: if you do not use it, it costs nothing. <b>Memory aid:</b> keep the debt tokens you paid for placing floodgates in a separate floodgate pile; its total tells how many you placed (1 = one, 3 = two, 6 = three, then 3 more for each).</p>
   </div>
   <div class="box">
     <h3>2 · Take your action</h3>
@@ -177,6 +177,7 @@ a{color:var(--accent)}
       <li><b>Build your bodega</b> (see "Bodega"). Once per game.</li>
       <li><b>Pass.</b> Always allowed.</li>
     </ul>
+    <p><b>No pegs.</b> Each canal and each vineyard you place takes one of your 22 owner pegs. With no pegs left you cannot place a canal or plant. If you start your turn with no pegs, you still roll the die, do nothing (whatever it shows) and lose the turn.</p>
   </div>
 </section>
 
@@ -201,8 +202,8 @@ a{color:var(--accent)}
       <li>You may plant on a free corner that touches <b>one of your canals with water</b>. The corner touches the canal if the canal is on one of its 3 hexes, whichever way the openings point.</li>
       <li>The other two hexes may be anything: rivals' canals, the river or empty table.</li>
       <li>Spin the roulette: take a cluster of that varietal from the supply and put it there with your peg on top. The vineyard is yours. Once the supply is empty, no one can plant.</li>
-      <li><b>Respins.</b> If the roulette lands on a varietal with no clusters left in the supply, spin again, up to <b>3 spins</b> in all. On a resow the old cluster goes back to the supply first, so its own varietal always works.</li>
-      <li><b>Lost turn.</b> If all 3 spins fail you plant nothing (a failed resow keeps its varietal) and you lose the rest of your turn. It counts as a lost turn only if you did not plant or resow anything earlier that turn.</li>
+      <li><b>Respins.</b> If the roulette lands on a varietal with no clusters left in the supply, spin again, up to <b>2 spins</b> in all. On a resow the old cluster goes back to the supply first, so its own varietal always works.</li>
+      <li><b>Lost turn.</b> If both spins fail you plant nothing (a failed resow keeps its varietal) and you lose the rest of your turn. It counts as a lost turn only if you did not plant or resow anything earlier that turn.</li>
     </ul>
     <div class="box"><svg id="plantDiag" role="img" aria-label="Corners where you can plant"></svg>
       <p class="muted" style="font-size:.8rem">The 6 corners of one of your canals with water are places to plant.</p></div>
@@ -239,22 +240,23 @@ a{color:var(--accent)}
   <h2 id="bodega">Bodega</h2>
   <p>Once per game you may use an action to <b>build your bodega</b>: put your bodega token on a free corner where you could plant. At that moment <b>your canals must be watering 2 different reds and 1 white</b> (Torrontés or Chardonnay): count the vineyards where you own at least one watered third, whoever planted them, as they are when you build. The bodega is worth <b>12</b> and is split in thirds like a vineyard: 4 for each watered third, for the owner of each canal. It has no varietal and is never moved or resown.</p>
   <h2 id="end">End of the game</h2>
-  <p>The game ends with the first of these three things to happen:</p>
-  <ul>
-    <li><b>Supply empty:</b> someone takes the last cluster. The round is played out.</li>
-    <li><b>Score target:</b> someone reaches the target score. The round is played out.</li>
-    <li><b>Dead turns:</b> every player has lost <b>2 turns in a row</b> because their spins failed. The game ends at once.</li>
-  </ul>
-  <p><b>Normal</b> is the full game. <b>Flash</b> is the short game, for 2 or 3 players: same rules, lower target. The <b>clusters in the supply</b> are the vineyard clusters you put in the shared supply at setup. To check the target, read your tracker and subtract your debt.</p>
+  <p>At the end of every turn, check whether one of these has happened:</p>
+  <ol>
+    <li><b>Vineyards.</b> With 2 or 3 players: the supply is down to <b>6 clusters</b> (the 14th vineyard was planted). With 4 or 5 players: the supply is <b>empty</b> (the 20th was planted). A resow does not change the count (the old cluster goes back and another comes out) and the bodega does not count. <b>Finish the round.</b></li>
+    <li><b>Score target.</b> A player's <b>total score</b> (watered thirds + cortes + bodega − debt) reaches the target. The total counts, not the tracker: the tracker is only a player aid and does not subtract debt. <b>Finish the round.</b></li>
+    <li><b>Dead round.</b> Nobody did anything in the whole round: each player passed, failed all their spins, or had no pegs (any mix). The round stays alive if anyone placed a canal, planted, resowed, built their bodega, used a die face (placed or removed a floodgate, resowed or moved a vineyard) or rolled a drought. The game ends at the end of that round.</li>
+  </ol>
+  <p><b>Finish the round</b> means play goes on up to the player seated just before the one who started this round (the start player changes every round); then the game ends. If several of these happen, the round is finished only once. Then score.</p>
+  <p><b>Normal</b> is the full game. <b>Flash</b> is the short game, for 2 or 3 players: same rules, lower target. Every game starts with all 20 clusters in the supply.</p>
   <div class="scroll"><table>
-    <thead><tr><th>Mode</th><th class="n">Players</th><th class="n">Clusters in the supply at setup</th><th class="n">Target score</th></tr></thead>
+    <thead><tr><th>Mode</th><th class="n">Players</th><th class="n">Clusters left in the supply that end the game</th><th class="n">Target score</th></tr></thead>
     <tbody>
-    <tr><td><b>Normal</b></td><td class="n">2</td><td class="n">14</td><td class="n">50</td></tr>
-    <tr><td><b>Normal</b></td><td class="n">3</td><td class="n">14</td><td class="n">50</td></tr>
-    <tr><td><b>Normal</b></td><td class="n">4</td><td class="n">20</td><td class="n">55</td></tr>
-    <tr><td><b>Normal</b></td><td class="n">5</td><td class="n">20</td><td class="n">40</td></tr>
-    <tr><td><b>Flash</b></td><td class="n">2</td><td class="n">14</td><td class="n">30</td></tr>
-    <tr><td><b>Flash</b></td><td class="n">3</td><td class="n">14</td><td class="n">35</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">2</td><td class="n">6</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">3</td><td class="n">6</td><td class="n">50</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">4</td><td class="n">0</td><td class="n">55</td></tr>
+    <tr><td><b>Normal</b></td><td class="n">5</td><td class="n">0</td><td class="n">40</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">2</td><td class="n">6</td><td class="n">30</td></tr>
+    <tr><td><b>Flash</b></td><td class="n">3</td><td class="n">6</td><td class="n">35</td></tr>
     </tbody>
   </table></div>
   <div class="formula">Score = watered thirds + cortes + bodega − debt</div>
@@ -377,9 +379,9 @@ const ICONS={
   drought:g=>[-10,0,10].forEach((y,i)=>el(g,"path",{d:`M -18 ${y} q 6 -6 12 0 t 12 0 ${i===1?"t 8 0":""}`,fill:"none",stroke:"currentColor","stroke-width":3.5,"stroke-linecap":"round"}))
 };
 const FACES=[
- {k:"floodgate",n:"Floodgate",cost:"Bribe: 2 debt (Flash: 1), only if you place it",rule:"<b>If you want</b>, you place a floodgate on an open canal opening, anyone's.",
+ {k:"floodgate",n:"Floodgate",cost:"Bribe: your 1st floodgate 1 debt, your 2nd 2, from your 3rd on 3; only if you place it",rule:"<b>If you want</b>, you place a floodgate on an open canal opening, anyone's.",
   lore:"A floodgate lets water into a canal or cuts it off. Whoever works the floodgate decides who gets water: a tomero or a neighbour who closes it at the right moment can leave a farm dry for a whole turn. In the game it costs a bribe: you pay to have the floodgate closed where it hurts a rival, or where it protects you."},
- {k:"release",n:"Release",cost:"Bribe: 2 debt (Flash: 1), only if you remove it",rule:"<b>If you want</b>, you remove a floodgate from the table, anyone's. It leaves the game.",
+ {k:"release",n:"Release",cost:"Bribe: 1 debt, only if you remove it",rule:"<b>If you want</b>, you remove a floodgate from the table, anyone's. It leaves the game.",
   lore:"The opposite deal: you pay to have a closed floodgate opened and taken away, and the water runs down the canal again to the vineyards that depend on it."},
  {k:"resow",n:"Resow",cost:"Free",rule:"<b>If you want</b>, you first choose a planted vineyard, yours or someone else's, and only then spin the roulette: the varietal that comes up replaces the old one, even if it is worse. The vineyard stays in place and keeps its owner.",
   lore:"The grower who regrafts or replants a plot with another variety. In Mendoza vineyards change with tastes and markets: in recent years Cabernet Franc has grown a lot, while Cabernet Sauvignon and Syrah have fallen."},
@@ -448,7 +450,7 @@ const SHAPES=[["Straight",["E","W"]],["Gentle curve",["E","NW"]],["Sharp curve",
   const add=(name,desc,draw)=>{const c=document.createElement("div");c.className="card";const s=el(c,"svg",{viewBox:"-40 -40 80 80",width:72,height:72,role:"img","aria-label":name});draw(s);
     c.insertAdjacentHTML("beforeend",`<b>${name}</b><small>${desc}</small>`);box.appendChild(c);};
   add("Owner pegs","In each player's color: 22 each, spares included. One on each canal and one on each cluster you plant.",s=>["p1","p2","p3","p4","p5"].forEach((p,i)=>{el(s,"rect",{x:-27+i*12,y:-4,width:5,height:14,fill:v(p),stroke:v("fg"),"stroke-width":.8});el(s,"ellipse",{cx:-24.5+i*12,cy:-5,rx:5,ry:2.4,fill:v(p),stroke:v("fg"),"stroke-width":.8});}));
-  add("Clusters","Shared supply of 14 (20 in Normal with 4 or 5 players), in the varietal's color, with the abbreviation on one side and a hole on top for the peg.",s=>{
+  add("Clusters","Shared supply of 20, in the varietal's color, with the abbreviation on one side and a hole on top for the peg.",s=>{
     [[-12,-6],[0,-6],[12,-6],[-6,5],[6,5],[0,16]].forEach(([x,y])=>el(s,"circle",{cx:x,cy:y,r:8,fill:VIOLET,stroke:v("fg"),"stroke-width":.8}));
     el(s,"rect",{x:-11,y:-4,width:22,height:13,rx:2,fill:VIOLET,stroke:v("paper"),"stroke-width":1});
     el(s,"text",{x:0,y:6.5,"text-anchor":"middle","font-size":10,"font-family":"var(--mono)",fill:"#fff","font-weight":700},"Ma");
@@ -496,10 +498,10 @@ const STEPS=[
   {who:"p1",die:"resow",text:"Resow, but there are no vineyards yet. Places a claw next to the river: the west opening takes water.",do:s=>s.canals.push({h:[1,1],o:["W","SW","SE"],p:"p1"})},
   {who:"p2",die:"season",text:"Good season: places a straight with its intake on the river and plants next to Red's claw. Malbec comes up (6): Green 2, Red 2, and the empty third is lost.",
     do:s=>{s.canals.push({h:[0,2],o:["W","E"],p:"p2"});s.vines.push({id:"A",hx:[[0,2],[1,1],[1,2]],v:"Malbec",by:"p2"});}},
-  {who:"p1",die:"floodgate",text:"Floodgate: pays 2 debt and closes Green's intake, which dries up. Places a sharp curve against its claw: the Malbec now gives Red 4, Green 0.",
-    do:s=>{s.debt.p1+=2;s.gates.push({h:[0,2],d:"W"});s.canals.push({h:[1,2],o:["NW","NE"],p:"p1"});}},
-  {who:"p2",die:"release",text:"Release: pays 2 debt and its canal has water again. Places another straight next to the river.",
-    do:s=>{s.debt.p2+=2;s.gates=[];s.canals.push({h:[0,3],o:["W","E"],p:"p2"});}},
+  {who:"p1",die:"floodgate",text:"Floodgate: it is Red's first, so it pays 1 debt and closes Green's intake, which dries up. Places a sharp curve against its claw: the Malbec now gives Red 4, Green 0.",
+    do:s=>{s.debt.p1+=1;s.gates.push({h:[0,2],d:"W"});s.canals.push({h:[1,2],o:["NW","NE"],p:"p1"});}},
+  {who:"p2",die:"release",text:"Release: pays 1 debt and its canal has water again. Places another straight next to the river.",
+    do:s=>{s.debt.p2+=1;s.gates=[];s.canals.push({h:[0,3],o:["W","E"],p:"p2"});}},
   {who:"p1",die:"season",text:"Good season: places a gentle curve and plants between 3 of its canals. Cabernet Franc comes up (9): all 9 go to Red, and Malbec + Cabernet Franc gives it its first corte.",
     do:s=>{s.canals.push({h:[2,1],o:["SW","E"],p:"p1"});s.vines.push({id:"B",hx:[[1,1],[2,1],[1,2]],v:"Cabernet Franc",by:"p1"});}},
   {who:"p2",die:"resow",text:"Resow on Red's Cabernet Franc: Torrontés comes up (6) and Red loses 3. Plants between its 2 straights and Red's curve: Chardonnay, Green 4, Red 2.",

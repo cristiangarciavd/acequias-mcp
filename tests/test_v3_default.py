@@ -17,6 +17,7 @@ from acequias.config import (
     NORMAL_V3,
     RULES_V2,
     BoardShape,
+    EndCondition,
     PlantingRules,
     preset,
     with_overrides,
@@ -34,6 +35,7 @@ V2_DEFAULTS_JSON = {
     "planting": "hexes", "board_shape": "field", "bag_size": {}, "blends": [], "varietal_bodega": True,
     "bodega_building": False, "bodega_min_whites": 2, "bribe_optional": False, "end_conditions": [],
     "vineyard_supply": {}, "score_target": {}, "max_spins": 1,
+    "owner_pegs": None, "floodgate_escalating": False,  # Rules v3.1 (#280)
 }
 """The Rules v2 values a ``simulate_game`` preset leaves out (they are the engine defaults)."""
 
@@ -67,7 +69,7 @@ def test_new_game_and_simulate_game_play_the_river_strip_with_vertex_planting(mo
     assert generate_board(players, 1, mode).strip is not None
     record = play_one(SimRules(mode, players, ("score_aware",) * players), 192)
     assert record.start.board.strip is not None and record.final.board.planted
-    assert record.final.end_trigger in preset(mode).end_conditions
+    assert record.final.end_trigger in (*preset(mode).end_conditions, EndCondition.ROUNDS)  # or the round cap
     result = simulate_game(SimRules(mode, players, ("score_aware",) * players), 2, 192).to_json()
     assert result["preset"]["planting"] == "vertices" and result["preset"]["board_shape"] == "river_strip"
     assert result["actions_per_game"]["plant"] > 0
@@ -143,4 +145,5 @@ async def test_simulate_game_default_echoes_rules_v3():
     assert not result.is_error, result.content
     values = result.structured_content["preset"]
     assert values["planting"] == "vertices" and values["board_shape"] == "river_strip"
-    assert values["end_conditions"] == ["supply_empty", "score_target", "dead_turns"]
+    assert values["end_conditions"] == ["planted_round", "score_target", "supply_empty", "dead_round_idle"]
+    assert values["max_spins"] == 2 and values["owner_pegs"] == 22 and values["floodgate_escalating"] is True

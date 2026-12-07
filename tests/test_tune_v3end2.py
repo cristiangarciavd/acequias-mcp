@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from acequias.config import RULES_V3, EndCondition
+from acequias.config import RULES_V3, RULES_V30, EndCondition
 from acequias.model import Mode
 from acequias.sim import _preset
 from test_split_scoring import _tune
@@ -168,4 +168,4 @@ def test_v3held_rows_are_the_shipped_presets():
     assert len(jobs) == 4 + 2
     for job in jobs:
         assert job.label == tune.V3HELD_LABEL
-        assert _preset(tune.rules_of(job)) == RULES_V3[job.mode]
+        assert _preset(tune.rules_of(job)) == RULES_V30[job.mode]  # Rules v3.0 (#280)

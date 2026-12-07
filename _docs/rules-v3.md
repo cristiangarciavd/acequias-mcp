@@ -41,12 +41,12 @@ the most points when the game ends.
 | --- | --- |
 | River strip | A short chain of river hexes along the west side of the table. The rest of the table is open: no stones, no printed vineyards |
 | Canal pieces (neutral) | Six shapes: straight, gentle curve, sharp curve, symmetric Y, T branch, claw. The bag mix is about 44% straight, 22% gentle curve, 17% sharp curve, 6% Y, 6% T, 5% claw. A set holds 64 |
-| Owner tokens | One on each canal you place, in your color. A set holds 22 per player, spares included |
+| Owner tokens | Owner pegs in your color: one on each canal you place and one on each vineyard you plant. Each player plays with **22**; a set holds 22 per player, spares included (see [Take your action](#2-take-your-action)) |
 | Vineyards | Grape clusters colored by varietal family (violet, red or fluorescent green, with the varietal's initials), taken from the shared vineyard supply and planted on hex corners, with your owner peg on top (see [Planting](#planting)) |
 | Floodgates | Small gates that close one opening of a canal; they come only from the action die. A set holds 14, spares included |
 | Action die | Six faces: Floodgate, Release, Resow, Move, Good season, Drought (see [The action die](#1-roll-the-action-die-mandatory) and [`action-die.md`](action-die.md)) |
 | Roulette | 14 equal sectors that pick a planted vineyard's varietal (see [Varietals](#varietals-and-points)) |
-| Vineyard supply | Shared vineyard pieces per varietal: 2 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (14 in all), or 3 and 1 (20 in all) in Normal with 4 or 5 players |
+| Vineyard supply | Shared vineyard pieces per varietal: 3 of each varietal with two roulette sectors and 1 of Merlot and Cabernet Franc (20 in all), at every player count |
 | Bodega tokens | One per player (see [Bodega building](#bodega-building)) |
 | Score tracker | One per player, in the player's color: a tens slider (0 to 6) and a units slider (0 to 9) that count positive points, 0 to 60 (5 in all; see [Score tracker](#score-tracker)) |
 | Debt tokens | Track what each player paid for bribes: 15 of value 1, 10 of 2, 6 of 5 and 4 of 10 (105 in all), sized by value: 10, 12, 14 and 16 mm across. Make change freely (for example five 1s for a 5) |
@@ -65,10 +65,10 @@ There is no season die and no vineyard tiles under Rules v3.
    a shorter strip is its middle part. All water comes from the river.
 2. **Bag.** Fill the bag with **16 canal pieces per player**, at most 64 (so 5
    players use 64, the whole set), split by the bag mix above, and shuffle it. The bag holds no floodgates.
-3. **Vineyard supply.** Build the shared supply (see [Components](#components)): 14
-   vineyard pieces, or 20 in Normal with 4 or 5 players.
+3. **Vineyard supply.** Build the shared supply (see [Components](#components)): all 20
+   vineyard pieces, whatever the player count.
 4. **Market.** Draw 4 pieces and lay them face up: the market.
-5. **Players.** Each player takes their owner tokens and their bodega token. The
+5. **Players.** Each player takes their **22 owner pegs** and their bodega token. The
    floodgates, the debt tokens, the roulette and the die go in the middle.
 6. **Score tracker.** Each player takes their score tracker and puts both sliders (tens
    and units) on **0**.
@@ -86,15 +86,19 @@ Every turn starts with a roll. Resolve the face first:
 
 | Face | Cost | Effect |
 | --- | --- | --- |
-| **Floodgate** | Bribe: **2 debt in Normal, 1 in Flash** | You **may** place a floodgate on an open canal opening, anyone's |
-| **Release** | Bribe: **2 debt in Normal, 1 in Flash** | You **may** remove one floodgate from the board, anyone's. It leaves the game |
+| **Floodgate** | Bribe: your **1st** floodgate **1 debt**, your **2nd 2**, from your **3rd** on **3** | You **may** place a floodgate on an open canal opening, anyone's |
+| **Release** | Bribe: **1 debt** | You **may** remove one floodgate from the board, anyone's. It leaves the game |
 | **Resow** | Free | You **may** spin the roulette again for any planted vineyard, yours or a rival's: first choose the vineyard, then spin. The new result stands, even if it is worse. It stays where it is and keeps its owner |
 | **Move** | Free | You **may** move one of **your** vineyards to another corner where you could plant a new one. It keeps its varietal |
 | **Good season** | Free | This turn you take **2 actions**: plant + plant, or canal + plant (in either order). Never 2 canals |
 | **Drought** | Free | You lose your action this turn |
 
-You pay the bribe only when you place or remove a floodgate; if you decline the face,
-or it has no use, it costs nothing.
+The bribe is the same in Normal and Flash. You pay it only when you place or remove a
+floodgate; if you decline the face, or it has no use, it costs nothing. Placing costs
+more each time (1, 2, 3, 3, ...: your Nth floodgate costs the smaller of N and 3);
+removing one always costs 1. **Memory aid:** keep the debt tokens you paid for placing
+floodgates in a separate floodgate pile; its total tells how many you placed (1 = one,
+3 = two, 6 = three, then 3 more for each).
 
 ### 2. Take your action
 
@@ -108,6 +112,10 @@ Unless you rolled a Drought, take **one** action (two after a Good season):
 - **Plant a vineyard** (see [Planting](#planting)).
 - **Build a bodega** (see [Bodega building](#bodega-building)).
 - **Pass.** Always allowed.
+
+**No pegs.** Each canal and each vineyard you place takes one of your 22 owner pegs.
+With no pegs left you cannot place a canal or plant. If you start your turn with no
+pegs, you still roll the die, do nothing (whatever it shows) and lose the turn.
 
 ## Water
 
@@ -134,7 +142,7 @@ hexes.
 - Spin the roulette: that varietal is planted there, and you take its piece from the
   shared supply. The vineyard is yours. You cannot plant once the supply is empty.
 - **Respins:** if the roulette lands on a varietal with no piece left, spin again, up
-  to **3 spins** in all. A Resow spins the same way; the resown vineyard's own piece
+  to **2 spins** in all. A Resow spins the same way; the resown vineyard's own piece
   goes back to the supply first, so its own varietal always works.
 - **Lost turn:** if every spin fails, nothing is planted (a failed resow keeps its
   varietal) and the rest of your turn is lost. It is a lost turn only if nothing was
@@ -203,25 +211,35 @@ The highest total wins even when it is negative: **-3 beats -8**.
 
 ## End of the game
 
-The game ends when the first of three triggers fires:
+At the end of every turn, check whether one of these has happened:
 
-- **Supply empty:** the last vineyard piece is taken from the shared supply. The
-  round is played out.
-- **Score target:** a player's total reaches the target score. The round is played
-  out.
-- **Dead turns:** every player has lost **2 turns in a row** (a lost turn is one where
-  every spin failed and nothing was planted). The game ends at once.
+1. **Vineyards.** With 2 or 3 players: the supply is down to **6 clusters** (the 14th
+   vineyard was planted). With 4 or 5 players: the supply is **empty** (the 20th was
+   planted). A resow does not change the count (the old cluster goes back and another
+   comes out) and the bodega does not count. **Finish the round.**
+2. **Score target.** A player's **total score** (watered thirds + cortes + bodega -
+   debt) reaches the target. The total counts, not the tracker: the tracker is only a
+   player aid and does not subtract debt. **Finish the round.**
+3. **Dead round.** Nobody did anything in the whole round: each player passed, failed
+   all their spins, or had no pegs (any mix). The round stays alive if anyone placed a
+   canal, planted, resowed, built their bodega, used a die face (placed or removed a
+   floodgate, resowed or moved a vineyard) or rolled a drought. The game ends at the
+   end of that round.
 
-**Normal** is the full game. **Flash** is the short game for 2 or 3 players: same rules, lower score target. The supply is how many vineyard clusters go into the shared supply at setup. Read your score tracker and subtract your debt to check the target.
+**Finish the round** means play goes on up to the player seated just before the one
+who started this round (the start player changes every round); then the game ends. If
+several of these happen, the round is finished only once. Then score.
 
-| Mode | Players | Clusters in the supply at setup | Target score |
+**Normal** is the full game. **Flash** is the short game for 2 or 3 players: same rules, lower score target. Every game starts with all 20 clusters in the supply.
+
+| Mode | Players | Clusters left in the supply that end the game | Target score |
 | --- | --- | --- | --- |
-| **Normal** | 2 | 14 | 50 |
-| **Normal** | 3 | 14 | 50 |
-| **Normal** | 4 | 20 | 55 |
-| **Normal** | 5 | 20 | 40 |
-| **Flash** | 2 | 14 | 30 |
-| **Flash** | 3 | 14 | 35 |
+| **Normal** | 2 | 6 | 50 |
+| **Normal** | 3 | 6 | 50 |
+| **Normal** | 4 | 0 | 55 |
+| **Normal** | 5 | 0 | 40 |
+| **Flash** | 2 | 6 | 30 |
+| **Flash** | 3 | 6 | 35 |
 
 Final score:
 
@@ -259,5 +277,15 @@ short facts are on the [varietal fact card](varietals.md).
 - The board is an open table with a river strip.
 - Cortes and the bodega building replace the bodega bonus; the floodgate bribe is
   paid only when used.
-- The game ends by the shared supply, a score target or dead turns instead of a fixed
+- The game ends by the shared supply, a score target or a dead round instead of a fixed
   round count.
+
+Rules v3.1 (#280, playtest 2), changes from Rules v3.0:
+
+- All 20 clusters are always in the supply; the game ends when the supply is down to 6
+  (2-3 players) or empty (4-5 players), and the round is finished.
+- 2 spins per plant or resow instead of 3.
+- A dead round (nobody did anything) ends the game, in place of the dead turns.
+- 22 owner pegs per player; with none left you lose the turn.
+- The floodgate bribe escalates: 1, 2, 3, 3, ... per placement, 1 per removal, in both
+  modes.

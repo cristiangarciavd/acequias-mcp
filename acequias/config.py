@@ -131,13 +131,12 @@ class EndCondition(Enum):
     resows and moves do not count). ``PLANTED_ROUND`` follows
     ``Preset.finish_round``; ``PLANTED_NOW`` ends the game right after the
     action that planted the last one, even mid-turn.
-    ``DEAD_ROUND_IDLE`` (#280, opt-in; the owner's dead round): at the end of
-    a round, no player played in it: every turn of the round was lost to
-    failed spins or to having no owner peg (``ActionsLeft.lost``) and placed
-    nothing (``ActionsLeft.played``). A drought turn, a pass, a plant, or a
-    lost turn after a canal, floodgate, release, move or bodega is play, so
-    such a round is not dead. It needs a vineyard supply and ends the game
-    at once, like ``DEAD_TURNS``.
+    ``DEAD_ROUND_IDLE`` (#280, the owner's dead round): at the end of a
+    round, no player did anything in it: each one passed, failed all their
+    spins, or had no owner peg left (any mix). A canal placed, a vineyard
+    planted or resown, a bodega built, a die face used, or a drought rolled
+    keeps the round alive (``ActionsLeft.played``). It needs a vineyard
+    supply and ends the game at the end of that round.
     With ``Preset.finish_round`` the game ends after the round in which
     the trigger fired; otherwise right after the turn that fired it. A game
     whose trigger never fires ends after ``END_CAP_FACTOR`` times the round
@@ -1241,21 +1240,23 @@ V3_BAG_MAX = 64
 simulated game drew was 45)."""
 V3_BRIBE: Mapping[Mode, int] = MappingProxyType({Mode.NORMAL: 2, Mode.FLASH: 1})
 """Rules v3 bribe (``action_die_cost``, optional floodgate faces; #168)."""
-V3_MAX_SPINS = 3
-"""Rules v3 spins per plant or resow (#181, #188)."""
+V3_MAX_SPINS = 2
+"""Rules v3 spins per plant or resow (#181, #188; 2 since Rules v3.1, #280)."""
 V3_END_CONDITIONS: tuple[EndCondition, ...] = (
-    EndCondition.SUPPLY_EMPTY,
+    EndCondition.PLANTED_ROUND,
     EndCondition.SCORE_TARGET,
-    EndCondition.DEAD_TURNS,
+    EndCondition.SUPPLY_EMPTY,
+    EndCondition.DEAD_ROUND_IDLE,
 )
-"""Rules v3 end: the shared supply runs out, a player reaches the score target, or every player
-has a dead turn twice in a row; the round cap is the safety net (#181)."""
+"""Rules v3.1 end (#280): the Nth vineyard is planted (``PLANTED_END``), a player reaches the
+score target, or the supply runs out, and the round is played out; or a round in which no
+player did anything ends the game at its end. The round cap is the safety net."""
 V3_SUPPLY: Mapping[Mode, Mapping[int, int | float]] = MappingProxyType({
-    Mode.NORMAL: MappingProxyType({2: 1, 3: 1, 4: 1.25, 5: 1.25}),
-    Mode.FLASH: MappingProxyType({2: 1, 3: 1}),
+    Mode.NORMAL: MappingProxyType({2: 1.25, 3: 1.25, 4: 1.25, 5: 1.25}),
+    Mode.FLASH: MappingProxyType({2: 1.25, 3: 1.25}),
 })
-"""Rules v3 shared supply multipliers per player count: m1 is 14 pieces, m1.25 is 20 (#188,
-approved by the owner on #182)."""
+"""Rules v3 shared supply multipliers per player count: m1.25 is 20 pieces, the whole set, at
+every count since Rules v3.1 (#280; m1, 14 pieces, before)."""
 V3_SCORE_TARGET: Mapping[Mode, Mapping[int, int]] = MappingProxyType({
     Mode.NORMAL: MappingProxyType({2: 50, 3: 50, 4: 55, 5: 40}),
     Mode.FLASH: MappingProxyType({2: 30, 3: 35}),
@@ -1294,6 +1295,8 @@ def _v3(p: Preset) -> Preset:
         vineyard_supply=V3_SUPPLY[p.mode],
         score_target=V3_SCORE_TARGET[p.mode],
         max_spins=V3_MAX_SPINS,
+        owner_pegs=OWNER_PEGS,
+        floodgate_escalating=True,
     )
 
 
@@ -1306,6 +1309,23 @@ NORMAL_V3 = _v3(NORMAL_V2)
 FLASH_V3 = _v3(FLASH_V2)
 
 RULES_V3: Mapping[Mode, Preset] = MappingProxyType({Mode.NORMAL: NORMAL_V3, Mode.FLASH: FLASH_V3})
+V30_OVERRIDES: Mapping[Mode, Mapping[str, object]] = MappingProxyType({
+    mode: MappingProxyType({
+        "vineyard_supply": {n: 1 if n < 4 or mode is Mode.FLASH else 1.25 for n in RULES_V3[mode].player_counts},
+        "max_spins": 3,
+        "end_conditions": (EndCondition.SUPPLY_EMPTY, EndCondition.SCORE_TARGET, EndCondition.DEAD_TURNS),
+        "owner_pegs": None,
+        "floodgate_escalating": False,
+    })
+    for mode in Mode
+})
+"""The overrides that turn ``RULES_V3`` back into Rules v3.0, the shipped rules from #192 to
+#280: supply 14 (20 in Normal at 4-5p), 3 spins, the supply / target / dead-turns end, unlimited
+owner pegs and a flat bribe. The sweeps run before #280 use them."""
+RULES_V30: Mapping[Mode, Preset] = MappingProxyType({
+    mode: dataclasses.replace(RULES_V3[mode], **V30_OVERRIDES[mode]) for mode in Mode
+})
+"""The Rules v3.0 presets (``V30_OVERRIDES``)."""
 """The Rules v3 presets (shipped since #192): river strip, vertex planting, split scoring, blends
 and the bodega building, the optional bribe, and the combined end (#182)."""
 

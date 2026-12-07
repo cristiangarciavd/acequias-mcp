@@ -845,8 +845,8 @@ def _v3_rolled(state: GameState, player: str, face: DieFace, preset: Preset) -> 
     )
     if face is DieFace.GOOD_SEASON:
         left = ActionsLeft(2, 1)
-    elif face is DieFace.DROUGHT:
-        left = ActionsLeft(0, 0)
+    elif face is DieFace.DROUGHT:  # #280: a drought keeps the round alive (DEAD_ROUND_IDLE)
+        left = ActionsLeft(0, 0, played=EndCondition.DEAD_ROUND_IDLE in preset.triggers)
     else:
         left = ActionsLeft(1, 1)
     state = replace(state, players=players, actions_left=left)
