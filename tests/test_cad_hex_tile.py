@@ -215,3 +215,57 @@ def test_game_and_server_import_without_cad_libraries():
         """
     )
     assert out.strip() == "ok"
+
+
+def test_export_piece_step_and_3mf_reload_with_the_same_box(tmp_path):
+    from build123d import Mesher, import_step
+
+    from acequias.cad.hex_tile import export_piece
+
+    solid = hex_tile()
+    box = solid.bounding_box()
+    step = import_step(export_piece(solid, tmp_path / "t.step", "step")).bounding_box()
+    for a, b in ((box.size.X, step.size.X), (box.size.Y, step.size.Y), (box.size.Z, step.size.Z)):
+        assert abs(a - b) < 0.01
+    # trimesh's own 3MF loader needs networkx (not a dependency): read the
+    # file back with Mesher's lib3mf mesh and check it in trimesh.
+    mesher = Mesher()
+    mesher.read(str(export_piece(solid, tmp_path / "t.3mf", "3mf")))
+    (raw,) = mesher.meshes
+    mesh = trimesh.Trimesh(
+        [v.Coordinates[0:3] for v in raw.GetVertices()],
+        [raw.GetTriangle(i).Indices[0:3] for i in range(raw.GetTriangleCount())],
+    )
+    assert mesh.is_watertight
+    for a, b in zip(mesh.extents, (box.size.X, box.size.Y, box.size.Z)):
+        assert abs(a - b) < 0.01
+
+
+def test_export_piece_rejects_bad_format_and_suffix(tmp_path):
+    from acequias.cad.hex_tile import export_piece
+
+    with pytest.raises(ValueError):
+        export_piece(hex_tile(), tmp_path / "t.obj", "obj")
+    with pytest.raises(ValueError):
+        export_piece(hex_tile(), tmp_path / "t.stl", "step")
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("fmt", ["stl", "3mf"])
+def test_export_piece_curved_box_matches_within_0_01_mm(tmp_path, fmt):
+    from build123d import Cylinder, Mesher
+
+    from acequias.cad.hex_tile import export_piece
+
+    solid = Cylinder(80, 5)  # a 160 mm round piece: the coarse case
+    path = export_piece(solid, tmp_path / f"c.{fmt}", fmt)
+    if fmt == "stl":
+        extents = trimesh.load_mesh(path, file_type="stl").extents
+    else:
+        mesher = Mesher()
+        mesher.read(str(path))
+        (raw,) = mesher.meshes
+        points = [v.Coordinates[0:3] for v in raw.GetVertices()]
+        extents = [max(p[i] for p in points) - min(p[i] for p in points) for i in range(3)]
+    for got, want in zip(extents, (160, 160, 5)):
+        assert abs(got - want) < 0.01

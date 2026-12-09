@@ -109,13 +109,13 @@ def files_in(folder):
     return sorted(path.name for path in folder.iterdir()) if folder.exists() else []
 
 
-async def call(client, piece):
-    return await client.call_tool(TOOL, {"piece": piece})
+async def call(client, piece, **extra):
+    return await client.call_tool(TOOL, {"piece": piece, **extra})
 
 
-async def generate(piece):
+async def generate(piece, **extra):
     async with Client(app) as client:
-        return await call(client, piece)
+        return await call(client, piece, **extra)
 
 
 async def tool_info(client):
@@ -141,11 +141,12 @@ async def test_listed_with_a_description():
     assert "cad" in tool.description
 
 
-async def test_input_schema_has_the_seven_types_and_only_piece():
+async def test_input_schema_has_every_type_piece_and_format():
     async with Client(app) as client:
         schema = (await tool_info(client)).input_schema
-    assert set(schema["properties"]) == {"piece"}
+    assert set(schema["properties"]) == {"piece", "format"}
     assert schema["required"] == ["piece"]
+    assert schema["properties"]["format"]["enum"] == ["stl", "step", "3mf"]
     assert list(piece_schemas(schema)) == TYPES
 
 
@@ -582,3 +583,20 @@ def test_the_server_does_not_import_cad_libraries_at_module_level():
     )
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == "[]"
+
+
+@needs_cad
+@pytest.mark.parametrize("fmt", ["step", "3mf"])
+async def test_format_writes_that_extension_with_the_same_measurements(fmt, out):
+    piece = {"type": "floodgate"}
+    stl = (await generate(piece)).structured_content
+    result = await generate(piece, format=fmt)
+    assert not result.is_error, text_of(result)
+    data = result.structured_content
+    assert data["path"].endswith("." + fmt)
+    assert data["path"].removesuffix("." + fmt) == stl["path"].removesuffix(".stl")
+    for key in ("size", "volume", "triangles", "watertight"):
+        assert data[key] == stl[key]
+    assert files_in(out) == sorted([os.path.basename(stl["path"]), os.path.basename(data["path"])])
+    again = (await generate(piece, format=fmt)).structured_content
+    assert again["path"] == data["path"]
