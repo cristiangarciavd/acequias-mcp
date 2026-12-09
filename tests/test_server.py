@@ -89,6 +89,7 @@ async def test_real_server_lists_only_its_own_tools():
             "generate_board",
             "generate_piece_stl",
             "ping",
+            "replay_game",
             "simulate_game",
         ]
 
