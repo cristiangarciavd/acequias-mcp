@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="403.73" height="825.00" viewBox="0 0 403.73 825.00">
+<g transform="translate(123.92,50.00)" font-family="sans-serif" font-size="11">
+<rect x="-103.92" y="-30.00" width="363.73" height="465.00" fill="#f3ead3" id="table"/>
+<path id="mountain" d="M -103.92,-30.00 0.00,-30.00 -25.98,-15.00 -25.98,15.00 0.00,30.00 25.98,15.00 0.00,30.00 0.00,60.00 25.98,75.00 0.00,60.00 -25.98,75.00 -25.98,105.00 0.00,120.00 25.98,105.00 0.00,120.00 0.00,150.00 25.98,165.00 0.00,150.00 -25.98,165.00 -25.98,195.00 0.00,210.00 25.98,195.00 0.00,210.00 0.00,240.00 25.98,255.00 0.00,240.00 -25.98,255.00 -25.98,285.00 0.00,300.00 25.98,285.00 0.00,300.00 0.00,330.00 25.98,345.00 51.96,330.00 25.98,345.00 25.98,375.00 51.96,390.00 25.98,375.00 0.00,390.00 0.00,420.00 25.98,435.00 -103.92,435.00 Z" fill="#b8b2a7"/>
+<text x="-97.92" y="-16.00" fill="#222222">Mountain</text>
+<text x="253.81" y="-16.00" fill="#222222" text-anchor="end">Open table</text>
+<polygon class="river" data-r="0" points="25.98,15.00 25.98,-15.00 0.00,-30.00 -25.98,-15.00 -25.98,15.00 0.00,30.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="0.00" y="4.00" text-anchor="middle" fill="#222222">r0</text>
+<polygon class="river" data-r="1" points="51.96,60.00 51.96,30.00 25.98,15.00 0.00,30.00 0.00,60.00 25.98,75.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="25.98" y="49.00" text-anchor="middle" fill="#222222">r1</text>
+<polygon class="river" data-r="2" points="25.98,105.00 25.98,75.00 0.00,60.00 -25.98,75.00 -25.98,105.00 0.00,120.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="0.00" y="94.00" text-anchor="middle" fill="#222222">r2</text>
+<polygon class="river" data-r="3" points="51.96,150.00 51.96,120.00 25.98,105.00 0.00,120.00 0.00,150.00 25.98,165.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="25.98" y="139.00" text-anchor="middle" fill="#222222">r3</text>
+<polygon class="river" data-r="4" points="25.98,195.00 25.98,165.00 0.00,150.00 -25.98,165.00 -25.98,195.00 0.00,210.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="0.00" y="184.00" text-anchor="middle" fill="#222222">r4</text>
+<polygon class="river" data-r="5" points="51.96,240.00 51.96,210.00 25.98,195.00 0.00,210.00 0.00,240.00 25.98,255.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="25.98" y="229.00" text-anchor="middle" fill="#222222">r5</text>
+<polygon class="river" data-r="6" points="25.98,285.00 25.98,255.00 0.00,240.00 -25.98,255.00 -25.98,285.00 0.00,300.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="0.00" y="274.00" text-anchor="middle" fill="#222222">r6</text>
+<polygon class="river" data-r="7" points="51.96,330.00 51.96,300.00 25.98,285.00 0.00,300.00 0.00,330.00 25.98,345.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="25.98" y="319.00" text-anchor="middle" fill="#222222">r7</text>
+<polygon class="river" data-r="8" points="77.94,375.00 77.94,345.00 51.96,330.00 25.98,345.00 25.98,375.00 51.96,390.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="51.96" y="364.00" text-anchor="middle" fill="#222222">r8</text>
+<polygon class="river" data-r="9" points="51.96,420.00 51.96,390.00 25.98,375.00 0.00,390.00 0.00,420.00 25.98,435.00" fill="#bcd9ee" stroke="#222222" stroke-width="1"/>
+<text x="25.98" y="409.00" text-anchor="middle" fill="#222222">r9</text>
+<g class="canal dry" data-q="-3" data-r="9" data-kind="symmetric Y" data-rotation="0" data-owner="p1">
+<path d="M 103.92,420.00 103.92,390.00 77.94,375.00 51.96,390.00 51.96,420.00 77.94,435.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="77.94" y1="405.00" x2="103.92" y2="405.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="405.00" x2="64.95" y2="382.50" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="405.00" x2="64.95" y2="427.50" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<circle cx="77.94" cy="405.00" r="6" fill="#1f77b4"/>
+</g>
+<g class="canal wet" data-q="-2" data-r="6" data-kind="sharp curve" data-rotation="2" data-owner="p3">
+<path d="M 77.94,285.00 77.94,255.00 51.96,240.00 25.98,255.00 25.98,285.00 51.96,300.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="51.96" y1="270.00" x2="38.97" y2="247.50" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="270.00" x2="38.97" y2="247.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="51.96" y1="270.00" x2="25.98" y2="270.00" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="270.00" x2="25.98" y2="270.00" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="51.96" cy="270.00" r="6" fill="#2ca02c"/>
+<circle class="water" cx="51.96" cy="270.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal dry" data-q="-2" data-r="7" data-kind="straight" data-rotation="0" data-owner="p4">
+<path d="M 103.92,330.00 103.92,300.00 77.94,285.00 51.96,300.00 51.96,330.00 77.94,345.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="77.94" y1="315.00" x2="103.92" y2="315.00" stroke="#d62728" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="315.00" x2="51.96" y2="315.00" stroke="#d62728" stroke-width="7" stroke-linecap="butt"/>
+<circle cx="77.94" cy="315.00" r="6" fill="#d62728"/>
+</g>
+<g class="canal dry" data-q="-2" data-r="8" data-kind="straight" data-rotation="0" data-owner="p4">
+<path d="M 129.90,375.00 129.90,345.00 103.92,330.00 77.94,345.00 77.94,375.00 103.92,390.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="103.92" y1="360.00" x2="129.90" y2="360.00" stroke="#d62728" stroke-width="7" stroke-linecap="butt"/>
+<line x1="103.92" y1="360.00" x2="77.94" y2="360.00" stroke="#d62728" stroke-width="7" stroke-linecap="butt"/>
+<circle cx="103.92" cy="360.00" r="6" fill="#d62728"/>
+</g>
+<g class="canal wet" data-q="-1" data-r="4" data-kind="symmetric Y" data-rotation="0" data-owner="p2">
+<path d="M 77.94,195.00 77.94,165.00 51.96,150.00 25.98,165.00 25.98,195.00 51.96,210.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="51.96" y1="180.00" x2="77.94" y2="180.00" stroke="#ff7f0e" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="180.00" x2="77.94" y2="180.00" stroke="#1e90ff" stroke-width="3"/>
+<line x1="51.96" y1="180.00" x2="38.97" y2="157.50" stroke="#ff7f0e" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="180.00" x2="38.97" y2="157.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="51.96" y1="180.00" x2="38.97" y2="202.50" stroke="#ff7f0e" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="180.00" x2="38.97" y2="202.50" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="51.96" cy="180.00" r="6" fill="#ff7f0e"/>
+<circle class="water" cx="51.96" cy="180.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="-1" data-r="5" data-kind="straight" data-rotation="0" data-owner="p3">
+<path d="M 103.92,240.00 103.92,210.00 77.94,195.00 51.96,210.00 51.96,240.00 77.94,255.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="77.94" y1="225.00" x2="103.92" y2="225.00" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="225.00" x2="103.92" y2="225.00" stroke="#1e90ff" stroke-width="3"/>
+<line x1="77.94" y1="225.00" x2="51.96" y2="225.00" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="225.00" x2="51.96" y2="225.00" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="77.94" cy="225.00" r="6" fill="#2ca02c"/>
+<circle class="water" cx="77.94" cy="225.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal dry" data-q="-1" data-r="7" data-kind="straight" data-rotation="0" data-owner="p1">
+<path d="M 155.88,330.00 155.88,300.00 129.90,285.00 103.92,300.00 103.92,330.00 129.90,345.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="129.90" y1="315.00" x2="155.88" y2="315.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="129.90" y1="315.00" x2="103.92" y2="315.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<circle cx="129.90" cy="315.00" r="6" fill="#1f77b4"/>
+</g>
+<g class="canal wet" data-q="0" data-r="2" data-kind="sharp curve" data-rotation="1" data-owner="p3">
+<path d="M 77.94,105.00 77.94,75.00 51.96,60.00 25.98,75.00 25.98,105.00 51.96,120.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="51.96" y1="90.00" x2="64.95" y2="67.50" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="90.00" x2="64.95" y2="67.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="51.96" y1="90.00" x2="38.97" y2="67.50" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="90.00" x2="38.97" y2="67.50" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="51.96" cy="90.00" r="6" fill="#2ca02c"/>
+<circle class="water" cx="51.96" cy="90.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="0" data-r="3" data-kind="sharp curve" data-rotation="2" data-owner="p1">
+<path d="M 103.92,150.00 103.92,120.00 77.94,105.00 51.96,120.00 51.96,150.00 77.94,165.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="77.94" y1="135.00" x2="64.95" y2="112.50" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="135.00" x2="64.95" y2="112.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="77.94" y1="135.00" x2="51.96" y2="135.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="135.00" x2="51.96" y2="135.00" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="77.94" cy="135.00" r="6" fill="#1f77b4"/>
+<circle class="water" cx="77.94" cy="135.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="0" data-r="4" data-kind="straight" data-rotation="0" data-owner="p1">
+<path d="M 129.90,195.00 129.90,165.00 103.92,150.00 77.94,165.00 77.94,195.00 103.92,210.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="103.92" y1="180.00" x2="129.90" y2="180.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="103.92" y1="180.00" x2="129.90" y2="180.00" stroke="#1e90ff" stroke-width="3"/>
+<line x1="103.92" y1="180.00" x2="77.94" y2="180.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="103.92" y1="180.00" x2="77.94" y2="180.00" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="103.92" cy="180.00" r="6" fill="#1f77b4"/>
+<circle class="water" cx="103.92" cy="180.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="0" data-r="5" data-kind="symmetric Y" data-rotation="1" data-owner="p1">
+<path d="M 155.88,240.00 155.88,210.00 129.90,195.00 103.92,210.00 103.92,240.00 129.90,255.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="129.90" y1="225.00" x2="142.89" y2="202.50" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="129.90" y1="225.00" x2="142.89" y2="202.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="129.90" y1="225.00" x2="103.92" y2="225.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="129.90" y1="225.00" x2="103.92" y2="225.00" stroke="#1e90ff" stroke-width="3"/>
+<line x1="129.90" y1="225.00" x2="142.89" y2="247.50" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="129.90" y1="225.00" x2="142.89" y2="247.50" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="129.90" cy="225.00" r="6" fill="#1f77b4"/>
+<circle class="water" cx="129.90" cy="225.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="1" data-r="0" data-kind="straight" data-rotation="0" data-owner="p1">
+<path d="M 77.94,15.00 77.94,-15.00 51.96,-30.00 25.98,-15.00 25.98,15.00 51.96,30.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="51.96" y1="0.00" x2="77.94" y2="0.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="0.00" x2="77.94" y2="0.00" stroke="#1e90ff" stroke-width="3"/>
+<line x1="51.96" y1="0.00" x2="25.98" y2="0.00" stroke="#1f77b4" stroke-width="7" stroke-linecap="butt"/>
+<line x1="51.96" y1="0.00" x2="25.98" y2="0.00" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="51.96" cy="0.00" r="6" fill="#1f77b4"/>
+<circle class="water" cx="51.96" cy="0.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="1" data-r="1" data-kind="gentle curve" data-rotation="3" data-owner="p3">
+<path d="M 103.92,60.00 103.92,30.00 77.94,15.00 51.96,30.00 51.96,60.00 77.94,75.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="77.94" y1="45.00" x2="51.96" y2="45.00" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="45.00" x2="51.96" y2="45.00" stroke="#1e90ff" stroke-width="3"/>
+<line x1="77.94" y1="45.00" x2="90.93" y2="67.50" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="77.94" y1="45.00" x2="90.93" y2="67.50" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="77.94" cy="45.00" r="6" fill="#2ca02c"/>
+<circle class="water" cx="77.94" cy="45.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="1" data-r="2" data-kind="straight" data-rotation="2" data-owner="p3">
+<path d="M 129.90,105.00 129.90,75.00 103.92,60.00 77.94,75.00 77.94,105.00 103.92,120.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="103.92" y1="90.00" x2="90.93" y2="67.50" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="103.92" y1="90.00" x2="90.93" y2="67.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="103.92" y1="90.00" x2="116.91" y2="112.50" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="103.92" y1="90.00" x2="116.91" y2="112.50" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="103.92" cy="90.00" r="6" fill="#2ca02c"/>
+<circle class="water" cx="103.92" cy="90.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="1" data-r="3" data-kind="straight" data-rotation="2" data-owner="p2">
+<path d="M 155.88,150.00 155.88,120.00 129.90,105.00 103.92,120.00 103.92,150.00 129.90,165.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="129.90" y1="135.00" x2="116.91" y2="112.50" stroke="#ff7f0e" stroke-width="7" stroke-linecap="butt"/>
+<line x1="129.90" y1="135.00" x2="116.91" y2="112.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="129.90" y1="135.00" x2="142.89" y2="157.50" stroke="#ff7f0e" stroke-width="7" stroke-linecap="butt"/>
+<line x1="129.90" y1="135.00" x2="142.89" y2="157.50" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="129.90" cy="135.00" r="6" fill="#ff7f0e"/>
+<circle class="water" cx="129.90" cy="135.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="1" data-r="4" data-kind="sharp curve" data-rotation="2" data-owner="p4">
+<path d="M 181.87,195.00 181.87,165.00 155.88,150.00 129.90,165.00 129.90,195.00 155.88,210.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="155.88" y1="180.00" x2="142.89" y2="157.50" stroke="#d62728" stroke-width="7" stroke-linecap="butt"/>
+<line x1="155.88" y1="180.00" x2="142.89" y2="157.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="155.88" y1="180.00" x2="129.90" y2="180.00" stroke="#d62728" stroke-width="7" stroke-linecap="butt"/>
+<line x1="155.88" y1="180.00" x2="129.90" y2="180.00" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="155.88" cy="180.00" r="6" fill="#d62728"/>
+<circle class="water" cx="155.88" cy="180.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="2" data-r="0" data-kind="straight" data-rotation="0" data-owner="p3">
+<path d="M 129.90,15.00 129.90,-15.00 103.92,-30.00 77.94,-15.00 77.94,15.00 103.92,30.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="103.92" y1="0.00" x2="129.90" y2="0.00" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="103.92" y1="0.00" x2="129.90" y2="0.00" stroke="#1e90ff" stroke-width="3"/>
+<line x1="103.92" y1="0.00" x2="77.94" y2="0.00" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="103.92" y1="0.00" x2="77.94" y2="0.00" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="103.92" cy="0.00" r="6" fill="#2ca02c"/>
+<circle class="water" cx="103.92" cy="0.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="canal wet" data-q="3" data-r="0" data-kind="symmetric Y" data-rotation="1" data-owner="p3">
+<path d="M 181.87,15.00 181.87,-15.00 155.88,-30.00 129.90,-15.00 129.90,15.00 155.88,30.00 Z" fill="#d9cfb4" stroke="#222222" stroke-width="0.5" stroke-opacity="0.4"/>
+<line x1="155.88" y1="0.00" x2="168.87" y2="-22.50" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="155.88" y1="0.00" x2="168.87" y2="-22.50" stroke="#1e90ff" stroke-width="3"/>
+<line x1="155.88" y1="0.00" x2="129.90" y2="0.00" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="155.88" y1="0.00" x2="129.90" y2="0.00" stroke="#1e90ff" stroke-width="3"/>
+<line x1="155.88" y1="0.00" x2="168.87" y2="22.50" stroke="#2ca02c" stroke-width="7" stroke-linecap="butt"/>
+<line x1="155.88" y1="0.00" x2="168.87" y2="22.50" stroke="#1e90ff" stroke-width="3"/>
+<circle cx="155.88" cy="0.00" r="6" fill="#2ca02c"/>
+<circle class="water" cx="155.88" cy="0.00" r="3.5" fill="#1e90ff"/>
+</g>
+<g class="floodgate" data-q="-2" data-r="7" data-direction="W"><line x1="51.96" y1="304.50" x2="51.96" y2="325.50" stroke="#111111" stroke-width="6" stroke-linecap="square"/><line x1="51.96" y1="304.50" x2="51.96" y2="325.50" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 3"/></g>
+<g class="floodgate" data-q="-3" data-r="9" data-direction="NW"><line x1="74.05" y1="377.25" x2="55.86" y2="387.75" stroke="#111111" stroke-width="6" stroke-linecap="square"/><line x1="74.05" y1="377.25" x2="55.86" y2="387.75" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 3"/></g>
+<g class="floodgate" data-q="-2" data-r="8" data-direction="W"><line x1="77.94" y1="349.50" x2="77.94" y2="370.50" stroke="#111111" stroke-width="6" stroke-linecap="square"/><line x1="77.94" y1="349.50" x2="77.94" y2="370.50" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 3"/></g>
+<g class="floodgate" data-q="-2" data-r="6" data-direction="NW"><line x1="48.06" y1="242.25" x2="29.88" y2="252.75" stroke="#111111" stroke-width="6" stroke-linecap="square"/><line x1="48.06" y1="242.25" x2="29.88" y2="252.75" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 3"/></g>
+<g class="floodgate" data-q="-2" data-r="8" data-direction="E"><line x1="129.90" y1="370.50" x2="129.90" y2="349.50" stroke="#111111" stroke-width="6" stroke-linecap="square"/><line x1="129.90" y1="370.50" x2="129.90" y2="349.50" stroke="#ffffff" stroke-width="2" stroke-dasharray="3 3"/></g>
+<circle class="vineyard" cx="25.98" cy="255.00" r="8" fill="#c4161c" stroke="#2ca02c" stroke-width="3" data-varietal="Cabernet Sauvignon" data-owner="p3"><title>Cabernet Sauvignon (p3)</title></circle>
+<circle class="vineyard" cx="51.96" cy="330.00" r="8" fill="#7b2d8e" stroke="#d62728" stroke-width="3" data-varietal="Malbec" data-owner="p4"><title>Malbec (p4)</title></circle>
+<circle class="vineyard" cx="103.92" cy="390.00" r="8" fill="#7b2d8e" stroke="#d62728" stroke-width="3" data-varietal="Bonarda" data-owner="p4"><title>Bonarda (p4)</title></circle>
+<circle class="vineyard" cx="25.98" cy="195.00" r="8" fill="#7dff2e" stroke="#ff7f0e" stroke-width="3" data-varietal="Chardonnay" data-owner="p2"><title>Chardonnay (p2)</title></circle>
+<circle class="vineyard" cx="25.98" cy="165.00" r="8" fill="#7dff2e" stroke="#ff7f0e" stroke-width="3" data-varietal="Torrontés" data-owner="p2"><title>Torrontés (p2)</title></circle>
+<circle class="vineyard" cx="51.96" cy="210.00" r="8" fill="#7b2d8e" stroke="#ff7f0e" stroke-width="3" data-varietal="Bonarda" data-owner="p2"><title>Bonarda (p2)</title></circle>
+<circle class="vineyard" cx="103.92" cy="330.00" r="8" fill="#c4161c" stroke="#d62728" stroke-width="3" data-varietal="Merlot" data-owner="p4"><title>Merlot (p4)</title></circle>
+<circle class="vineyard" cx="103.92" cy="300.00" r="8" fill="#7dff2e" stroke="#d62728" stroke-width="3" data-varietal="Torrontés" data-owner="p4"><title>Torrontés (p4)</title></circle>
+<circle class="vineyard" cx="51.96" cy="150.00" r="8" fill="#7b2d8e" stroke="#ff7f0e" stroke-width="3" data-varietal="Malbec" data-owner="p2"><title>Malbec (p2)</title></circle>
+<circle class="vineyard" cx="103.92" cy="210.00" r="8" fill="#7dff2e" stroke="#1f77b4" stroke-width="3" data-varietal="Torrontés" data-owner="p1"><title>Torrontés (p1)</title></circle>
+<circle class="vineyard" cx="77.94" cy="75.00" r="8" fill="#7b2d8e" stroke="#2ca02c" stroke-width="3" data-varietal="Syrah" data-owner="p3"><title>Syrah (p3)</title></circle>
+<circle class="vineyard" cx="103.92" cy="150.00" r="8" fill="#7b2d8e" stroke="#1f77b4" stroke-width="3" data-varietal="Syrah" data-owner="p1"><title>Syrah (p1)</title></circle>
+<circle class="vineyard" cx="103.92" cy="120.00" r="8" fill="#7dff2e" stroke="#ff7f0e" stroke-width="3" data-varietal="Chardonnay" data-owner="p2"><title>Chardonnay (p2)</title></circle>
+<circle class="vineyard" cx="129.90" cy="165.00" r="8" fill="#c4161c" stroke="#d62728" stroke-width="3" data-varietal="Cabernet Franc" data-owner="p4"><title>Cabernet Franc (p4)</title></circle>
+<circle class="vineyard" cx="155.88" cy="210.00" r="8" fill="#c4161c" stroke="#d62728" stroke-width="3" data-varietal="Cabernet Sauvignon" data-owner="p4"><title>Cabernet Sauvignon (p4)</title></circle>
+<circle class="vineyard" cx="77.94" cy="15.00" r="8" fill="#7b2d8e" stroke="#2ca02c" stroke-width="3" data-varietal="Bonarda" data-owner="p3"><title>Bonarda (p3)</title></circle>
+<circle class="vineyard" cx="155.88" cy="120.00" r="8" fill="#7b2d8e" stroke="#ff7f0e" stroke-width="3" data-varietal="Malbec" data-owner="p2"><title>Malbec (p2)</title></circle>
+<circle class="vineyard" cx="181.87" cy="195.00" r="8" fill="#7dff2e" stroke="#d62728" stroke-width="3" data-varietal="Chardonnay" data-owner="p4"><title>Chardonnay (p4)</title></circle>
+<circle class="vineyard" cx="181.87" cy="165.00" r="8" fill="#7b2d8e" stroke="#d62728" stroke-width="3" data-varietal="Syrah" data-owner="p4"><title>Syrah (p4)</title></circle>
+<rect class="bodega" x="69.94" y="337.00" width="16" height="16" fill="#ffffff" stroke="#d62728" stroke-width="3" data-owner="p4"><title>Bodega (p4)</title></rect>
+<rect class="bodega" x="69.94" y="187.00" width="16" height="16" fill="#ffffff" stroke="#ff7f0e" stroke-width="3" data-owner="p2"><title>Bodega (p2)</title></rect>
+<rect class="bodega" x="43.96" y="22.00" width="16" height="16" fill="#ffffff" stroke="#2ca02c" stroke-width="3" data-owner="p3"><title>Bodega (p3)</title></rect>
+<rect class="bodega" x="121.90" y="187.00" width="16" height="16" fill="#ffffff" stroke="#1f77b4" stroke-width="3" data-owner="p1"><title>Bodega (p1)</title></rect>
+<g class="legend"><text x="-103.92" y="475.00" font-weight="bold">Players</text>
+<circle cx="-96.92" cy="491.00" r="6" fill="#1f77b4"/><text x="-83.92" y="495.00">p1</text>
+<circle cx="-96.92" cy="511.00" r="6" fill="#ff7f0e"/><text x="-83.92" y="515.00">p2</text>
+<circle cx="-96.92" cy="531.00" r="6" fill="#2ca02c"/><text x="-83.92" y="535.00">p3</text>
+<circle cx="-96.92" cy="551.00" r="6" fill="#d62728"/><text x="-83.92" y="555.00">p4</text>
+<text x="-103.92" y="575.00" font-weight="bold">Varietals</text>
+<circle cx="-96.92" cy="591.00" r="6" fill="#7b2d8e" stroke="#222222" stroke-width="0.5"/><text x="-83.92" y="595.00">Malbec (Violet)</text>
+<circle cx="-96.92" cy="611.00" r="6" fill="#c4161c" stroke="#222222" stroke-width="0.5"/><text x="-83.92" y="615.00">Cabernet Sauvignon (Red)</text>
+<circle cx="-96.92" cy="631.00" r="6" fill="#c4161c" stroke="#222222" stroke-width="0.5"/><text x="-83.92" y="635.00">Cabernet Franc (Red)</text>
+<circle cx="-96.92" cy="651.00" r="6" fill="#7b2d8e" stroke="#222222" stroke-width="0.5"/><text x="-83.92" y="655.00">Syrah (Violet)</text>
+<circle cx="-96.92" cy="671.00" r="6" fill="#c4161c" stroke="#222222" stroke-width="0.5"/><text x="-83.92" y="675.00">Merlot (Red)</text>
+<circle cx="-96.92" cy="691.00" r="6" fill="#7b2d8e" stroke="#222222" stroke-width="0.5"/><text x="-83.92" y="695.00">Bonarda (Violet)</text>
+<circle cx="-96.92" cy="711.00" r="6" fill="#7dff2e" stroke="#222222" stroke-width="0.5"/><text x="-83.92" y="715.00">Torrontés (Fluorescent green)</text>
+<circle cx="-96.92" cy="731.00" r="6" fill="#7dff2e" stroke="#222222" stroke-width="0.5"/><text x="-83.92" y="735.00">Chardonnay (Fluorescent green)</text>
+<rect x="-102.92" y="745.00" width="12" height="12" fill="#fff" stroke="#222222" stroke-width="2"/><text x="-83.92" y="755.00">Bodega</text>
+<line x1="-103.92" y1="771.00" x2="-89.92" y2="771.00" stroke="#111111" stroke-width="5"/><text x="-83.92" y="775.00">Floodgate; blue = canal with water</text></g>
+</g></svg>
