@@ -16,7 +16,7 @@ import re
 import tempfile
 from decimal import Decimal
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -33,7 +33,7 @@ def cad_extra_message(tool: str) -> str:
 
 CAD_EXTRA_MESSAGE = cad_extra_message("generate_piece_stl")
 
-FILE_NAME_PATTERN = re.compile(r"[a-z0-9_.-]+\.stl")
+FILE_NAME_PATTERN = re.compile(r"[a-z0-9_.-]+\.(stl|step|3mf)")
 """What every file name matches: only `a-z`, `0-9`, `_`, `-`, and `.`."""
 
 
@@ -71,8 +71,8 @@ def format_number(value: float) -> str:
     return text
 
 
-def piece_file_name(piece: BaseModel) -> str:
-    """The file name for a piece: `<type>[-<variant>]-<name><value>-...stl`.
+def piece_file_name(piece: BaseModel, format: str = "stl") -> str:
+    """The file name for a piece: `<type>[-<variant>]-<name><value>-...<ext>`, `.stl`, `.step`, or `.3mf`.
 
     Built only from the type, the variant (terrain, canal kind, debt value, or
     QR language), and every size parameter in field order, defaults included, so
@@ -85,7 +85,7 @@ def piece_file_name(piece: BaseModel) -> str:
     if variant_field is not None:
         parts.append(str(getattr(piece, variant_field)))
     parts.extend(f"{name}{format_number(value)}" for name, value in piece_params(piece).items())
-    name = "-".join(parts) + ".stl"
+    name = "-".join(parts) + "." + format
     if not FILE_NAME_PATTERN.fullmatch(name):
         raise ValueError(f"cannot build a safe file name for this piece, got {name!r}")
     return name
@@ -105,6 +105,10 @@ def generate_piece_stl(
             )
         ),
     ],
+    format: Annotated[
+        Literal["stl", "step", "3mf"],
+        Field(description='File format: "stl" (default), "step" (CAD), or "3mf" (slicers).'),
+    ] = "stl",
 ) -> PieceResult:
     """Write the STL file of one printable Acequias piece and measure it.
 
@@ -129,19 +133,21 @@ def generate_piece_stl(
     after the type, the variant, and every size; the same piece overwrites
     the same file. Returns the file's absolute path, the piece with every
     default filled in, and the mesh's bounding box size, volume, triangle
-    count, and whether it is watertight, ready for a slicer. Needs the
+    count, and whether it is watertight, ready for a slicer. "format" ("stl" by default, "step", or "3mf") picks
+    the file's format and extension; the measurements are those of the
+    mesh in every case. Needs the
     optional 'cad' extra (uv sync --extra cad).
     """
     try:
         import trimesh
 
-        from acequias.cad.hex_tile import export_stl
+        from acequias.cad.hex_tile import export_piece, export_stl
         from acequias.cad.pieces import build_piece
     except ImportError as exc:
         raise ValueError(CAD_EXTRA_MESSAGE) from exc
 
     shape = build_piece(piece.type, piece_variant(piece), **piece_params(piece))
-    name = piece_file_name(piece)
+    name = piece_file_name(piece, format)
     folder = output_dir()
     target = folder / name
     if target.parent != folder:
@@ -149,15 +155,24 @@ def generate_piece_stl(
 
     # Write and measure a temporary file in the same folder, then move it
     # into place, so a failed call leaves the folder as it was.
-    handle, temporary = tempfile.mkstemp(prefix=f".{name}.", suffix=".tmp", dir=folder)
+    handle, temporary = tempfile.mkstemp(prefix=f".{name}.", suffix=f".tmp.{format}", dir=folder)
     os.close(handle)
+    measuring = Path(temporary)
     try:
-        export_stl(shape, temporary)
-        measured = _measure(trimesh.load_mesh(temporary, file_type="stl"))
+        if format == "stl":
+            export_stl(shape, temporary)
+        else:
+            # The measurements come from an STL of the same shape.
+            measuring = Path(temporary + ".stl")
+            export_stl(shape, measuring)
+            export_piece(shape, temporary, format)
+        measured = _measure(trimesh.load_mesh(measuring, file_type="stl"))
         os.replace(temporary, target)
     except BaseException:
         Path(temporary).unlink(missing_ok=True)
         raise
+    finally:
+        measuring.unlink(missing_ok=True) if measuring != Path(temporary) else None
 
     return PieceResult.model_validate(
         {"path": str(target), "piece": piece.model_dump(), **measured}
