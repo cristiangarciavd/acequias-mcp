@@ -1,0 +1,292 @@
+"""Action die variants (#284): edge size, snap joint, 14 mm icons, the variants script."""
+
+from __future__ import annotations
+
+import importlib
+import importlib.util
+import math
+import sys
+from itertools import combinations
+from pathlib import Path
+
+import pytest
+
+CAD = all(importlib.util.find_spec(name) for name in ("build123d", "trimesh"))
+cad = pytest.mark.skipif(
+    not CAD, reason="needs the optional 'cad' extra (build123d, trimesh): uv sync --extra cad"
+)
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+dv = importlib.import_module("die_variants")
+
+# ``action_die_net("inlay")`` on main before #284 (press posts, 21 mm): one solid,
+# its bounding box in mm.
+MAIN_PRESS_NET_BOX = (79.0936, 59.2652, 8.9)
+
+
+# --- The script (no CAD) -------------------------------------------------------------
+
+
+def test_script_refuses_non_empty_and_other_prints_folders(tmp_path):
+    for name in ("final-print", "lifters", *dv.PROTECTED):
+        with pytest.raises(SystemExit):
+            dv.main(["--out", str(tmp_path / "output" / name)])
+    full = tmp_path / "die-variants"
+    full.mkdir()
+    (full / "a.txt").write_text("keep")
+    with pytest.raises(SystemExit):
+        dv.main(["--out", str(full)])
+    assert [p.name for p in full.iterdir()] == ["a.txt"]
+    assert (full / "a.txt").read_text() == "keep"
+
+
+def test_script_writes_only_under_its_own_folder():
+    assert dv.OUT_DIR == dv.ROOT / "output" / "die-variants"
+    files = dv.planned_files(dv.OUT_DIR)
+    assert len(files) == 2 * 3 + 2
+    for path in files:
+        assert path.resolve().is_relative_to(dv.OUT_DIR.resolve())
+        parts = {p.lower() for p in path.resolve().parts}
+        assert not parts & {"final-print", "lifters"}
+    assert {p.parent.name for p in files} == {*dv.VARIANT_NAMES, "die-variants"}
+
+
+# --- The die (CAD) -------------------------------------------------------------------
+
+if CAD:
+    from acequias.cad import fold_die as fd
+    from acequias.cad.fold_die import action_die_net, assembled_tiles
+
+EDGES = {"A-19mm": 19.0, "B-14mm": 14.0}
+
+
+def _union_box(tiles):
+    bodies = [tile for tile, _ in tiles.values()]
+    total = bodies[0]
+    for body in bodies[1:]:
+        total = total + body
+    return total.bounding_box()
+
+
+def _center_of_mass(shapes):
+    total = sum(s.volume for s in shapes)
+    return [sum(getattr(s.center(), axis) * s.volume for s in shapes) / total for axis in "XYZ"]
+
+
+_CACHE: dict = {}
+
+
+def _tiles(key: str):
+    """Assembled plain tiles for a variant name, ``"21-snap"`` or ``"21-press"``."""
+    if key not in _CACHE:
+        if key == "21-press":
+            # Posts touching (no interference), so the closed die can be checked for overlap.
+            _CACHE[key] = assembled_tiles("plain", joint="press", post_interference=0.0)
+        elif key == "21-snap":
+            _CACHE[key] = assembled_tiles("plain")
+        else:
+            _CACHE[key] = assembled_tiles("plain", **fd.VARIANTS[key])
+    return _CACHE[key]
+
+
+@cad
+def test_variants_are_the_19_and_14_mm_snap_dice():
+    assert {name: v["edge"] for name, v in fd.VARIANTS.items()} == EDGES
+    assert tuple(fd.VARIANTS) == dv.VARIANT_NAMES
+    assert fd.DEFAULT_JOINT == "snap" and fd.DEFAULT_SIZE == 21.0
+    assert fd.DEFAULT_WALL >= 2.0  # tile thickness in both variants
+
+
+@cad
+def test_press_reference_matches_main():
+    net = action_die_net("inlay", edge=21, joint="press")
+    assert len(net.solids()) == 1
+    size = net.bounding_box().size
+    assert (size.X, size.Y, size.Z) == pytest.approx(MAIN_PRESS_NET_BOX, abs=1e-3)
+    assert len(assembled_tiles("plain", edge=21, joint="press")) == 6
+    # edge and size are one parameter
+    assert action_die_net("prototype", size=21.0).volume == pytest.approx(
+        action_die_net("prototype", edge=21.0).volume)
+    with pytest.raises(ValueError, match="edge"):
+        action_die_net("prototype", edge=19.0, size=21.0)
+
+
+@cad
+@pytest.mark.parametrize("key, edge", [("A-19mm", 19.0), ("B-14mm", 14.0), ("21-press", 21.0)])
+def test_folded_die_is_a_cube_of_its_edge(key, edge):
+    box = _union_box(_tiles(key))
+    for lo, hi in ((box.min.X, box.max.X), (box.min.Y, box.max.Y), (box.min.Z, box.max.Z)):
+        assert hi - lo == pytest.approx(edge, abs=0.05)
+        assert (hi + lo) / 2 == pytest.approx(0, abs=0.05)
+
+
+@cad
+@pytest.mark.parametrize("key", ["A-19mm", "B-14mm", "21-snap", "21-press"])
+def test_folded_die_is_closed_with_no_overlap(key):
+    tiles = _tiles(key)
+    assert len(tiles) == 6
+    for a, b in combinations(tiles, 2):
+        common = tiles[a][0] & tiles[b][0]
+        assert common is None or common.volume < 0.001, (key, a, b)
+
+
+@cad
+@pytest.mark.parametrize("name", ["A-19mm", "B-14mm"])
+def test_center_of_mass_is_within_0_1_mm_with_the_real_icons(name):
+    # Tiles and their inlays as one material: the six icons differ.
+    shapes = []
+    for tile, inlay in assembled_tiles("inlay", **fd.VARIANTS[name]).values():
+        shapes.append(tile)
+        shapes.extend(inlay.solids())
+    com = _center_of_mass(shapes)
+    assert all(abs(v) < 0.1 for v in com), com
+
+
+@cad
+@pytest.mark.parametrize("name", ["A-19mm", "B-14mm"])
+def test_each_edge_has_one_pin_and_one_clip(name):
+    from build123d import Box, Pos
+
+    edge = fd.VARIANTS[name]["edge"]
+    dims = fd.snap_dims()
+    c = edge / 2 - fd.DEFAULT_WALL
+    tiles = _tiles(name)
+    normals = {face: n for n, face, _ in fd._LAYOUT}
+
+    def solid_at(tile, point) -> bool:
+        common = tile & (Pos(*point) * Box(0.05, 0.05, 0.05))
+        return common is not None and common.volume > 1e-6
+
+    pins = dict.fromkeys(tiles, 0)
+    edges = 0
+    for a, b in combinations(tiles, 2):
+        na, nb = normals[a], normals[b]
+        if any(x and x == -y for x, y in zip(na, nb)):
+            continue
+        edges += 1
+        # The ball's center: depth in from both inner faces, mid-edge.
+        center = [(c - dims.depth) * (x + y) for x, y in zip(na, nb)]
+        along = [na[1] * nb[2] - na[2] * nb[1], na[2] * nb[0] - na[0] * nb[2],
+                 na[0] * nb[1] - na[1] * nb[0]]
+        finger = [p + t * (dims.opening / 2 + 0.4) for p, t in zip(center, along)]
+        has_pin = [solid_at(tiles[f][0], center) for f in (a, b)]
+        has_clip = [solid_at(tiles[f][0], finger) for f in (a, b)]
+        assert sorted(has_pin) == [False, True], (a, b)
+        assert has_clip == [not p for p in has_pin], (a, b)
+        pins[a if has_pin[0] else b] += 1
+    assert edges == 12
+    assert set(pins.values()) == {2}  # 2 pins and 2 clips per tile
+
+
+@cad
+@pytest.mark.parametrize("name", ["A-19mm", "B-14mm"])
+def test_snap_interference_is_0_10_to_0_30_mm_measured(name):
+    from build123d import Box, Pos
+
+    dims = fd.snap_dims(**{k: v for k, v in fd.VARIANTS[name].items() if k != "edge"})
+    pin = fd.snap_pin(dims)
+    ball_radius = pin.bounding_box().size.X / 2
+    # The clip's opening: the gap between its fingers above the seat.
+    z = dims.finger_height - 0.05
+    cut = Pos(0, 0, z) * Box(10, 10, 0.02)
+    low, high = (finger & cut for finger in fd.snap_clip(dims))
+    opening = high.bounding_box().min.Y - low.bounding_box().max.Y
+    assert opening == pytest.approx(dims.opening, abs=1e-3)
+    assert 0.10 <= ball_radius - opening / 2 <= 0.30
+    # The fingers are at least two nozzle widths thick, also at the seat.
+    seat = Pos(0, 0, dims.depth) * Box(0.05, 10, 0.05)
+    for finger in fd.snap_clip(dims):
+        assert (finger & seat).bounding_box().size.Y >= 0.8 - 1e-6
+        assert finger.bounding_box().size.X >= 0.8
+
+
+@cad
+def test_snap_parts_print_without_supports():
+    # Printed as in the net: standing on z = 0. No face overhangs more than 45
+    # degrees, except the bottom on the bed.
+    dims = fd.snap_dims()
+    for part in [fd.snap_pin(dims), *fd.snap_clip(dims)]:
+        vertices, triangles = part.tessellate(0.01, 0.1)
+        steep = 0.0
+        for a, b, c in triangles:
+            p, q, r = vertices[a], vertices[b], vertices[c]
+            u, w = q - p, r - p
+            n = u.cross(w)
+            area = n.length / 2
+            if area < 1e-9 or min(p.Z, q.Z, r.Z) < 0.01:
+                continue
+            if n.Z / n.length < -math.cos(math.radians(44)):
+                steep += area
+        assert steep < 0.01
+
+
+@cad
+def test_walls_below_0_8_mm_and_dice_too_small_for_their_joint_raise():
+    with pytest.raises(ValueError, match="wall"):
+        action_die_net("prototype", edge=14, wall=0.6)
+    with pytest.raises(ValueError, match="edge"):
+        action_die_net("prototype", edge=13)
+    with pytest.raises(ValueError, match="post_diameter"):
+        action_die_net("prototype", edge=14, joint="press")
+    with pytest.raises(ValueError, match="joint"):
+        action_die_net("prototype", joint="glue")
+    with pytest.raises(ValueError, match="snap_interference"):
+        action_die_net("prototype", snap_interference=0.5)
+    # The material under an icon pocket stays at least 0.8 mm.
+    assert fd.DEFAULT_WALL - fd.DEFAULT_INLAY_DEPTH >= fd.MIN_FEATURE
+
+
+@cad
+@pytest.mark.parametrize("name", ["A-19mm", "B-14mm"])
+def test_nets_have_bridges_balls_and_bosses(name, tmp_path):
+    import trimesh
+
+    from acequias.cad.hex_tile import export_stl
+
+    params = fd.VARIANTS[name]
+    edge = params["edge"]
+    net = action_die_net("inlay", **params)
+    tiles = assembled_tiles("inlay", **params)
+    assert len(net.solids()) == 1
+    assert trimesh.load_mesh(export_stl(net, tmp_path / "net.stl")).is_watertight
+    # Bridges: 5 fold lines, at most edge long, 0.4 mm thick, a few mm wide.
+    extra = net.volume - sum(tile.volume for tile, _ in tiles.values())
+    assert 0 < extra < 5 * edge * fd.DEFAULT_BRIDGE_THICKNESS * 3
+    # The bosses are the tallest part, their tips the scaled gap from the center.
+    gap = fd.DEFAULT_BOSS_GAP * edge / fd.DEFAULT_SIZE
+    assert net.bounding_box().max.Z == pytest.approx(edge / 2 - gap, abs=1e-3)
+    # The locating ball and socket of every edge: a tile with balls is fuller
+    # than a plain cut of the same shell.
+    plain = assembled_tiles("plain", **params)
+    without = assembled_tiles("plain", ball_diameter=1.2, **params)
+    assert plain["floodgate"][0].volume != pytest.approx(without["floodgate"][0].volume, abs=1e-3)
+
+
+@cad
+def test_icons_at_14_mm_are_5_mm_with_0_8_mm_strokes():
+    measures = fd.icon_measures(14.0)
+    assert set(measures) == set(fd.FACES)
+    for face, (w, h, stroke) in measures.items():
+        assert max(w, h) >= 5.0 and min(w, h) >= 5.0, face
+        assert stroke >= fd.MIN_FEATURE, face
+        # On the flat face, at least 1 mm from the tile's edge.
+        assert max(w, h) / 2 <= 14.0 / 2 - fd.DEFAULT_EDGE_RADIUS, face
+        assert max(w, h) / 2 + 1.0 <= 14.0 / 2 - fd.DEFAULT_FOLD_GAP / 2, face
+    assert fd.DEFAULT_INLAY_DEPTH == 0.6
+
+
+@cad
+def test_icons_scale_with_the_edge():
+    for face in fd.FACES:
+        big = fd.icon_sketch(face, 21.0).bounding_box().size
+        small = fd.icon_sketch(face, 19.0).bounding_box().size
+        assert small.X < big.X and small.Y < big.Y, face
+        assert fd.icon_sketch(face, 21.0).area == pytest.approx(fd.ICONS[face]().area)
+
+
+@cad
+def test_coupon_and_preview(tmp_path):
+    coupon = dv.coupon(14.0)
+    assert len(coupon.solids()) == 2
+    svg = dv.icons_svg(14.0)
+    assert svg.startswith("<svg") and svg.count("<path") == 6
