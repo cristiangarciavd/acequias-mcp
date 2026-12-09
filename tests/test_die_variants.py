@@ -108,7 +108,7 @@ def test_press_reference_matches_main():
     assert action_die_net("prototype", size=21.0).volume == pytest.approx(
         action_die_net("prototype", edge=21.0).volume)
     with pytest.raises(ValueError, match="edge"):
-        action_die_net("prototype", edge=19.0, size=21.0)
+        action_die_net("prototype", edge=19.0, size=20.0)
 
 
 @cad
@@ -249,6 +249,8 @@ def test_nets_have_bridges_balls_and_bosses(name, tmp_path):
     tiles = assembled_tiles("inlay", **params)
     assert len(net.solids()) == 1
     assert trimesh.load_mesh(export_stl(net, tmp_path / "net.stl")).is_watertight
+    inlays = fd.action_die_inlays(**params)
+    assert trimesh.load_mesh(export_stl(inlays, tmp_path / "inlays.stl")).is_watertight
     # Bridges: 5 fold lines, at most edge long, 0.4 mm thick, a few mm wide.
     extra = net.volume - sum(tile.volume for tile, _ in tiles.values())
     assert 0 < extra < 5 * edge * fd.DEFAULT_BRIDGE_THICKNESS * 3

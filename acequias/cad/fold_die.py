@@ -774,6 +774,10 @@ def icon_measures(size: float = DEFAULT_SIZE) -> dict[str, tuple[float, float, f
 def _icon_body(face: str, size: float, depth: float) -> Solid:
     """The icon of ``face`` as a body ``depth`` deep under the template's outer face."""
     body = extrude(icon_sketch(face, size), amount=depth, dir=(0, 0, 1))
+    solids = body.solids()
+    if len(solids) > 1:
+        # Parts that touch after widening become one body (no shared faces in the STL).
+        body = solids[0].fuse(*solids[1:]).clean()
     # Seen from outside the -z face: turn about x (no mirror), then move down.
     body = body.rotate(Axis.X, 180).moved(Location((0, 0, -size / 2 + depth)))
     return body
@@ -811,25 +815,27 @@ def _tiles(
     return result
 
 
-def _resolve(edge: float | None, size: float | None, boss_gap: float | None) -> tuple[float, float]:
-    """``(size, boss_gap)`` from the ``edge`` / ``size`` aliases and the boss gap's default."""
-    if edge is not None and size is not None and edge != size:
-        raise ValueError(f"edge and size are the same parameter, got {edge!r} and {size!r}")
-    size = edge if edge is not None else (size if size is not None else DEFAULT_SIZE)
-    if boss_gap is None and isinstance(size, (int, float)) and math.isfinite(size):
-        boss_gap = _default_boss_gap(size)
+def _resolve(edge: float | None, size: float, boss_gap: float) -> tuple[float, float]:
+    """``(size, boss_gap)``: ``edge`` overrides ``size`` (one parameter, two names);
+    ``boss_gap`` is given for the 21 mm die and scales with the edge."""
+    if edge is not None:
+        if size != DEFAULT_SIZE and size != edge:
+            raise ValueError(f"edge and size are the same parameter, got {edge!r} and {size!r}")
+        size = edge
+    if isinstance(size, (int, float)) and math.isfinite(size) and isinstance(boss_gap, (int, float)):
+        boss_gap = boss_gap * size / DEFAULT_SIZE
     return size, boss_gap
 
 
 def assembled_tiles(
     part: str = "inlay",
-    size: float | None = None,
+    size: float = DEFAULT_SIZE,
     wall: float = DEFAULT_WALL,
     edge_radius: float = DEFAULT_EDGE_RADIUS,
     fold_gap: float = DEFAULT_FOLD_GAP,
     snap_clearance: float = DEFAULT_SNAP_CLEARANCE,
     ball_diameter: float = DEFAULT_BALL_DIAMETER,
-    boss_gap: float | None = None,
+    boss_gap: float = DEFAULT_BOSS_GAP,
     inlay_depth: float = DEFAULT_INLAY_DEPTH,
     deboss_depth: float = DEFAULT_DEBOSS_DEPTH,
     post_diameter: float = DEFAULT_POST_DIAMETER,
@@ -938,14 +944,14 @@ def _net(tiles, hinges, size, edge_radius, fold_gap, bridge_thickness, ball_diam
 
 def action_die_net(
     part: str = "inlay",
-    size: float | None = None,
+    size: float = DEFAULT_SIZE,
     wall: float = DEFAULT_WALL,
     edge_radius: float = DEFAULT_EDGE_RADIUS,
     bridge_thickness: float = DEFAULT_BRIDGE_THICKNESS,
     fold_gap: float = DEFAULT_FOLD_GAP,
     snap_clearance: float = DEFAULT_SNAP_CLEARANCE,
     ball_diameter: float = DEFAULT_BALL_DIAMETER,
-    boss_gap: float | None = None,
+    boss_gap: float = DEFAULT_BOSS_GAP,
     inlay_depth: float = DEFAULT_INLAY_DEPTH,
     deboss_depth: float = DEFAULT_DEBOSS_DEPTH,
     post_diameter: float = DEFAULT_POST_DIAMETER,
@@ -970,7 +976,8 @@ def action_die_net(
       joint (the snap pair or the crossing posts on their shared edge)
 
     ``edge`` (alias ``size``, default ``DEFAULT_SIZE``) is the cube's edge;
-    ``boss_gap`` defaults to ``DEFAULT_BOSS_GAP`` scaled with it. ``joint`` is
+    ``boss_gap`` (default ``DEFAULT_BOSS_GAP``) is given for the 21 mm die and
+    scales with the edge. ``joint`` is
     ``"snap"`` (``snap_ball_diameter``, ``snap_interference``) or ``"press"``
     (``post_diameter``, ``post_interference``).
 
