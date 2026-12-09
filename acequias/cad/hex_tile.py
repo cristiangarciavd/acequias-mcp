@@ -74,6 +74,17 @@ def hex_tile(
     return Solid.extrude(base, Vector(0, 0, height))
 
 
+LINEAR_DEFLECTION = 0.0005
+"""Tessellation tolerance, relative to each edge's size in build123d.
+
+With 0.01 / 0.2 a 160 mm round piece came out 0.1 mm short of its box;
+at these values every piece's mesh box is within 0.01 mm of the solid's.
+"""
+
+ANGULAR_DEFLECTION = 0.05
+"""Tessellation angular tolerance in radians."""
+
+
 def export_stl(shape: Shape, path: str | os.PathLike[str]) -> Path:
     """Write ``shape`` as a binary STL in mm and return its path.
 
@@ -82,7 +93,10 @@ def export_stl(shape: Shape, path: str | os.PathLike[str]) -> Path:
     """
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    if not _b3d_export_stl(shape, out, ascii_format=False):
+    if not _b3d_export_stl(
+        shape, out, tolerance=LINEAR_DEFLECTION, angular_tolerance=ANGULAR_DEFLECTION,
+        ascii_format=False,
+    ):
         raise RuntimeError(f"build123d could not write the STL to {out}")
     return out
 
@@ -114,7 +128,7 @@ def export_piece(shape: Shape, path: str | os.PathLike[str], format: str = "stl"
             raise RuntimeError(f"build123d could not write the STEP to {out}")
         return out
     mesher = Mesher(unit=Unit.MM)
-    mesher.add_shape(shape, linear_deflection=0.01, angular_deflection=0.2)
+    mesher.add_shape(shape, linear_deflection=LINEAR_DEFLECTION, angular_deflection=ANGULAR_DEFLECTION)
     buffer = BytesIO()
     mesher.write_stream(buffer, "3mf")
     out.write_bytes(buffer.getvalue())

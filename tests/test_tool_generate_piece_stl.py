@@ -141,7 +141,7 @@ async def test_listed_with_a_description():
     assert "cad" in tool.description
 
 
-async def test_input_schema_has_the_seven_types_and_only_piece():
+async def test_input_schema_has_every_type_piece_and_format():
     async with Client(app) as client:
         schema = (await tool_info(client)).input_schema
     assert set(schema["properties"]) == {"piece", "format"}

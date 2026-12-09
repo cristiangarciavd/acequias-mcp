@@ -249,3 +249,23 @@ def test_export_piece_rejects_bad_format_and_suffix(tmp_path):
     with pytest.raises(ValueError):
         export_piece(hex_tile(), tmp_path / "t.stl", "step")
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("fmt", ["stl", "3mf"])
+def test_export_piece_curved_box_matches_within_0_01_mm(tmp_path, fmt):
+    from build123d import Cylinder, Mesher
+
+    from acequias.cad.hex_tile import export_piece
+
+    solid = Cylinder(80, 5)  # a 160 mm round piece: the coarse case
+    path = export_piece(solid, tmp_path / f"c.{fmt}", fmt)
+    if fmt == "stl":
+        extents = trimesh.load_mesh(path, file_type="stl").extents
+    else:
+        mesher = Mesher()
+        mesher.read(str(path))
+        (raw,) = mesher.meshes
+        points = [v.Coordinates[0:3] for v in raw.GetVertices()]
+        extents = [max(p[i] for p in points) - min(p[i] for p in points) for i in range(3)]
+    for got, want in zip(extents, (160, 160, 5)):
+        assert abs(got - want) < 0.01
