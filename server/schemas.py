@@ -130,7 +130,10 @@ from acequias.model import (
     Tile,
     Varietal,
 )
+from acequias.game import TurnRecord
 from acequias.scoring import Score, WateredBodega, WateredVineyard
+from acequias.sim import ACTION_NAMES, V3_ACTION_NAMES
+from acequias.turn import BuildBodega
 
 TerrainName = Literal["river", "vineyard", "stone", "empty"]
 VarietalName = Literal[
@@ -1962,4 +1965,178 @@ def score_to_json(score: Score) -> dict[str, Any]:
         "bodegas": score.bodegas,
         "seat_bonus": score.seat_bonus,
         **extra,
+    }
+
+
+def floodgate_to_json(floodgate: Floodgate) -> dict[str, Any]:
+    """The floodgate JSON object for one `Floodgate`: its canal's `q`, `r` and `direction`."""
+    return {
+        "q": floodgate.hex.q,
+        "r": floodgate.hex.r,
+        "direction": direction_to_json(floodgate.direction),
+    }
+
+
+def bodega_to_json(bodega: BodegaBuilding) -> dict[str, Any]:
+    """The `{"hexes", "player"}` object for one `BodegaBuilding` (#166)."""
+    return {"hexes": vertex_to_json(bodega.vertex), "player": bodega.owner}
+
+
+def player_to_json(player: Player) -> dict[str, Any]:
+    """The player JSON object for one `Player`: id, debt, season, and drought."""
+    return {
+        "id": player.id,
+        "debt": player.debt,
+        "season": player.season,
+        "drought": player.drought,
+    }
+
+
+# --- A game: its board and its turn log (`replay_game`) -----------------------
+
+
+class BoardStateJSON(BaseModel):
+    """A board with its pieces, in the input shapes of `calculate_score`."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    hexes: list[HexJSON] = Field(
+        description=(
+            "The board hexes; empty on a river strip board (the shipped game), where strip "
+            "gives the river hexes."
+        )
+    )
+    strip: RiverStripJSON | None = Field(
+        default=None, exclude_if=_is_none,
+        description="The river strip (Rules v3 open board, the shipped game); left out on a field board.",
+    )
+    canals: list[CanalJSON] = Field(description="The canals on the board, in the board's order.")
+    floodgates: list[FloodgateJSON] = Field(description="The floodgates on the board.")
+    planted: list[PlantedVineyardJSON] = Field(
+        description="The vineyards planted on vertices (Rules v3), with their varietal now."
+    )
+    bodegas: list[BodegaBuildingJSON] = Field(
+        description="The bodegas built on vertices (Rules v3 bodega_building, #166)."
+    )
+    claims: list[ClaimJSON] | None = Field(
+        default=None, exclude_if=_is_none,
+        description="Rules v2 hex vineyard claims; left out when there are none.",
+    )
+
+
+def board_state_to_json(board: Board) -> dict[str, Any]:
+    """The `BoardStateJSON` object for `board`: hexes, strip, and every piece on it."""
+    return {
+        "hexes": [] if board.strip is not None else board_to_hexes(board),
+        "strip": strip_to_json(board),
+        "canals": [canal_to_json(canal) for canal in board.canals],
+        "floodgates": [floodgate_to_json(gate) for gate in board.floodgates],
+        "planted": planted_to_json(board),
+        "bodegas": [bodega_to_json(bodega) for bodega in board.bodegas],
+        "claims": claims_to_json(board) or None,
+    }
+
+
+TurnActionName = Literal[
+    "canal", "floodgate", "bribe", "pass", "die", "release", "resow", "decline", "plant", "move",
+    "bodega",
+]
+
+
+class EdgeJSON(BaseModel):
+    """A hex edge: the hex `q`, `r` and the side `direction`."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    q: int = Field(description="Axial q coordinate of the hex.")
+    r: int = Field(description="Axial r coordinate of the hex.")
+    direction: DirectionName = Field(description="The side of the hex.")
+
+
+class TurnJSON(BaseModel):
+    """One log record of a game: the round, who acted, the action, and its details.
+
+    Each detail is left out when the action has none.
+    """
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    round: int = Field(description="The round, from 1.")
+    player: str = Field(description="Id of the player who acted.")
+    action: TurnActionName = Field(
+        description=(
+            'The action, as in simulate_game\'s actions_per_game: "die" is a roll of the action '
+            'die, "floodgate" also the die\'s floodgate face, "resow" a hex or vertex resow, '
+            '"decline" leaving a rolled face unused.'
+        )
+    )
+    face: DieFaceName | None = Field(
+        default=None, exclude_if=_is_none,
+        description='The face rolled; given only on a "die" record.',
+    )
+    q: int | None = Field(
+        default=None, exclude_if=_is_none,
+        description="Axial q of the hex acted on (canal, floodgate, bribe, release, hex resow).",
+    )
+    r: int | None = Field(
+        default=None, exclude_if=_is_none,
+        description="Axial r of the hex acted on (canal, floodgate, bribe, release, hex resow).",
+    )
+    kind: KindName | None = Field(
+        default=None, exclude_if=_is_none, description="The canal shape placed."
+    )
+    rotation: int | None = Field(
+        default=None, exclude_if=_is_none, description="The canal's rotation, 0 to 5."
+    )
+    direction: DirectionName | None = Field(
+        default=None, exclude_if=_is_none,
+        description="The canal opening a floodgate closes, or the one released or bribed.",
+    )
+    hexes: VertexJSON | None = Field(
+        default=None, exclude_if=_is_none,
+        description="Rules v3: the vertex planted, resown, moved from, or built on.",
+    )
+    to: VertexJSON | None = Field(
+        default=None, exclude_if=_is_none, description="Rules v3 move: the vertex moved to."
+    )
+    to_edge: EdgeJSON | None = Field(
+        default=None, exclude_if=_is_none,
+        description="Rules v1 bribe: the edge the floodgate moved to; left out when it was removed.",
+    )
+
+
+# Each action type's name, as `simulate_game` counts it (`acequias.sim`).
+_TURN_ACTION_NAMES: dict[type, str] = dict(
+    (*ACTION_NAMES, *V3_ACTION_NAMES, (BuildBodega, "bodega"))
+)
+
+
+def turn_to_json(record: TurnRecord) -> dict[str, Any]:
+    """The `TurnJSON` object for one `acequias.game.TurnRecord`."""
+    action = record.action
+    details: dict[str, Any] = {}
+    hex_ = getattr(action, "hex", None)
+    if isinstance(hex_, Hex):
+        details.update(q=hex_.q, r=hex_.r)
+    kind = getattr(action, "kind", None)
+    if isinstance(kind, PieceKind):
+        details.update(kind=kind_to_json(kind), rotation=action.rotation)
+    direction = getattr(action, "direction", None)
+    if isinstance(direction, Direction):
+        details["direction"] = direction_to_json(direction)
+    vertex = getattr(action, "vertex", None)
+    if isinstance(vertex, Vertex):
+        details["hexes"] = vertex_to_json(vertex)
+    to = getattr(action, "to", None)
+    if isinstance(to, Vertex):
+        details["to"] = vertex_to_json(to)
+    elif isinstance(to, tuple):
+        details["to_edge"] = {"q": to[0].q, "r": to[0].r, "direction": direction_to_json(to[1])}
+    face = record.face
+    return {
+        "round": record.round,
+        "player": record.player,
+        "action": _TURN_ACTION_NAMES[type(action)],
+        **({"face": face.value} if face is not None else {}),
+        **details,
     }
