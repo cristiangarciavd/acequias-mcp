@@ -81,6 +81,7 @@ def ping() -> str:
 generate_board = app.tool()(tool_errors(board_tools.generate_board))
 calculate_score = app.tool()(tool_errors(score_tools.calculate_score))
 simulate_game = app.tool()(tool_errors(simulate_tools.simulate_game))
+replay_game = app.tool()(tool_errors(simulate_tools.replay_game))
 generate_piece_stl = app.tool()(tool_errors(piece_tools.generate_piece_stl))
 build_plate = app.tool()(tool_errors(plate_tools.build_plate))
 

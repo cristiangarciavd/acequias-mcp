@@ -1,9 +1,13 @@
-"""The `simulate_game` tool: many bot games and their balance statistics.
+"""The `simulate_game` tool (many bot games and their balance statistics) and
+`replay_game` (one of those games, turn by turn).
 
-The tool only checks input, builds `SimRules`, calls
+`simulate_game` only checks input, builds `SimRules`, calls
 `acequias.sim.simulate_game(rules, games, seed).to_json()`, and returns that
 JSON unchanged. Statistics come only from `acequias.sim`, and every value
-check from `SimRules`, `policy`, and `Preset`. `server.app` registers it.
+check from `SimRules`, `policy`, and `Preset`. `replay_game` takes the same
+inputs (the same annotated types), calls `acequias.sim.play_one`, and turns
+its `GameRecord` into the shared JSON of `server.schemas`. `server.app`
+registers both.
 """
 
 from __future__ import annotations
@@ -13,17 +17,30 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from acequias.bots import POLICIES
+from acequias.config import preset as shipped_preset
+from acequias.config import with_overrides
 from acequias.model import MAX_PLAYERS, MIN_PLAYERS
-from acequias.sim import SimRules
+from acequias.render import board_svg
+from acequias.sim import SimRules, play_one
+from acequias.sim import game_seed as seed_of_game
 from acequias.sim import simulate_game as run_simulation
 from server.schemas import (
     MODE_PLAYERS,
+    BoardStateJSON,
     ModeName,
+    PlayerJSON,
     PresetJSON,
     PresetOverridesJSON,
+    ScoreJSON,
+    TurnJSON,
     VarietalName,
+    board_state_to_json,
     mode_from_json,
+    mode_to_json,
     overrides_from_json,
+    player_to_json,
+    score_to_json,
+    turn_to_json,
 )
 from server.tools.board import MAX_SEED, pick_seed
 
@@ -129,23 +146,63 @@ class SimResultJSON(BaseModel):
     )
 
 
-def simulate_game(
-    mode: Annotated[
-        ModeName,
-        Field(description='Game mode: "normal" (full game) or "flash" (short game).'),
-    ],
-    players: Annotated[
-        int,
-        Field(
-            strict=True,
-            ge=MIN_PLAYERS,
-            le=MAX_PLAYERS,
-            description=(
-                f"Number of players, {MIN_PLAYERS} to {MAX_PLAYERS}; by mode: {MODE_PLAYERS} "
-                "(overrides.rounds can change the counts)."
-            ),
+# --- Inputs shared by simulate_game and replay_game ---------------------------
+
+ModeInput = Annotated[
+    ModeName,
+    Field(description='Game mode: "normal" (full game) or "flash" (short game).'),
+]
+PlayersInput = Annotated[
+    int,
+    Field(
+        strict=True,
+        ge=MIN_PLAYERS,
+        le=MAX_PLAYERS,
+        description=(
+            f"Number of players, {MIN_PLAYERS} to {MAX_PLAYERS}; by mode: {MODE_PLAYERS} "
+            "(overrides.rounds can change the counts)."
         ),
-    ],
+    ),
+]
+RunSeed = Annotated[int, Field(strict=True, ge=0, le=MAX_SEED)]
+PoliciesInput = Annotated[
+    list[PolicyName] | None,
+    Field(
+        description=(
+            "Optional bot policy per seat, seat 1 first; its length must equal players. "
+            f'Default: "{DEFAULT_POLICY}" in every seat.'
+        ),
+    ),
+]
+OverridesInput = Annotated[
+    PresetOverridesJSON,
+    Field(
+        description=(
+            "Optional preset values to replace (default: none, the mode's shipped Rules v3 "
+            "preset), in the shape of simulate_game's preset without mode, so a preset from one "
+            "result can be passed back."
+        ),
+    ),
+]
+
+
+def sim_rules(
+    mode: str, players: int, policies: list[str] | None, overrides: PresetOverridesJSON
+) -> SimRules:
+    """The `SimRules` for the shared inputs; `policies` None means the default in every seat."""
+    if policies is None:
+        policies = [DEFAULT_POLICY] * players
+    return SimRules(
+        mode=mode_from_json(mode),
+        players=players,
+        policies=tuple(policies),
+        overrides=overrides_from_json(overrides),
+    )
+
+
+def simulate_game(
+    mode: ModeInput,
+    players: PlayersInput,
     games: Annotated[
         int,
         Field(
@@ -156,7 +213,7 @@ def simulate_game(
         ),
     ] = DEFAULT_GAMES,
     seed: Annotated[
-        Annotated[int, Field(strict=True, ge=0, le=MAX_SEED)] | None,
+        RunSeed | None,
         Field(
             description=(
                 "Optional run seed, 0 to 2^53 - 1. The same input and seed always give the "
@@ -164,25 +221,8 @@ def simulate_game(
             ),
         ),
     ] = None,
-    policies: Annotated[
-        list[PolicyName] | None,
-        Field(
-            description=(
-                "Optional bot policy per seat, seat 1 first; its length must equal players. "
-                f'Default: "{DEFAULT_POLICY}" in every seat.'
-            ),
-        ),
-    ] = None,
-    overrides: Annotated[
-        PresetOverridesJSON,
-        Field(
-            description=(
-                "Optional preset values to replace (default: none, the mode's shipped Rules v3 "
-                "preset), in the shape of the result's preset without mode, so a preset from one "
-                "result can be passed back."
-            ),
-        ),
-    ] = {},  # noqa: B006 - never mutated; overrides_from_json copies it
+    policies: PoliciesInput = None,
+    overrides: OverridesInput = {},  # noqa: B006 - never mutated; overrides_from_json copies it
 ) -> SimResultJSON:
     """Simulate many Acequias games between bots and return balance statistics.
 
@@ -196,12 +236,133 @@ def simulate_game(
     """
     if seed is None:
         seed = pick_seed()
-    if policies is None:
-        policies = [DEFAULT_POLICY] * players
-    rules = SimRules(
-        mode=mode_from_json(mode),
-        players=players,
-        policies=tuple(policies),
-        overrides=overrides_from_json(overrides),
-    )
+    rules = sim_rules(mode, players, policies, overrides)
     return SimResultJSON.model_validate(run_simulation(rules, games, seed).to_json())
+
+
+# --- replay_game ---------------------------------------------------------------
+
+# `acequias.sim.game_seed` gives 63-bit seeds.
+MAX_GAME_SEED = 2**63 - 1
+
+
+class ReplayResultJSON(BaseModel):
+    """What `replay_game` returns: one game's inputs, turn log, final board, and scores."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    mode: ModeName = Field(description="The mode played.")
+    players: int = Field(description="The player count P.")
+    policies: list[str] = Field(description="The policy of each seat, seat 1 first.")
+    seed: int | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="The run seed given; left out when game_seed was given instead.",
+    )
+    i: int | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="The game index given with seed; left out when game_seed was given instead.",
+    )
+    game_seed: int = Field(description="The game's own seed; pass it again to replay the game.")
+    log: list[TurnJSON] = Field(
+        description=(
+            "Every log record in order: round, acting player, action and its details, and the "
+            'face rolled on a "die" record.'
+        )
+    )
+    board: BoardStateJSON = Field(
+        description="The final board, in the input shapes of calculate_score."
+    )
+    final_players: list[PlayerJSON] = Field(
+        description="The players at the end, in seat order, as calculate_score takes them."
+    )
+    scores: list[ScoreJSON] = Field(
+        description="One final score per player, in seat order, as calculate_score returns them."
+    )
+    winners: list[str] = Field(
+        description="Winning player ids in seat order; more than one only on a shared win."
+    )
+    svg: str | None = Field(
+        default=None, exclude_if=lambda value: value is None,
+        description="The final board picture as an SVG string; given only when svg is true.",
+    )
+
+
+def replay_game(
+    mode: ModeInput,
+    players: PlayersInput,
+    seed: Annotated[
+        RunSeed | None,
+        Field(
+            description=(
+                "The run seed of a simulate_game result, 0 to 2^53 - 1; give it with i, "
+                "or give game_seed instead."
+            ),
+        ),
+    ] = None,
+    i: Annotated[
+        Annotated[int, Field(strict=True, ge=0, le=MAX_SEED)] | None,
+        Field(description="With seed: the index of the game in the run, 0 or more."),
+    ] = None,
+    game_seed: Annotated[
+        Annotated[int, Field(strict=True, ge=0, le=MAX_GAME_SEED)] | None,
+        Field(
+            description=(
+                "The game's own seed, 0 to 2^63 - 1, instead of seed and i (as a replay "
+                "result returns it)."
+            ),
+        ),
+    ] = None,
+    policies: PoliciesInput = None,
+    overrides: OverridesInput = {},  # noqa: B006 - never mutated; overrides_from_json copies it
+    svg: Annotated[
+        bool,
+        Field(strict=True, description="Also return the final board as an SVG picture. Default false."),
+    ] = False,
+) -> ReplayResultJSON:
+    """Replay one simulated Acequias game and return its turn log, final board, and scores.
+
+    Takes the inputs of simulate_game plus either its run seed and a game
+    index i (game i of that run: its scores and winners equal the run's game
+    i) or the game's own game_seed. With no overrides it plays the shipped
+    Rules v3 preset. Returns the game seed, every turn in order (round,
+    player, action, and the die face rolled), the final board and players in
+    calculate_score's input shapes, the scores and winners, and with svg true
+    a picture of the final board.
+    """
+    if game_seed is not None:
+        if seed is not None or i is not None:
+            raise ValueError("give seed and i, or game_seed, not both")
+        where = f"game seed {game_seed}"
+        played_seed = game_seed
+    else:
+        if seed is None or i is None:
+            missing = "seed" if seed is None else "i"
+            raise ValueError(f"{missing} is missing: give seed and i, or game_seed")
+        played_seed = seed_of_game(seed, i)
+        where = f"game {i} (game seed {played_seed})"
+    rules = sim_rules(mode, players, policies, overrides)
+    # The preset checks `acequias.sim` runs before any game, so their errors keep
+    # their own message; only a game that cannot be set up names the game.
+    with_overrides(shipped_preset(rules.mode), **rules.overrides).check_players(players)
+    try:
+        record = play_one(rules, played_seed)
+    except ValueError as error:
+        raise ValueError(f"{where} cannot be set up: {error}") from error
+    final = record.final
+    picture = board_svg(final.board, [p.id for p in final.players]) if svg else None
+    return ReplayResultJSON.model_validate(
+        {
+            "mode": mode_to_json(final.mode),
+            "players": players,
+            "policies": list(rules.policies),
+            "seed": seed,
+            "i": i,
+            "game_seed": record.game_seed,
+            "log": [turn_to_json(turn) for turn in record.log],
+            "board": board_state_to_json(final.board),
+            "final_players": [player_to_json(p) for p in final.players],
+            "scores": [score_to_json(score) for score in record.scores.values()],
+            "winners": list(record.winners),
+            "svg": picture,
+        }
+    )
