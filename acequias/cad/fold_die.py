@@ -1,5 +1,5 @@
 """The foldable action die (#202): one printed cross net of 6 tiles, held shut
-by interleaving posts (#233).
+by snap joints (#284) or, as an option, interleaving posts (#233).
 
 The die is a hollow rounded cube cut into 6 identical tiles along the
 diagonal (mitre) planes, so each tile is a square plate with a curved outer
@@ -23,7 +23,21 @@ you fold it once along them and these features close the cube:
   neighbor's posts land at the mirrored places, so along every edge the 4
   posts alternate: two pairs cross each other ``g`` apart and press together
   by ``post_interference`` (a friction fit that holds the cube shut). They
-  swing past each other sideways as the tile folds, so they never collide
+  swing past each other sideways as the tile folds, so they never collide.
+  This is ``joint="press"``; the posts fit only from about a 21 mm edge
+- ``joint="snap"`` (the default, #284) instead: one snap pair in the middle
+  of every edge (``SnapDims``): a ball-head pin on one tile's inner face and
+  a split clip of two fingers on the neighbor's; the ball sits on the
+  diagonal plane between the two inner faces, so it reaches the clip in the
+  slot between the fingers, bends them aside by ``snap_interference`` and
+  settles in their spherical seat. Every tile carries 2 pins and 2 clips
+  (``_snap_plan``), so the die stays balanced. Pins and fingers stand
+  straight up from the inner face in the net, with the ball's underside a
+  45 degree cone: they print without supports
+
+``edge`` (or ``size``) sets the cube; the icons and the boss scale with it
+(the icons keep strokes of at least ``MIN_FEATURE``). ``VARIANTS`` names
+the 19 mm and 14 mm dies of #284.
 
 Icons for the 6 Rules v3 faces are drawn in code (no font) and sit flush in
 the outer face: ``action_die_net("inlay")`` has pockets ``inlay_depth``
@@ -48,6 +62,9 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
+from dataclasses import dataclass
+from functools import lru_cache
+from itertools import product
 
 from build123d import (
     Align,
@@ -57,6 +74,7 @@ from build123d import (
     Compound,
     Cone,
     Cylinder,
+    Face,
     Location,
     Plane,
     Polygon,
@@ -66,6 +84,8 @@ from build123d import (
     Solid,
     Vector,
     extrude,
+    offset,
+    scale,
 )
 
 DEFAULT_SIZE = 21.0
@@ -140,6 +160,44 @@ FACES: tuple[str, ...] = ("floodgate", "release", "resow", "move", "good_season"
 PARTS: tuple[str, ...] = ("inlay", "inlays", "debossed", "prototype")
 """The printable parts of the die, the variant of the ``action_die_net`` piece."""
 
+JOINTS: tuple[str, ...] = ("snap", "press")
+"""How the folded die is held shut: ``"snap"`` (#284) or ``"press"`` (#233)."""
+
+DEFAULT_JOINT = "snap"
+
+DEFAULT_SNAP_BALL_DIAMETER = 2.6
+"""Diameter in mm of each snap pin's ball head."""
+
+DEFAULT_SNAP_INTERFERENCE = 0.15
+"""Ball radius minus half the clip's slot, in mm (tune 0.10-0.30): how far
+the fingers bend aside, together, as the ball goes in or out."""
+
+SNAP_NECK_DIAMETER = 1.6
+"""Diameter in mm of the pin's neck, under the ball head."""
+
+SNAP_RECESS_CLEARANCE = 0.05
+"""How much larger in mm the clip's spherical seat is than the ball, so an
+engaged joint does not press (the closed die has no overlap)."""
+
+SNAP_FINGER = 0.8
+"""Thinnest part in mm of each clip finger, at the seat: two nozzle widths."""
+
+SNAP_FLOOR = 0.35
+"""Least gap in mm between a snap feature and the inner face it does not stand on."""
+
+SNAP_FLAT = 0.2
+"""How far in mm the pin's ball top is cut flat (it prints cleanly)."""
+
+SNAP_SPACING = 0.2
+"""Least gap in mm between the snap pairs of two edges that meet at a corner."""
+
+BOSS_CLEARANCE = 0.3
+"""Least gap in mm between a boss and the snap features around it."""
+
+VARIANTS: dict[str, dict[str, float]] = {"A-19mm": {"edge": 19.0}, "B-14mm": {"edge": 14.0}}
+"""The die variants of #284 (``scripts/die_variants.py``): the parameters
+that differ from the defaults. Both use the snap joint."""
+
 _BRIDGE_LIFT = 0.05
 """How far in mm the fold bridges sit above the tiles' outermost points, so
 the union never meets them along a line."""
@@ -174,6 +232,80 @@ def _check(name: str, value: float, low: float, high: float) -> None:
         raise ValueError(f"{name} must be between {low} and {high} mm, got {value!r}")
 
 
+@dataclass(frozen=True)
+class SnapDims:
+    """The sizes of one snap pair (#284), in mm.
+
+    Local frame of a pin or a clip: it stands on its tile's inner face at
+    ``z = 0``, the ball's center at ``(0, 0, depth)``. The clip's two fingers
+    stand on either side of the ball along ``y`` (along the die's edge) and
+    bend in ``y``; the slot between them, ``opening`` wide, is the ``xz``
+    plane, so the ball goes in from any direction in that plane.
+    """
+
+    ball_diameter: float
+    neck_diameter: float
+    interference: float
+    opening: float
+    """Width of the slot between the fingers, ``ball_diameter - 2 * interference``."""
+    seat_radius: float
+    """Radius of the spherical seat cut in the fingers (ball radius plus clearance)."""
+    cover: float
+    """How far each finger reaches past the ball's center in the slot plane."""
+    depth: float
+    """Distance from the ball's center to each of the two inner faces at the edge."""
+    finger_half_width: float
+    """Distance from the slot's middle to each finger's outer side."""
+
+    @property
+    def finger_height(self) -> float:
+        """Height of the fingers over their inner face."""
+        return self.depth + self.cover
+
+
+def snap_dims(
+    ball_diameter: float = DEFAULT_SNAP_BALL_DIAMETER,
+    interference: float = DEFAULT_SNAP_INTERFERENCE,
+) -> SnapDims:
+    """The snap pair's sizes; raises ``ValueError`` naming a parameter out of range."""
+    _check("snap_ball_diameter", ball_diameter, 2.0, 3.4)
+    _check("snap_interference", interference, 0.05, 0.35)
+    r = ball_diameter / 2
+    opening = ball_diameter - 2 * interference
+    if SNAP_NECK_DIAMETER / 2 > opening / 2 - 0.1 or r / math.sqrt(2) > opening / 2 - 0.05:
+        raise ValueError(
+            f"snap_interference: the slot ({opening:.2f} mm) must be wider than the pin's "
+            f"neck and its 45 degree cone, got {interference!r}"
+        )
+    seat = r + SNAP_RECESS_CLEARANCE
+    # The fingers cover the seat wherever it is wider than the slot, plus 0.2 mm.
+    cover = math.sqrt(seat * seat - opening * opening / 4) + 0.2
+    return SnapDims(
+        ball_diameter=ball_diameter,
+        neck_diameter=SNAP_NECK_DIAMETER,
+        interference=interference,
+        opening=opening,
+        seat_radius=seat,
+        cover=cover,
+        depth=max(r, cover) + SNAP_FLOOR,
+        finger_half_width=seat + SNAP_FINGER,
+    )
+
+
+def _boss_sizes(size: float, wall: float, dims: SnapDims | None) -> tuple[float, float]:
+    """``(base, top)`` sides of the central boss: ``BOSS_BASE`` and ``BOSS_TOP``
+    scaled with the edge, the base narrowed to clear the snap pairs."""
+    k = size / DEFAULT_SIZE
+    base, top = BOSS_BASE * k, BOSS_TOP * k
+    if dims is not None:
+        base = min(base, 2 * (size / 2 - wall - dims.depth - dims.cover - BOSS_CLEARANCE))
+    return base, min(top, base)
+
+
+def _default_boss_gap(size: float) -> float:
+    return DEFAULT_BOSS_GAP * size / DEFAULT_SIZE
+
+
 def _check_params(
     size: float,
     wall: float,
@@ -186,26 +318,47 @@ def _check_params(
     icon_depth: float,
     post_diameter: float = DEFAULT_POST_DIAMETER,
     post_interference: float = DEFAULT_POST_INTERFERENCE,
-) -> None:
-    _check("size", size, 16.0, 30.0)
+    joint: str = "press",
+    snap_ball_diameter: float = DEFAULT_SNAP_BALL_DIAMETER,
+    snap_interference: float = DEFAULT_SNAP_INTERFERENCE,
+) -> SnapDims | None:
+    """Raise ``ValueError`` naming the first parameter out of range; return the
+    snap sizes (``None`` for the press joint)."""
+    if joint not in JOINTS:
+        raise ValueError(f'joint must be "snap" or "press", got {joint!r}')
+    _check("edge (size)", size, 13.0, 30.0)
     _check("wall", wall, 1.2, 3.0)
     _check("edge_radius", edge_radius, 1.0, min(3.0, wall + 1.0))
     _check("bridge_thickness", bridge_thickness, 0.2, 0.8)
     _check("fold_gap", fold_gap, 0.1, 1.0)
     _check("snap_clearance", snap_clearance, 0.05, 0.3)
     _check("ball_diameter", ball_diameter, 0.8, 1.8)
-    _check("boss_gap", boss_gap, BOSS_TOP / 2 + 0.3, size / 2 - wall - 1.0)
     _check("icon_depth", icon_depth, 0.4, wall - MIN_FEATURE)
-    _check("post_diameter", post_diameter, 1.6, 2.4)
-    _check("post_interference", post_interference, 0.0, 0.3)
-    _, _, length = _post_layout(size, wall, post_diameter, post_interference)
-    reach = POST_SPREAD + 1.5 * post_diameter - post_interference
-    room = size / 2 - wall - length - 0.3
-    if reach > room:
-        raise ValueError(
-            f"post_diameter: the posts need {reach:.2f} mm from the middle of each edge "
-            f"but only {room:.2f} mm fit before the corner (a larger size or a thinner wall)"
-        )
+    dims = None
+    if joint == "press":
+        _check("post_diameter", post_diameter, 1.6, 2.4)
+        _check("post_interference", post_interference, 0.0, 0.3)
+        _, _, length = _post_layout(size, wall, post_diameter, post_interference)
+        reach = POST_SPREAD + 1.5 * post_diameter - post_interference
+        room = size / 2 - wall - length - 0.3
+        if reach > room:
+            raise ValueError(
+                f"post_diameter: the posts need {reach:.2f} mm from the middle of each edge "
+                f"but only {room:.2f} mm fit before the corner (a larger size or a thinner wall)"
+            )
+    else:
+        dims = snap_dims(snap_ball_diameter, snap_interference)
+        # Two pairs meet at each corner of a tile's inner face: each reaches
+        # finger_half_width along its edge and depth + cover in from it.
+        room = size / 2 - wall - dims.depth - dims.cover
+        if room < dims.finger_half_width + SNAP_SPACING:
+            raise ValueError(
+                f"edge: the snap pairs of two edges meet at each corner and need "
+                f"{dims.finger_half_width + SNAP_SPACING:.2f} mm, but only {room:.2f} mm fit "
+                "(a larger edge, a thinner wall or a smaller snap_ball_diameter)"
+            )
+    _, top = _boss_sizes(size, wall, dims)
+    _check("boss_gap", boss_gap, top / 2 + 0.3, size / 2 - wall - 1.0)
     room = _ball_room(size, wall, edge_radius, fold_gap)
     if ball_diameter / 2 > room:
         raise ValueError(
@@ -217,6 +370,7 @@ def _check_params(
             "ball_diameter / 2 must reach at least 0.1 mm into the next tile "
             f"(past BALL_INSET + fold_gap), got {ball_diameter!r} and fold_gap {fold_gap!r}"
         )
+    return dims
 
 
 def _post_layout(size: float, wall: float, post_diameter: float, post_interference: float):
@@ -245,6 +399,84 @@ def _posts(size: float, wall: float, post_diameter: float, post_interference: fl
             )
             result.append((post + tip).rotate(Axis.Z, 90 * k))
     return result
+
+
+def snap_pin(dims: SnapDims) -> Solid:
+    """The snap pin in its local frame (``SnapDims``): a neck, a 45 degree cone
+    and the ball head, its top cut ``SNAP_FLAT`` flat. Printed upright, no
+    overhang is over 45 degrees."""
+    r = dims.ball_diameter / 2
+    rn = dims.neck_diameter / 2
+    p = dims.depth
+    bottom = (Align.CENTER, Align.CENTER, Align.MIN)
+    # The cone is tangent to the ball where its surface turns 45 degrees and
+    # runs 0.05 mm on into it, so the two meet in a clean seam.
+    tangent = p - r / math.sqrt(2)
+    cone_bottom = tangent - (r / math.sqrt(2) - rn)
+    cone = Cone(rn, r / math.sqrt(2) + 0.05, tangent + 0.05 - cone_bottom, align=bottom).moved(
+        Location((0, 0, cone_bottom))
+    )
+    neck = Cylinder(rn, cone_bottom + 0.06, align=bottom).moved(Location((0, 0, -0.01)))
+    # Poles on the axis: the lower one inside the cone, the upper one cut off.
+    ball = Solid.make_sphere(r, plane=Plane(origin=(0, 0, p), z_dir=(0, 0, 1)))
+    ball = ball & Box(3 * r, 3 * r, 2 * r - SNAP_FLAT, align=bottom).moved(Location((0, 0, p - r)))
+    return _one_solid(neck + cone + ball)
+
+
+def snap_clip(dims: SnapDims) -> list[Solid]:
+    """The snap clip's two fingers in their local frame (``SnapDims``): a block
+    split by the ``opening`` slot, with the spherical seat cut in it."""
+    p = dims.depth
+    bottom = (Align.CENTER, Align.CENTER, Align.MIN)
+    block = Box(2 * dims.cover, 2 * dims.finger_half_width, dims.finger_height + 0.01, align=bottom)
+    block = block.moved(Location((0, 0, -0.01)))
+    slot = Box(2 * dims.cover + 1, dims.opening, 2 * dims.finger_height + 1)
+    # The seat's poles are in the slot, so none is left on its surface.
+    seat = Solid.make_sphere(dims.seat_radius, plane=Plane(origin=(0, 0, p), z_dir=(0, 0, 1)))
+    fingers = (block - slot) - seat
+    solids = sorted(fingers.solids(), key=lambda s: s.center().Y)
+    if len(solids) != 2:
+        raise RuntimeError(f"expected two clip fingers, got {len(solids)}")
+    return solids
+
+
+_TEMPLATE_EDGES = ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0))
+"""Outward directions of the template's 4 edges; edge ``k`` is edge 0 turned
+``90 * k`` degrees about ``z``."""
+
+_PATTERNS = ((0, 2), (0, 1))
+"""The template edges that carry pins (the others carry clips): opposite
+edges, else two edges at a corner."""
+
+
+@lru_cache(maxsize=None)
+def _snap_plan() -> tuple[tuple[int, ...], dict[tuple[int, int, int], int]]:
+    """``(pins, turns)``: the snap template has pins on its edges ``pins`` and
+    clips on the other two; face ``normal`` uses it turned ``90 * turns[normal]``
+    degrees about ``z`` before it goes to its place. On every edge of the
+    cube one tile has the pin and the other the clip, and each tile has 2
+    pins and 2 clips, so the die's center of mass stays at its center."""
+    neighbors = {}
+    for normal, _, turn in _LAYOUT:
+        found = []
+        for d in _TEMPLATE_EDGES:
+            marker = turn(Pos(*(6 * x for x in d)) * Box(0.1, 0.1, 0.1)).center()
+            found.append(tuple(int(round(v / 6)) for v in (marker.X, marker.Y, marker.Z)))
+        neighbors[normal] = found
+    normals = [normal for normal, _, _ in _LAYOUT]
+    for pins in _PATTERNS:
+        for turns in product(range(4), repeat=len(normals)):
+            pin_edges = set()
+            ok = True
+            for normal, q in zip(normals, turns):
+                for k in pins:
+                    edge = (normal, neighbors[normal][(k + q) % 4])
+                    if (edge[1], edge[0]) in pin_edges:
+                        ok = False
+                    pin_edges.add(edge)
+            if ok and len(pin_edges) == 12:
+                return pins, dict(zip(normals, turns))
+    raise RuntimeError("no snap plan found")
 
 
 def _ball_offsets(size: float, wall: float, edge_radius: float, fold_gap: float):
@@ -302,27 +534,33 @@ def _template(
     boss_gap: float,
     post_diameter: float = DEFAULT_POST_DIAMETER,
     post_interference: float = DEFAULT_POST_INTERFERENCE,
+    dims: SnapDims | None = None,
 ) -> Solid:
-    """The bottom tile (outer face ``-z``) of the assembled die, without an icon."""
+    """The bottom tile (outer face ``-z``) of the assembled die, without an icon.
+
+    With ``dims`` (the snap joint) it has a pin on the edges of
+    ``_snap_plan()``'s pattern and a clip on the others; else the press posts.
+    """
     h = size / 2
     rounded = _rounded_cube(size, edge_radius)
     inner = Box(size - 2 * wall, size - 2 * wall, size - 2 * wall)
     # The tile's pyramid: -z >= max(|x|, |y|) + offset, the mitre planes moved
     # fold_gap / 2 away from the true diagonal planes.
-    offset = fold_gap / 2 * math.sqrt(2)
-    near, far = offset + 1.0, h + 1.0
+    mitre = fold_gap / 2 * math.sqrt(2)
+    near, far = mitre + 1.0, h + 1.0
     pyramid = Solid.make_loft(
         [
-            Rectangle(2 * (near - offset), 2 * (near - offset)).wire().moved(Location((0, 0, -near))),
-            Rectangle(2 * (far - offset), 2 * (far - offset)).wire().moved(Location((0, 0, -far))),
+            Rectangle(2 * (near - mitre), 2 * (near - mitre)).wire().moved(Location((0, 0, -near))),
+            Rectangle(2 * (far - mitre), 2 * (far - mitre)).wire().moved(Location((0, 0, -far))),
         ]
     )
     tile = (rounded & pyramid) - inner
     boss_height = h - wall - boss_gap
+    boss_base, boss_top = _boss_sizes(size, wall, dims)
     boss = Solid.make_loft(
         [
-            Rectangle(BOSS_BASE, BOSS_BASE).wire().moved(Location((0, 0, -(h - wall) - 0.01))),
-            Rectangle(BOSS_TOP, BOSS_TOP).wire().moved(Location((0, 0, -(h - wall) + boss_height))),
+            Rectangle(boss_base, boss_base).wire().moved(Location((0, 0, -(h - wall) - 0.01))),
+            Rectangle(boss_top, boss_top).wire().moved(Location((0, 0, -(h - wall) + boss_height))),
         ]
     )
     tile = tile + boss
@@ -339,8 +577,19 @@ def _template(
             r + snap_clearance, plane=Plane(origin=(a + u, -s, -a + u), z_dir=(0, 1, 0))
         )
         tile = (tile + ball.rotate(Axis.Z, 90 * k)) - socket.rotate(Axis.Z, 90 * k)
-    for post in _posts(size, wall, post_diameter, post_interference):
-        tile = tile + post
+    if dims is None:
+        for post in _posts(size, wall, post_diameter, post_interference):
+            tile = tile + post
+        return _one_solid(tile)
+    c = h - wall
+    pins, _ = _snap_plan()
+    # The ball's center is depth from both inner faces at the edge: on the
+    # diagonal plane, where the neighbor's pin or clip meets this tile's.
+    place = Location((c - dims.depth, 0, -c))
+    pin, fingers = snap_pin(dims).moved(place), [f.moved(place) for f in snap_clip(dims)]
+    for k in range(4):
+        for part in [pin] if k in pins else fingers:
+            tile = tile + part.rotate(Axis.Z, 90 * k)
     return _one_solid(tile)
 
 
@@ -441,9 +690,94 @@ ICONS: dict[str, Callable[[], object]] = {
 """Each face's icon as a function that draws it (a build123d sketch)."""
 
 
+def _dilate(sketch, amount: float):
+    """``sketch`` with every outline moved ``amount`` outward and every hole
+    shrunk by as much: its strokes get ``2 * amount`` wider. A hole that would
+    end up narrower than ``MIN_FEATURE`` is filled instead (it would not print)."""
+    result = None
+    for face in sketch.faces():
+        grown = offset(Face(face.outer_wire()), amount)
+        for hole in face.inner_wires():
+            size = Face(hole).bounding_box().size
+            if min(size.X, size.Y) - 2 * amount >= MIN_FEATURE:
+                grown = grown - offset(Face(hole), -amount)
+        result = grown if result is None else result + grown
+    return result
+
+
+THINNEST_STROKE = 0.7
+"""The thinnest stroke in ``ICONS`` at the 21 mm size, in mm: the frame round
+the truck's window. ``icon_sketch`` widens the strokes of a smaller die's
+icons so that this one is still ``MIN_FEATURE`` wide."""
+
+
+def icon_sketch(face: str, size: float = DEFAULT_SIZE):
+    """The icon of ``face`` for a die of edge ``size``: ``ICONS[face]`` scaled by
+    ``size / DEFAULT_SIZE``. On a smaller die its strokes are then widened
+    (``_dilate``) so that none is under ``MIN_FEATURE``."""
+    k = size / DEFAULT_SIZE
+    sketch = ICONS[face]()
+    if k == 1:
+        return sketch
+    sketch = scale(sketch, by=k)
+    widen = (MIN_FEATURE - k * THINNEST_STROKE) / 2
+    if k < 1 and widen > 0:
+        sketch = _dilate(sketch, widen)
+    return sketch
+
+
+def _erode_ok(face, amount: float) -> bool:
+    """True if shrinking every stroke of ``face`` by ``amount`` per side keeps it
+    whole: it does not vanish or split and no hole breaks through."""
+    try:
+        shrunk = offset(Face(face.outer_wire()), -amount)
+        for hole in face.inner_wires():
+            shrunk = shrunk - offset(Face(hole), amount)
+    except Exception:  # noqa: BLE001 - the offset collapses: the stroke is gone
+        return False
+    faces = shrunk.faces() if shrunk is not None else []
+    return len(faces) == 1 and len(faces[0].inner_wires()) == len(face.inner_wires())
+
+
+def _narrowest(face) -> float:
+    """Twice the largest per-side shrink that keeps ``face`` whole, to 0.01 mm."""
+    low, high = 0.0, 2.0
+    while high - low > 0.005:
+        mid = (low + high) / 2
+        low, high = (mid, high) if _erode_ok(face, mid) else (low, mid)
+    return 2 * low
+
+
+def icon_measures(size: float = DEFAULT_SIZE) -> dict[str, tuple[float, float, float]]:
+    """Each face's icon at edge ``size``: ``(width, height, narrowest stroke)`` in mm.
+
+    The narrowest stroke is measured on each drawn part of the icon on its
+    own (``_narrowest``), widened as in ``icon_sketch``: where two parts end
+    up touching, their join is not a stroke. Sharp tips and corners only get
+    trimmed by the shrink, so they do not count.
+    """
+    k = size / DEFAULT_SIZE
+    widen = (MIN_FEATURE - k * THINNEST_STROKE) / 2
+    result = {}
+    for face in FACES:
+        box = icon_sketch(face, size).bounding_box()
+        parts = ICONS[face]() if k == 1 else scale(ICONS[face](), by=k)
+        narrowest = math.inf
+        for part in parts.faces():
+            if k < 1 and widen > 0:
+                part = _dilate(part, widen).faces()[0]
+            narrowest = min(narrowest, _narrowest(part))
+        result[face] = (box.size.X, box.size.Y, narrowest)
+    return result
+
+
 def _icon_body(face: str, size: float, depth: float) -> Solid:
     """The icon of ``face`` as a body ``depth`` deep under the template's outer face."""
-    body = extrude(ICONS[face](), amount=depth, dir=(0, 0, 1))
+    body = extrude(icon_sketch(face, size), amount=depth, dir=(0, 0, 1))
+    solids = body.solids()
+    if len(solids) > 1:
+        # Parts that touch after widening become one body (no shared faces in the STL).
+        body = solids[0].fuse(*solids[1:]).clean()
     # Seen from outside the -z face: turn about x (no mirror), then move down.
     body = body.rotate(Axis.X, 180).moved(Location((0, 0, -size / 2 + depth)))
     return body
@@ -460,20 +794,37 @@ def _tiles(
     icon_depth: float | None,
     post_diameter: float = DEFAULT_POST_DIAMETER,
     post_interference: float = DEFAULT_POST_INTERFERENCE,
+    dims: SnapDims | None = None,
 ) -> dict[tuple[int, int, int], tuple[Solid, Solid | None]]:
     """Each face normal -> (tile, inlay or None), in the assembled frame."""
     template = _template(size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap,
-                         post_diameter, post_interference)
+                         post_diameter, post_interference, dims)
+    turns = _snap_plan()[1] if dims is not None else {}
     result = {}
     for normal, face, turn in _LAYOUT:
+        # The tile's body is 4-fold symmetric but for the snap pattern, so
+        # turning it about z only moves its pins and clips to other edges.
+        body = template.rotate(Axis.Z, 90 * turns[normal]) if turns.get(normal) else template
         if icon_depth is None:
-            tile, inlay = template, None
+            tile, inlay = body, None
         else:
             icon = _icon_body(face, size, icon_depth)
-            tile, inlay = _one_solid(template - icon), icon & template
+            tile, inlay = _one_solid(body - icon), icon & body
             inlay = turn(inlay)
         result[normal] = (turn(tile), inlay)
     return result
+
+
+def _resolve(edge: float | None, size: float, boss_gap: float) -> tuple[float, float]:
+    """``(size, boss_gap)``: ``edge`` overrides ``size`` (one parameter, two names);
+    ``boss_gap`` is given for the 21 mm die and scales with the edge."""
+    if edge is not None:
+        if size != DEFAULT_SIZE and size != edge:
+            raise ValueError(f"edge and size are the same parameter, got {edge!r} and {size!r}")
+        size = edge
+    if isinstance(size, (int, float)) and math.isfinite(size) and isinstance(boss_gap, (int, float)):
+        boss_gap = boss_gap * size / DEFAULT_SIZE
+    return size, boss_gap
 
 
 def assembled_tiles(
@@ -489,24 +840,30 @@ def assembled_tiles(
     deboss_depth: float = DEFAULT_DEBOSS_DEPTH,
     post_diameter: float = DEFAULT_POST_DIAMETER,
     post_interference: float = DEFAULT_POST_INTERFERENCE,
+    *,
+    edge: float | None = None,
+    joint: str = DEFAULT_JOINT,
+    snap_ball_diameter: float = DEFAULT_SNAP_BALL_DIAMETER,
+    snap_interference: float = DEFAULT_SNAP_INTERFERENCE,
 ) -> dict[str, tuple[Solid, Solid | None]]:
     """The folded die: face name -> (tile, inlay or None), centered on the origin.
 
     ``part`` is ``"inlay"`` (pockets ``inlay_depth`` deep, with their inlays),
     ``"debossed"`` (``deboss_depth`` deep, no inlays) or ``"plain"`` (no
-    icons). Same checks as ``action_die_net``.
+    icons). Same parameters and checks as ``action_die_net``.
     """
     depth = {"inlay": inlay_depth, "debossed": deboss_depth, "plain": None}
     if part not in depth:
         raise ValueError(f'part must be "inlay", "debossed" or "plain", got {part!r}')
-    _check_params(
+    size, boss_gap = _resolve(edge, size, boss_gap)
+    dims = _check_params(
         size, wall, edge_radius, DEFAULT_BRIDGE_THICKNESS, fold_gap, snap_clearance,
         ball_diameter, boss_gap, depth[part] if depth[part] is not None else DEFAULT_INLAY_DEPTH,
-        post_diameter, post_interference,
+        post_diameter, post_interference, joint, snap_ball_diameter, snap_interference,
     )
     tiles = _tiles(
         size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap, depth[part],
-        post_diameter, post_interference,
+        post_diameter, post_interference, dims,
     )
     faces = {normal: face for normal, face, _ in _LAYOUT}
     return {faces[normal]: pair for normal, pair in tiles.items()}
@@ -599,6 +956,11 @@ def action_die_net(
     deboss_depth: float = DEFAULT_DEBOSS_DEPTH,
     post_diameter: float = DEFAULT_POST_DIAMETER,
     post_interference: float = DEFAULT_POST_INTERFERENCE,
+    *,
+    edge: float | None = None,
+    joint: str = DEFAULT_JOINT,
+    snap_ball_diameter: float = DEFAULT_SNAP_BALL_DIAMETER,
+    snap_interference: float = DEFAULT_SNAP_INTERFERENCE,
 ) -> Solid | Compound:
     """One printable part of the die, as laid on the plate (outer faces down).
 
@@ -610,8 +972,14 @@ def action_die_net(
     - ``"debossed"``: the whole net for a single-color printer, icons cut
       ``deboss_depth`` deep
     - ``"prototype"``: the bottom and ``+x`` tiles, no icons, with their
-      fold bridge, to tune ``bridge_thickness``, ``snap_clearance`` and
-      ``post_interference`` (the posts on their shared edge cross as on the die)
+      fold bridge, to tune ``bridge_thickness``, ``snap_clearance`` and the
+      joint (the snap pair or the crossing posts on their shared edge)
+
+    ``edge`` (alias ``size``, default ``DEFAULT_SIZE``) is the cube's edge;
+    ``boss_gap`` (default ``DEFAULT_BOSS_GAP``) is given for the 21 mm die and
+    scales with the edge. ``joint`` is
+    ``"snap"`` (``snap_ball_diameter``, ``snap_interference``) or ``"press"``
+    (``post_diameter``, ``post_interference``).
 
     The net (and the prototype) is centered at ``x = y = 0`` with its outer
     faces on ``z = 0``; the inlays share its frame. Its footprint is
@@ -621,12 +989,14 @@ def action_die_net(
     if part not in PARTS:
         allowed = ", ".join(f'"{p}"' for p in PARTS)
         raise ValueError(f"part must be one of {allowed}, got {part!r}")
+    size, boss_gap = _resolve(edge, size, boss_gap)
     depth = deboss_depth if part == "debossed" else inlay_depth
-    _check_params(size, wall, edge_radius, bridge_thickness, fold_gap, snap_clearance,
-                  ball_diameter, boss_gap, depth, post_diameter, post_interference)
+    dims = _check_params(size, wall, edge_radius, bridge_thickness, fold_gap, snap_clearance,
+                         ball_diameter, boss_gap, depth, post_diameter, post_interference,
+                         joint, snap_ball_diameter, snap_interference)
     icon_depth = None if part == "prototype" else depth
     tiles = _tiles(size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap,
-                   icon_depth, post_diameter, post_interference)
+                   icon_depth, post_diameter, post_interference, dims)
     if part == "inlays":
         return Compound(
             [_unfold(normal, size, edge_radius)(inlay) for normal, (_, inlay) in tiles.items()]
