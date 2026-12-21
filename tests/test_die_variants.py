@@ -65,6 +65,15 @@ if CAD:
 EDGES = {"A-19mm": 19.0, "B-14mm": 14.0}
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _cached_build_steps():
+    if not CAD:
+        yield
+        return
+    with die_cache.steps_cached():
+        yield
+
+
 def _union_box(tiles):
     """The bounding box of the tiles' union: the box around their boxes,
     as ``(lo, hi)`` per axis."""

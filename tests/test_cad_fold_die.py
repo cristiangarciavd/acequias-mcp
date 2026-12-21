@@ -42,6 +42,12 @@ def _center_of_mass(shapes):
     return [m / total for m in moment]
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _cached_build_steps():
+    with die_cache.steps_cached():
+        yield
+
+
 @pytest.fixture(scope="module")
 def tiles():
     return die_cache.tiles("inlay")
