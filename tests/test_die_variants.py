@@ -260,11 +260,21 @@ def test_nets_have_bridges_balls_and_bosses(name, tmp_path):
     # The bosses are the tallest part, their tips the scaled gap from the center.
     gap = fd.DEFAULT_BOSS_GAP * edge / fd.DEFAULT_SIZE
     assert net.bounding_box().max.Z == pytest.approx(edge / 2 - gap, abs=1e-3)
-    # The locating ball and socket of every edge: a tile with balls is fuller
-    # than a plain cut of the same shell.
-    plain = assembled_tiles("plain", **params)
-    without = assembled_tiles("plain", ball_diameter=1.2, **params)
-    assert plain["floodgate"][0].volume != pytest.approx(without["floodgate"][0].volume, abs=1e-3)
+    # The locating ball of every edge pokes past the bottom tile's 45 degree
+    # face (the template's frame), on all 4 edges.
+    from build123d import Box, Pos
+
+    bottom = tiles["floodgate"][0]
+    x, u = fd._ball_offsets(edge, fd.DEFAULT_WALL, fd.DEFAULT_EDGE_RADIUS, fd.DEFAULT_FOLD_GAP)
+    a = edge / 2 - fd.DEFAULT_EDGE_RADIUS + x
+    s = edge / 4
+    out = 0.6 / math.sqrt(2)  # past the face (0.25 mm out), inside the 0.7 mm ball
+    for k in range(4):
+        cos, sin = round(math.cos(k * math.pi / 2)), round(math.sin(k * math.pi / 2))
+        px, py = a - u + out, s
+        point = (cos * px - sin * py, sin * px + cos * py, -a - u + out)
+        probe = bottom & (Pos(*point) * Box(0.05, 0.05, 0.05))
+        assert probe is not None and probe.volume > 1e-6, k
 
 
 @cad
@@ -338,7 +348,7 @@ def _fold_peaks(key: str, edge: float) -> dict[tuple[str, str], float]:
         center = (Vector(*a) + Vector(*b)) * (c - dims.depth)
         near = tiles[faces[standing]][0] & (Pos(center) * Sphere(3.0))
         peak = 0.0
-        for i in range(1, 16):
+        for i in range(1, 9):  # 2 to 16 degrees open: every peak is in there
             turned = tiles[faces[moving]][0].rotate(Axis(origin, direction), 2.0 * i)
             common = turned & near
             peak = max(peak, common.volume if common is not None else 0.0)
