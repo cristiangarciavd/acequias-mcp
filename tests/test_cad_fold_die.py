@@ -1,4 +1,6 @@
-"""The foldable action die (#202, posts #233): `acequias.cad.fold_die`."""
+"""The foldable action die (#202, posts #233, snap joint #284): `acequias.cad.fold_die`.
+
+The post tests name `joint="press"`: the snap joint is the default since #284."""
 
 from __future__ import annotations
 
@@ -64,14 +66,20 @@ def test_faces_are_the_v3_die_faces():
 NORMALS = {face: normal for normal, face, _ in fold_die._LAYOUT}
 
 
+@pytest.fixture(scope="module")
+def press_tiles():
+    return assembled_tiles("plain", joint="press")
+
+
 @pytest.mark.parametrize("interference", [None, 0.05])
-def test_posts_interleave_and_press_on_all_12_edges(tiles, interference):
+def test_posts_interleave_and_press_on_all_12_edges(press_tiles, interference):
     # Tiles meet only where two crossing posts press together: two contacts per
     # edge, each exactly `post_interference` deep along the edge.
     if interference is None:
         interference = fold_die.DEFAULT_POST_INTERFERENCE
+        tiles = press_tiles
     else:
-        tiles = assembled_tiles("plain", post_interference=interference)
+        tiles = assembled_tiles("plain", joint="press", post_interference=interference)
     edges = 0
     for a, b in combinations(FACES, 2):
         common = tiles[a][0] & tiles[b][0]
@@ -214,13 +222,13 @@ def test_snap_clearance_widens_the_sockets(prototype):
     assert loose.volume < prototype.volume
 
 
-def test_prototype_posts_cross_on_its_edge(prototype):
+def test_prototype_posts_cross_on_its_edge(press_tiles):
     # The prototype is the two tiles unfolded: their 4 edge posts stand side by
     # side along the fold line, ready to cross when folded.
-    plain = assembled_tiles("plain")
-    common = plain["floodgate"][0] & plain["good_season"][0]
+    common = press_tiles["floodgate"][0] & press_tiles["good_season"][0]
     assert len(common.solids()) == 2
-    assert action_die_net("prototype", post_diameter=2.2).volume > prototype.volume
+    press = action_die_net("prototype", joint="press")
+    assert action_die_net("prototype", joint="press", post_diameter=2.2).volume > press.volume
 
 
 def test_build_piece_dispatches_the_die():
@@ -243,9 +251,9 @@ def test_build_piece_dispatches_the_die():
         ({"part": "debossed", "deboss_depth": 1.5}, "icon_depth"),
         ({"ball_diameter": 1.8}, "ball_diameter"),
         ({"ball_diameter": 0.9, "fold_gap": 0.4}, "ball_diameter"),
-        ({"post_diameter": 3.0}, "post_diameter"),
-        ({"size": 17.0}, "post_diameter"),
-        ({"post_interference": 0.4}, "post_interference"),
+        ({"post_diameter": 3.0, "joint": "press"}, "post_diameter"),
+        ({"size": 17.0, "joint": "press"}, "post_diameter"),
+        ({"post_interference": 0.4, "joint": "press"}, "post_interference"),
     ],
 )
 def test_bad_sizes_raise_naming_the_parameter(kwargs, name):
