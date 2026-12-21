@@ -130,54 +130,67 @@ def readme(out: Path, rows: list[dict], icons: dict[str, tuple[float, float, flo
         f"Made by `{COMMAND} --out {fp.out_label(out, OUT_DIR)}`. Output folders are never "
         "overwritten: the next run needs a new `--out` folder.",
         "",
-        "Two smaller foldable action dice held shut by snap joints instead of the 21 mm die's "
-        "press-fit posts. Each folder holds the net with icon pockets, the icon inlays for a "
-        "second color (load both STLs as parts of one object, as for the full set's die) and a "
-        "joint coupon. Print the coupon first.",
+        "Two smaller foldable action dice held shut by snap joints, built like a fold-flat die "
+        "with solid tiles (the full set keeps the 21 mm press-fit die). Each folder holds the net "
+        "with icon pockets, the icon inlays for a second color (load both STLs as parts of one "
+        "object, as for the full set's die) and a joint coupon. Print the coupon first.",
         "",
         "## Variants",
         "",
-        "| Folder | Edge | Tile | Net outline (mm) | Boss base / top / gap | Grams |",
-        "| --- | ---: | ---: | --- | --- | ---: |",
+        "| Folder | Edge | Net outline (mm) | Tile height | Turned clips | Grams |",
+        "| --- | ---: | --- | ---: | ---: | ---: |",
     ]
     for r in rows:
         lines.append(
-            f"| `{r['name']}/` | {r['edge']:g} mm | {fd.DEFAULT_WALL:g} mm | "
-            f"{r['x']:.1f} x {r['y']:.1f} x {r['z']:.1f} | "
-            f"{r['boss'][0]:.2f} / {r['boss'][1]:.2f} / {r['gap']:.2f} mm | {r['grams']:.1f} |")
+            f"| `{r['name']}/` | {r['edge']:g} mm | {r['x']:.1f} x {r['y']:.1f} | "
+            f"{r['z']:.2f} mm | 6 at {r['angle']:.1f} degrees | {r['grams']:.1f} |")
+    reach, half = fd._pocket(dims)
     lines += [
         "",
         "Grams by the `_docs/print-budget.md` method (`scripts/print_budget.py`), net and inlays. "
-        f"Both: rounded cube ({fd.DEFAULT_EDGE_RADIUS:g} mm edge radius), tiles "
-        f"{fd.DEFAULT_WALL:g} mm thick with 45 degree edges, {fd.DEFAULT_FOLD_GAP:g} mm apart "
-        f"when folded, fold bridges {fd.DEFAULT_BRIDGE_THICKNESS:g} mm (2 layers) on the 5 fold "
-        f"lines, locating balls {fd.DEFAULT_BALL_DIAMETER:g} mm in sockets "
-        f"{fd.DEFAULT_SNAP_CLEARANCE:g} mm wider, one central boss per tile, icons as flush "
-        f"inlays {fd.DEFAULT_INLAY_DEPTH:g} mm deep.",
+        "Each tile is solid: the whole pyramid from its face toward the cube's center, its 45 "
+        "degree bevels meeting the neighbors' face to face, cut flat "
+        f"{fd.DEFAULT_BOSS_GAP:g} x edge / 21 mm short of the center (that flat top is the boss; the "
+        "six meet at the center). At the middle of each edge a pocket "
+        f"{2 * half:.1f} mm long reaches {reach:.2f} mm in from a floor {fd.DEFAULT_WALL:g} mm under the "
+        "outer face; the snap pair stands in it. Rounded cube "
+        f"({fd.DEFAULT_EDGE_RADIUS:g} mm edge radius), tiles {fd.DEFAULT_FOLD_GAP:g} mm apart when "
+        f"folded, fold bridges {fd.DEFAULT_BRIDGE_THICKNESS:g} mm (2 layers) on the 5 fold lines, "
+        f"locating balls {fd.DEFAULT_BALL_DIAMETER:g} mm in sockets {fd.DEFAULT_SNAP_CLEARANCE:g} mm "
+        f"wider, icons as flush inlays {fd.DEFAULT_INLAY_DEPTH:g} mm deep.",
         "",
         "## Snap joint",
         "",
         "One snap pair in the middle of each of the 12 edges: a ball-head pin on one tile and a "
-        "split clip of two fingers on the other. Each tile has 2 pins (on opposite edges) and 2 "
-        "clips, so the die stays balanced (its center of mass is at its center).",
+        "split clip of two fingers on the other. Each tile has 2 pins and 2 clips, so the die "
+        "stays balanced (its center of mass is at its center).",
         "",
         f"- Pin: ball {dims.ball_diameter:g} mm, its top cut {fd.SNAP_FLAT:g} mm flat, on a "
         f"{dims.neck_diameter:g} mm neck through a 45 degree cone; the ball's center is "
-        f"{dims.depth:.2f} mm from both inner faces at the edge",
-        f"- Clip: two fingers {2 * dims.cover:.2f} mm long and {dims.finger_height:.2f} mm tall, "
-        f"a slot {dims.opening:.2f} mm wide between them, and a spherical seat "
-        f"{2 * dims.seat_radius:.2f} mm across cut in them; each finger is at least "
-        f"{fd.SNAP_FINGER:g} mm thick (at the seat) and {dims.finger_half_width - dims.opening / 2:.2f} "
-        "mm elsewhere",
+        f"{dims.depth:.2f} mm from both pocket floors, halfway up the bevel",
+        f"- Clip: two fingers {dims.finger_height:.2f} mm tall, a slot {dims.opening:.2f} mm wide "
+        f"between them, and a spherical seat {2 * dims.seat_radius:.2f} mm across cut in them; "
+        f"each finger is at least {fd.SNAP_FINGER:g} mm thick (at the seat)",
         f"- Interference {dims.interference:.2f} mm (ball radius minus half the slot): the "
-        f"fingers bend aside as the ball goes in or out. Engaged, the ball sits in the seat with "
+        "fingers bend aside as the ball goes in or out. Engaged, the ball sits in the seat with "
         f"{fd.SNAP_RECESS_CLEARANCE:g} mm clearance, so the closed die does not press",
-        "- No supports: pins and fingers stand straight up from the inner faces in the net, the "
+        "- Straight in: on the 6 edges that close skewed (the 4 side edges and the top's two side "
+        "edges) the clip is on the tile that already stands and its slot is turned to the ball's "
+        "path, with a channel for the pin's neck. The tests fold each tile about its real fold "
+        "line and check that every ball goes into its clip with no more overlap than a straight "
+        "push",
+        "- No supports: pins and fingers stand straight up from the pocket floors in the net, the "
         "ball's underside is a 45 degree cone, and the seat's overhang is under 35 degrees",
         "",
-        "Folding: fold two neighboring sides up together, then the other two, then the top; each "
-        "ball goes into its clip along the slot. On the top's two side edges the ball comes in "
-        "about 25 degrees off the slot: press those edges home by hand.",
+        "## Fold order",
+        "",
+        "Keep this order: the clips are laid out for it.",
+        "",
+        "1. Lay the net outer faces down; the middle tile stays on the table",
+        "2. Fold up the two sides in line with the top tile (the one that carries the top, and "
+        "the one opposite it), together or one after the other",
+        "3. Fold up the other two sides; each clicks into both standing sides",
+        "4. Fold the top over and press it shut",
         "",
         "## Joint coupon",
         "",
@@ -226,9 +239,10 @@ def build(out: Path) -> None:
         box = net.bounding_box().size
         grams = pb.grams_of(net.volume, net.area) + sum(
             pb.grams_of(s.volume, s.area) for s in inlays.solids())
+        plan = fd._snap_plan(edge, fd.DEFAULT_WALL, fd.DEFAULT_EDGE_RADIUS, fd.snap_dims().depth)
+        angle = max(abs(a) for roles in plan.values() for _, a in roles)
         rows.append({"name": name, "edge": edge, "x": box.X, "y": box.Y, "z": box.Z,
-                     "boss": fd._boss_sizes(edge, fd.DEFAULT_WALL, fd.snap_dims()),
-                     "gap": fd._default_boss_gap(edge), "grams": grams})
+                     "angle": angle, "grams": grams})
         print(f"  {name}: net {box.X:.1f} x {box.Y:.1f} mm, {grams:.1f} g", flush=True)
     (out / PREVIEW).write_text(icons_svg(PREVIEW_EDGE), encoding="utf-8")
     icons = fd.icon_measures(PREVIEW_EDGE)

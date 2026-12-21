@@ -83,7 +83,7 @@ def _tiles(key: str):
             # Posts touching (no interference), so the closed die can be checked for overlap.
             _CACHE[key] = assembled_tiles("plain", joint="press", post_interference=0.0)
         elif key == "21-snap":
-            _CACHE[key] = assembled_tiles("plain")
+            _CACHE[key] = assembled_tiles("plain", joint="snap")
         else:
             _CACHE[key] = assembled_tiles("plain", **fd.VARIANTS[key])
     return _CACHE[key]
@@ -92,8 +92,10 @@ def _tiles(key: str):
 @cad
 def test_variants_are_the_19_and_14_mm_snap_dice():
     assert {name: v["edge"] for name, v in fd.VARIANTS.items()} == EDGES
+    assert {v["joint"] for v in fd.VARIANTS.values()} == {"snap"}
     assert tuple(fd.VARIANTS) == dv.VARIANT_NAMES
-    assert fd.DEFAULT_JOINT == "snap" and fd.DEFAULT_SIZE == 21.0
+    # The full set's die stays the 21 mm press die.
+    assert fd.DEFAULT_JOINT == "press" and fd.DEFAULT_SIZE == 21.0
     assert fd.DEFAULT_WALL >= 2.0  # tile thickness in both variants
 
 
@@ -183,7 +185,7 @@ def test_each_edge_has_one_pin_and_one_clip(name):
 def test_snap_interference_is_0_10_to_0_30_mm_measured(name):
     from build123d import Box, Pos
 
-    dims = fd.snap_dims(**{k: v for k, v in fd.VARIANTS[name].items() if k != "edge"})
+    dims = fd.snap_dims()
     pin = fd.snap_pin(dims)
     ball_radius = pin.bounding_box().size.X / 2
     # The clip's opening: the gap between its fingers above the seat.
@@ -205,7 +207,8 @@ def test_snap_parts_print_without_supports():
     # Printed as in the net: standing on z = 0. No face overhangs more than 45
     # degrees, except the bottom on the bed.
     dims = fd.snap_dims()
-    for part in [fd.snap_pin(dims), *fd.snap_clip(dims)]:
+    for part in [fd.snap_pin(dims), *fd.snap_clip(dims), *fd.snap_clip(dims, 25.5),
+                 *fd.snap_clip(dims, -19.0)]:
         vertices, triangles = part.tessellate(0.01, 0.1)
         steep = 0.0
         for a, b, c in triangles:
@@ -223,15 +226,15 @@ def test_snap_parts_print_without_supports():
 @cad
 def test_walls_below_0_8_mm_and_dice_too_small_for_their_joint_raise():
     with pytest.raises(ValueError, match="wall"):
-        action_die_net("prototype", edge=14, wall=0.6)
+        action_die_net("prototype", edge=14, wall=0.6, joint="snap")
     with pytest.raises(ValueError, match="edge"):
-        action_die_net("prototype", edge=13)
+        action_die_net("prototype", edge=13, joint="snap")
     with pytest.raises(ValueError, match="post_diameter"):
         action_die_net("prototype", edge=14, joint="press")
     with pytest.raises(ValueError, match="joint"):
         action_die_net("prototype", joint="glue")
     with pytest.raises(ValueError, match="snap_interference"):
-        action_die_net("prototype", snap_interference=0.5)
+        action_die_net("prototype", joint="snap", snap_interference=0.5)
     # The material under an icon pocket stays at least 0.8 mm.
     assert fd.DEFAULT_WALL - fd.DEFAULT_INLAY_DEPTH >= fd.MIN_FEATURE
 
@@ -292,3 +295,79 @@ def test_coupon_and_preview(tmp_path):
     assert len(coupon.solids()) == 2
     svg = dv.icons_svg(14.0)
     assert svg.startswith("<svg") and svg.count("<path") == 6
+
+
+# --- Folding (#284 QA): every ball goes straight into its clip ------------------------
+
+
+def _designed_engage_overlap() -> float:
+    """The most the pin overlaps the fingers when the ball goes straight into an
+    unturned clip, in the slot's plane at 45 degrees (as on a fold line), mm^3."""
+    from build123d import Axis, Location
+
+    dims = fd.snap_dims()
+    # The pin as its tile holds it: neck along +x, ball in the seat.
+    pin = fd.snap_pin(dims).moved(Location((0, 0, -dims.depth))).rotate(Axis.Y, -90)
+    pin = pin.moved(Location((0, 0, dims.depth)))
+    fingers = fd.snap_clip(dims)
+    peak = 0.0
+    for i in range(1, 30):
+        step = i * 0.1 / math.sqrt(2)
+        moved = pin.moved(Location((step, 0, step)))
+        peak = max(peak, sum((f & moved).volume if (f & moved) is not None else 0.0
+                             for f in fingers))
+    return peak
+
+
+def _fold_peaks(key: str, edge: float) -> dict[tuple[str, str], float]:
+    """(moving face, standing face) -> the most the two tiles overlap near their
+    snap pair while the moving one folds shut about its real fold line, in the
+    documented ``FOLD_ORDER`` (the other tile already stands), mm^3."""
+    from build123d import Axis, Pos, Sphere, Vector
+
+    tiles = _tiles(key)
+    dims = fd.snap_dims()
+    c = edge / 2 - fd.DEFAULT_WALL
+    faces = {n: face for n, face, _ in fd._LAYOUT}
+    peaks = {}
+    for a, b in combinations(faces, 2):
+        if any(x and x == -y for x, y in zip(a, b)):
+            continue
+        moving, origin, direction = fd.fold_motion(a, b, edge, fd.DEFAULT_EDGE_RADIUS)
+        standing = b if moving == a else a
+        center = (Vector(*a) + Vector(*b)) * (c - dims.depth)
+        near = tiles[faces[standing]][0] & (Pos(center) * Sphere(3.0))
+        peak = 0.0
+        for i in range(1, 16):
+            turned = tiles[faces[moving]][0].rotate(Axis(origin, direction), 2.0 * i)
+            common = turned & near
+            peak = max(peak, common.volume if common is not None else 0.0)
+        peaks[(faces[moving], faces[standing])] = peak
+    return peaks
+
+
+@cad
+@pytest.mark.parametrize("key, edge", [("A-19mm", 19.0), ("B-14mm", 14.0), ("21-snap", 21.0)])
+def test_every_ball_goes_straight_into_its_clip_while_folding(key, edge):
+    designed = _designed_engage_overlap()
+    assert 0.05 < designed < 0.2
+    peaks = _fold_peaks(key, edge)
+    assert len(peaks) == 12
+    for pair, peak in peaks.items():
+        assert peak <= 1.5 * designed, (key, pair, peak, designed)
+        assert peak > 0, (key, pair)  # the ball still snaps in on every edge
+
+
+@cad
+def test_skewed_edges_have_turned_clips_on_the_standing_tile():
+    plan = fd._snap_plan(14.0, fd.DEFAULT_WALL, fd.DEFAULT_EDGE_RADIUS, fd.snap_dims().depth)
+    neighbors = fd._neighbors()
+    turned = 0
+    for normal, roles in plan.items():
+        assert sorted(role for role, _ in roles) == ["clip", "clip", "pin", "pin"]
+        for other, (role, angle) in zip(neighbors[normal], roles):
+            if role == "clip" and angle:
+                turned += 1
+                assert fd._step(normal) < fd._step(other)  # the clip's tile stands first
+                assert abs(angle) <= fd.MAX_CLIP_ANGLE
+    assert turned == 6  # the 4 side edges and the top's two side edges

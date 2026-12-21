@@ -1,5 +1,5 @@
 """The foldable action die (#202): one printed cross net of 6 tiles, held shut
-by snap joints (#284) or, as an option, interleaving posts (#233).
+by interleaving posts (#233, the default) or snap joints (#284).
 
 The die is a hollow rounded cube cut into 6 identical tiles along the
 diagonal (mitre) planes, so each tile is a square plate with a curved outer
@@ -25,15 +25,20 @@ you fold it once along them and these features close the cube:
   by ``post_interference`` (a friction fit that holds the cube shut). They
   swing past each other sideways as the tile folds, so they never collide.
   This is ``joint="press"``; the posts fit only from about a 21 mm edge
-- ``joint="snap"`` (the default, #284) instead: one snap pair in the middle
-  of every edge (``SnapDims``): a ball-head pin on one tile's inner face and
-  a split clip of two fingers on the neighbor's; the ball sits on the
-  diagonal plane between the two inner faces, so it reaches the clip in the
-  slot between the fingers, bends them aside by ``snap_interference`` and
-  settles in their spherical seat. Every tile carries 2 pins and 2 clips
-  (``_snap_plan``), so the die stays balanced. Pins and fingers stand
-  straight up from the inner face in the net, with the ball's underside a
-  45 degree cone: they print without supports
+- ``joint="snap"`` (#284) instead makes solid tiles: each is the whole
+  pyramid from its face up to ``boss_gap`` from the center (its top is the
+  boss), so neighboring bevels meet face to face, with a pocket at the
+  middle of each edge (``_pocket``), its floor ``wall`` under the outer
+  face. In each pair of pockets sits one snap pair (``SnapDims``): a
+  ball-head pin on one tile and a split clip of two fingers on the
+  neighbor; the ball sits on the diagonal plane halfway up, reaches the clip
+  in the slot between the fingers, bends them aside by ``snap_interference``
+  and settles in their spherical seat. ``_snap_plan`` puts the clip of each
+  edge that closes skewed (``FOLD_ORDER``) on the tile that already stands
+  and turns its slot to the ball's path, so every ball goes straight into
+  its clip; every tile has 2 pins and 2 clips, so the die stays balanced.
+  Pins and fingers stand straight up in the net, with the ball's underside
+  a 45 degree cone: they print without supports
 
 ``edge`` (or ``size``) sets the cube; the icons and the boss scale with it
 (the icons keep strokes of at least ``MIN_FEATURE``). ``VARIANTS`` names
@@ -163,7 +168,8 @@ PARTS: tuple[str, ...] = ("inlay", "inlays", "debossed", "prototype")
 JOINTS: tuple[str, ...] = ("snap", "press")
 """How the folded die is held shut: ``"snap"`` (#284) or ``"press"`` (#233)."""
 
-DEFAULT_JOINT = "snap"
+DEFAULT_JOINT = "press"
+"""The default stays the 21 mm press die of the full set; ``VARIANTS`` use the snap joint."""
 
 DEFAULT_SNAP_BALL_DIAMETER = 2.6
 """Diameter in mm of each snap pin's ball head."""
@@ -194,9 +200,12 @@ SNAP_SPACING = 0.2
 BOSS_CLEARANCE = 0.3
 """Least gap in mm between a boss and the snap features around it."""
 
-VARIANTS: dict[str, dict[str, float]] = {"A-19mm": {"edge": 19.0}, "B-14mm": {"edge": 14.0}}
+VARIANTS: dict[str, dict[str, float | str]] = {
+    "A-19mm": {"edge": 19.0, "joint": "snap"},
+    "B-14mm": {"edge": 14.0, "joint": "snap"},
+}
 """The die variants of #284 (``scripts/die_variants.py``): the parameters
-that differ from the defaults. Both use the snap joint."""
+that differ from the defaults."""
 
 _BRIDGE_LIFT = 0.05
 """How far in mm the fold bridges sit above the tiles' outermost points, so
@@ -300,6 +309,23 @@ def _boss_sizes(size: float, wall: float, dims: SnapDims | None) -> tuple[float,
     if dims is not None:
         base = min(base, 2 * (size / 2 - wall - dims.depth - dims.cover - BOSS_CLEARANCE))
     return base, min(top, base)
+
+
+SNAP_POCKET_CLEARANCE = 0.35
+"""Gap in mm between a snap pair and the side walls of its pocket."""
+
+SNAP_POCKET_REACH = 1.0
+"""Gap in mm between a snap pair and the far wall of its pocket: the ball
+swings this much sideways on its way into the clip when the top folds."""
+
+
+def _pocket(dims: SnapDims) -> tuple[float, float]:
+    """``(reach, half_width)`` of the pocket for one snap pair in a solid tile: it
+    runs ``reach`` in from the edge's two pocket floors (past the pin's ball top
+    and the fingers' tips) and ``half_width`` each way along the edge."""
+    r = dims.ball_diameter / 2
+    tip = max(dims.depth + r - SNAP_FLAT, dims.finger_height)
+    return tip + SNAP_POCKET_REACH, dims.finger_half_width + SNAP_POCKET_CLEARANCE
 
 
 def _default_boss_gap(size: float) -> float:
@@ -423,17 +449,42 @@ def snap_pin(dims: SnapDims) -> Solid:
     return _one_solid(neck + cone + ball)
 
 
-def snap_clip(dims: SnapDims) -> list[Solid]:
+def snap_clip(dims: SnapDims, angle: float = 0.0) -> list[Solid]:
     """The snap clip's two fingers in their local frame (``SnapDims``): a block
-    split by the ``opening`` slot, with the spherical seat cut in it."""
+    split by the ``opening`` slot, with the spherical seat cut in it.
+
+    ``angle`` (degrees) turns the slot about the clip's axis, so a ball that
+    comes in skewed (``_snap_plan``) still enters along it. A turned clip is
+    trimmed to the unturned clip's reach (clear of the neighbor tile and the
+    next edge's pair) and has a channel for the pin's neck and cone, which
+    still run along ``x``; the channel is narrower than the ball.
+    """
     p = dims.depth
+    r = dims.ball_diameter / 2
     bottom = (Align.CENTER, Align.CENTER, Align.MIN)
-    block = Box(2 * dims.cover, 2 * dims.finger_half_width, dims.finger_height + 0.01, align=bottom)
+    cover = dims.cover
+    block = Box(2 * cover, 2 * dims.finger_half_width, dims.finger_height + 0.01, align=bottom)
     block = block.moved(Location((0, 0, -0.01)))
-    slot = Box(2 * dims.cover + 1, dims.opening, 2 * dims.finger_height + 1)
+    slot = Box(2 * dims.finger_half_width + 2, dims.opening, 2 * dims.finger_height + 1)
+    fingers = block - slot
+    if angle:
+        fingers = fingers.rotate(Axis.Z, angle)
+        reach = Box(2 * (p - 0.3), 2 * dims.finger_half_width, 3 * dims.finger_height)
+        fingers = fingers & reach
+        # A channel for the pin's neck and cone, which run along x, swept a
+        # little along the slot as the ball comes in.
+        ray = math.radians(angle)
+        neck = r / math.sqrt(2) + 0.15
+        for step in (0.0, 0.3, 0.6, 0.9):
+            # Along x, centered: a teardrop (a round channel with a 45 degree
+            # roof), so the fingers print without supports over it.
+            channel = Cylinder(neck, p + 1).rotate(Axis.Y, 90)
+            channel = channel + Box(p + 1, 2 * neck, 2 * neck).rotate(Axis.X, 45)
+            fingers = fingers - channel.moved(Location(
+                (0.4 + (p + 1) / 2 + step * math.cos(ray), step * math.sin(ray), p)))
     # The seat's poles are in the slot, so none is left on its surface.
     seat = Solid.make_sphere(dims.seat_radius, plane=Plane(origin=(0, 0, p), z_dir=(0, 0, 1)))
-    fingers = (block - slot) - seat
+    fingers = fingers - seat
     solids = sorted(fingers.solids(), key=lambda s: s.center().Y)
     if len(solids) != 2:
         raise RuntimeError(f"expected two clip fingers, got {len(solids)}")
@@ -444,39 +495,106 @@ _TEMPLATE_EDGES = ((1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0))
 """Outward directions of the template's 4 edges; edge ``k`` is edge 0 turned
 ``90 * k`` degrees about ``z``."""
 
-_PATTERNS = ((0, 2), (0, 1))
-"""The template edges that carry pins (the others carry clips): opposite
-edges, else two edges at a corner."""
+FOLD_ORDER: tuple[tuple[tuple[int, int, int], ...], ...] = (
+    ((0, 0, -1),),
+    ((1, 0, 0), (-1, 0, 0)),
+    ((0, 1, 0), (0, -1, 0)),
+    ((0, 0, 1),),
+)
+"""The order to fold the net (snap joint): the bottom lies still; fold the
+``+x`` and ``-x`` sides up (the top hangs on ``+x``), then ``+y`` and ``-y``,
+then the top. Tiles of one step share no edge."""
+
+MAX_CLIP_ANGLE = 35.0
+"""The most a clip's slot is turned to meet a skewed ball, in degrees."""
+
+
+def _step(normal) -> int:
+    return next(i for i, group in enumerate(FOLD_ORDER) if tuple(normal) in group)
 
 
 @lru_cache(maxsize=None)
-def _snap_plan() -> tuple[tuple[int, ...], dict[tuple[int, int, int], int]]:
-    """``(pins, turns)``: the snap template has pins on its edges ``pins`` and
-    clips on the other two; face ``normal`` uses it turned ``90 * turns[normal]``
-    degrees about ``z`` before it goes to its place. On every edge of the
-    cube one tile has the pin and the other the clip, and each tile has 2
-    pins and 2 clips, so the die's center of mass stays at its center."""
-    neighbors = {}
+def _neighbors() -> dict[tuple[int, int, int], list[tuple[int, int, int]]]:
+    """Face normal -> the neighbor's normal across each template edge."""
+    result = {}
     for normal, _, turn in _LAYOUT:
         found = []
         for d in _TEMPLATE_EDGES:
             marker = turn(Pos(*(6 * x for x in d)) * Box(0.1, 0.1, 0.1)).center()
             found.append(tuple(int(round(v / 6)) for v in (marker.X, marker.Y, marker.Z)))
-        neighbors[normal] = found
-    normals = [normal for normal, _, _ in _LAYOUT]
-    for pins in _PATTERNS:
-        for turns in product(range(4), repeat=len(normals)):
-            pin_edges = set()
-            ok = True
-            for normal, q in zip(normals, turns):
-                for k in pins:
-                    edge = (normal, neighbors[normal][(k + q) % 4])
-                    if (edge[1], edge[0]) in pin_edges:
-                        ok = False
-                    pin_edges.add(edge)
-            if ok and len(pin_edges) == 12:
-                return pins, dict(zip(normals, turns))
-    raise RuntimeError("no snap plan found")
+        result[normal] = found
+    return result
+
+
+def fold_motion(a, b, size: float, edge_radius: float):
+    """``(moving, origin, direction)``: of faces ``a`` and ``b``, the one that
+    folds shut later (``FOLD_ORDER``), and its fold line; turning it by
+    ``+angle`` about the line opens it by that angle."""
+    parents = {child: parent for parent, child in _HINGES}
+    moving = a if _step(a) > _step(b) else b
+    origin, direction = _hinge_axis(parents[moving], moving, size, edge_radius)
+    return moving, origin, direction
+
+
+def snap_approach(clip, pin, size: float, wall: float, edge_radius: float,
+                  depth: float) -> float | None:
+    """The angle in degrees to turn the clip on face ``clip`` (``snap_clip``'s
+    ``angle``) so that the ball on face ``pin`` reaches it along its slot when
+    the later of the two tiles folds shut (``FOLD_ORDER``); ``None`` if no turn
+    of the slot can take it (the ball comes along the edge, as for a clip on
+    the tile that moves)."""
+    nc, np_ = Vector(*clip), Vector(*pin)
+    _, origin, direction = fold_motion(clip, pin, size, edge_radius)
+    center = (nc + np_) * (size / 2 - wall - depth)
+    v = direction.cross(center - origin)  # the moving tile's velocity there
+    v = v - nc * v.dot(nc)  # its part along the clip's plane
+    if v.length < 1e-9:
+        return None
+    axis = -nc  # the clip's axis, out of its tile's inner face
+    angle = math.degrees(math.atan2(np_.cross(v).dot(axis), np_.dot(v)))
+    angle = (angle + 90) % 180 - 90  # a slot is a line: -90 to 90
+    return angle if abs(angle) <= MAX_CLIP_ANGLE else None
+
+
+@lru_cache(maxsize=None)
+def _snap_plan(size: float, wall: float, edge_radius: float, depth: float
+               ) -> dict[tuple[int, int, int], tuple[tuple[str, float], ...]]:
+    """Face normal -> ``(role, angle)`` on each template edge: ``"pin"``, or
+    ``"clip"`` turned ``angle`` degrees (``snap_approach``).
+
+    On every edge one tile has the pin and the other the clip; where the ball
+    comes in skewed (an edge that does not run along the fold line closing
+    it), the clip is on the tile that already stands and its slot is turned
+    to the ball's path. Each tile has 2 pins and 2 clips, so the die's center
+    of mass stays at its center; among such plans, the least turning wins.
+    """
+    neighbors = _neighbors()
+    edges = sorted({tuple(sorted((n, m))) for n in neighbors for m in neighbors[n]})
+    options = []
+    for a, b in edges:
+        choice = []
+        for clip, pin in ((a, b), (b, a)):
+            angle = snap_approach(clip, pin, size, wall, edge_radius, depth)
+            if angle is not None:
+                choice.append((clip, pin, angle))
+        options.append(choice)
+    best = None
+    for picks in product(*options):
+        pins = {n: 0 for n in neighbors}
+        for _, pin, _ in picks:
+            pins[pin] += 1
+        if any(count != 2 for count in pins.values()):
+            continue
+        cost = sum(abs(angle) for _, _, angle in picks)
+        if best is None or cost < best[0] - 1e-9:
+            best = (cost, picks)
+    if best is None:
+        raise RuntimeError("no snap plan with 2 pins and 2 clips per tile")
+    role = {}
+    for clip, pin, angle in best[1]:
+        role[(clip, pin)] = ("clip", angle)
+        role[(pin, clip)] = ("pin", 0.0)
+    return {n: tuple(role[(n, m)] for m in neighbors[n]) for n in neighbors}
 
 
 def _ball_offsets(size: float, wall: float, edge_radius: float, fold_gap: float):
@@ -547,23 +665,37 @@ def _template(
     # The tile's pyramid: -z >= max(|x|, |y|) + offset, the mitre planes moved
     # fold_gap / 2 away from the true diagonal planes.
     mitre = fold_gap / 2 * math.sqrt(2)
-    near, far = mitre + 1.0, h + 1.0
+    # The solid tile's pyramid must reach up to boss_gap from the center.
+    near, far = mitre + (1.0 if dims is None else 0.4), h + 1.0
     pyramid = Solid.make_loft(
         [
             Rectangle(2 * (near - mitre), 2 * (near - mitre)).wire().moved(Location((0, 0, -near))),
             Rectangle(2 * (far - mitre), 2 * (far - mitre)).wire().moved(Location((0, 0, -far))),
         ]
     )
-    tile = (rounded & pyramid) - inner
-    boss_height = h - wall - boss_gap
-    boss_base, boss_top = _boss_sizes(size, wall, dims)
-    boss = Solid.make_loft(
-        [
-            Rectangle(boss_base, boss_base).wire().moved(Location((0, 0, -(h - wall) - 0.01))),
-            Rectangle(boss_top, boss_top).wire().moved(Location((0, 0, -(h - wall) + boss_height))),
-        ]
-    )
-    tile = tile + boss
+    if dims is None:
+        tile = (rounded & pyramid) - inner
+        boss_height = h - wall - boss_gap
+        boss_base, boss_top = _boss_sizes(size, wall, dims)
+        boss = Solid.make_loft(
+            [
+                Rectangle(boss_base, boss_base).wire().moved(Location((0, 0, -(h - wall) - 0.01))),
+                Rectangle(boss_top, boss_top).wire().moved(Location((0, 0, -(h - wall) + boss_height))),
+            ]
+        )
+        tile = tile + boss
+    else:
+        # Solid: the whole pyramid up to boss_gap from the center (its top is
+        # the boss), with a pocket at each edge for the snap pair.
+        tile = rounded & pyramid
+        tile = tile - Box(size, size, size, align=(Align.CENTER, Align.CENTER, Align.MIN)).moved(
+            Location((0, 0, -boss_gap)))
+        c = h - wall
+        reach, half = _pocket(dims)
+        for k in range(4):
+            pocket = Box(h + 1 - (c - reach), 2 * half, h + c,
+                         align=(Align.MIN, Align.CENTER, Align.MIN))
+            tile = tile - pocket.moved(Location((c - reach, 0, -c))).rotate(Axis.Z, 90 * k)
     x, u = _ball_offsets(size, wall, edge_radius, fold_gap)
     a = h - edge_radius + x
     s = size / 4
@@ -581,15 +713,21 @@ def _template(
         for post in _posts(size, wall, post_diameter, post_interference):
             tile = tile + post
         return _one_solid(tile)
-    c = h - wall
-    pins, _ = _snap_plan()
-    # The ball's center is depth from both inner faces at the edge: on the
+    return _one_solid(tile)
+
+
+def _snap_tile(base: Solid, size: float, wall: float, dims: SnapDims,
+               plan: tuple[tuple[str, float], ...]) -> Solid:
+    """``base`` (the solid tile with its joint pockets) with a pin or a clip on each edge."""
+    c = size / 2 - wall
+    # The ball's center is depth from both pocket floors at the edge: on the
     # diagonal plane, where the neighbor's pin or clip meets this tile's.
     place = Location((c - dims.depth, 0, -c))
-    pin, fingers = snap_pin(dims).moved(place), [f.moved(place) for f in snap_clip(dims)]
-    for k in range(4):
-        for part in [pin] if k in pins else fingers:
-            tile = tile + part.rotate(Axis.Z, 90 * k)
+    tile = base
+    for k, (role, angle) in enumerate(plan):
+        parts = [snap_pin(dims)] if role == "pin" else snap_clip(dims, angle)
+        for part in parts:
+            tile = tile + part.moved(place).rotate(Axis.Z, 90 * k)
     return _one_solid(tile)
 
 
@@ -799,12 +937,10 @@ def _tiles(
     """Each face normal -> (tile, inlay or None), in the assembled frame."""
     template = _template(size, wall, edge_radius, fold_gap, snap_clearance, ball_diameter, boss_gap,
                          post_diameter, post_interference, dims)
-    turns = _snap_plan()[1] if dims is not None else {}
+    plan = _snap_plan(size, wall, edge_radius, dims.depth) if dims is not None else None
     result = {}
     for normal, face, turn in _LAYOUT:
-        # The tile's body is 4-fold symmetric but for the snap pattern, so
-        # turning it about z only moves its pins and clips to other edges.
-        body = template.rotate(Axis.Z, 90 * turns[normal]) if turns.get(normal) else template
+        body = template if plan is None else _snap_tile(template, size, wall, dims, plan[normal])
         if icon_depth is None:
             tile, inlay = body, None
         else:
