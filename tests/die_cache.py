@@ -20,35 +20,17 @@ Callers must not change what they get (build123d's ``rotate``, ``moved``,
 
 from __future__ import annotations
 
-from contextlib import contextmanager
 from functools import lru_cache
+
+from build_cache import cached_builds
 
 _STEPS = ("_tiles", "_template", "_snap_tile", "_icon_body")
 
 
-@lru_cache(maxsize=None)
-def _cached_steps() -> tuple[dict, dict]:
-    """``(originals, cached)``: the ``fold_die`` steps and their cached
-    versions, made once per run."""
-    from acequias.cad import fold_die
-
-    originals = {name: getattr(fold_die, name) for name in _STEPS}
-    return originals, {name: lru_cache(maxsize=None)(f) for name, f in originals.items()}
-
-
-@contextmanager
 def steps_cached():
-    """Within the block, ``fold_die``'s build steps are the cached ones."""
-    from acequias.cad import fold_die
-
-    originals, cached = _cached_steps()
-    for name, step in cached.items():
-        setattr(fold_die, name, step)
-    try:
-        yield
-    finally:
-        for name, step in originals.items():
-            setattr(fold_die, name, step)
+    """Within the block, ``fold_die``'s build steps are the cached ones
+    (``build_cache.cached_builds``)."""
+    return cached_builds([("acequias.cad.fold_die", name) for name in _STEPS])
 
 
 def _fold_die():

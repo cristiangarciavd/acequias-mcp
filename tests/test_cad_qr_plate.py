@@ -8,6 +8,8 @@ CAD_REASON = "needs the optional 'cad' extra (build123d, trimesh): uv sync --ext
 pytest.importorskip("build123d", reason=CAD_REASON)
 trimesh = pytest.importorskip("trimesh", reason=CAD_REASON)
 
+from build_cache import cached  # noqa: E402
+
 from acequias.cad.hex_tile import export_stl  # noqa: E402
 from acequias.cad.qr_plate import (  # noqa: E402
     MIN_MODULE,
@@ -21,6 +23,9 @@ from acequias.cad.qr_plate import (  # noqa: E402
 
 VERSION = 4
 """Both URLs (54 and 53 bytes) need QR version 4 at error correction M."""
+
+parts = cached(qr_plate_parts)
+"""``qr_plate_parts``, each language built once per run (#288)."""
 
 SIDE = 4 * VERSION + 17 + 2 * QUIET_ZONE
 """Modules across the stored matrix: the version-4 code and its quiet zone."""
@@ -100,7 +105,7 @@ def test_plate_size_module_size_and_watertight_stl(language, tmp_path):
 
 @pytest.mark.parametrize("language", QR_LANGUAGES)
 def test_two_color_parts_share_a_frame_and_do_not_overlap(language, tmp_path):
-    base, code = qr_plate_parts(language)
+    base, code = parts(language)
     bb, cb = base.bounding_box(), code.bounding_box()
     assert (bb.size.X, bb.size.Y, bb.size.Z) == pytest.approx((45.0, 45.0, 1.0), abs=0.01)
     assert bb.min.Z == pytest.approx(0, abs=1e-6)
@@ -122,16 +127,23 @@ def test_two_color_parts_share_a_frame_and_do_not_overlap(language, tmp_path):
 
 @pytest.mark.parametrize("language", QR_LANGUAGES)
 def test_the_code_is_every_dark_module_and_nothing_else(language):
-    from build123d import Vector
+    # ``code.is_inside(point)``, with one classifier for every point (#288):
+    # build123d's ``is_inside`` loads the shape again for each point.
+    from OCP.BRepClass3d import BRepClass3d_SolidClassifier
+    from OCP.gp import gp_Pnt
+    from OCP.TopAbs import TopAbs_IN
 
-    base, code = qr_plate_parts(language)
+    base, code = parts(language)
     matrix = qr_matrix(language)
     module = 45.0 / SIDE
+    classifier = BRepClass3d_SolidClassifier(code.wrapped)
     for i in range(0, SIDE, 3):
         for j in range(0, SIDE, 3):
             x = -22.5 + (j + 0.5) * module
             y = 22.5 - (i + 0.5) * module
-            assert code.is_inside(Vector(x, y, 1.3)) == matrix[i][j], (i, j)
+            classifier.Perform(gp_Pnt(x, y, 1.3), 1.0e-6)
+            inside = classifier.State() == TopAbs_IN or classifier.IsOnAFace()
+            assert inside == matrix[i][j], (i, j)
 
 
 @pytest.mark.parametrize(
