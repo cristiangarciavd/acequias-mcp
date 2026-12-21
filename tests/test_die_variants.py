@@ -1,9 +1,13 @@
-"""Action die variants (#284): edge size, snap joint, 14 mm icons, the variants script."""
+"""Action die variants (#284): edge size, snap joint, 14 mm icons, the variants script.
+
+Nets and tiles come from `die_cache` (#288): each is built once per run, shared
+with `test_cad_fold_die.py`."""
 
 from __future__ import annotations
 
 import importlib
 import importlib.util
+import functools
 import math
 import sys
 from itertools import combinations
@@ -18,6 +22,7 @@ cad = pytest.mark.skipif(
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 dv = importlib.import_module("die_variants")
+import die_cache  # noqa: E402
 
 # ``action_die_net("inlay")`` on main before #284 (press posts, 21 mm): one solid,
 # its bounding box in mm.
@@ -55,17 +60,17 @@ def test_script_writes_only_under_its_own_folder():
 
 if CAD:
     from acequias.cad import fold_die as fd
-    from acequias.cad.fold_die import action_die_net, assembled_tiles
+    from acequias.cad.fold_die import action_die_net
 
 EDGES = {"A-19mm": 19.0, "B-14mm": 14.0}
 
 
 def _union_box(tiles):
-    bodies = [tile for tile, _ in tiles.values()]
-    total = bodies[0]
-    for body in bodies[1:]:
-        total = total + body
-    return total.bounding_box()
+    """The bounding box of the tiles' union: the box around their boxes,
+    as ``(lo, hi)`` per axis."""
+    boxes = [tile.bounding_box() for tile, _ in tiles.values()]
+    return [(min(getattr(b.min, axis) for b in boxes), max(getattr(b.max, axis) for b in boxes))
+            for axis in "XYZ"]
 
 
 def _center_of_mass(shapes):
@@ -73,20 +78,14 @@ def _center_of_mass(shapes):
     return [sum(getattr(s.center(), axis) * s.volume for s in shapes) / total for axis in "XYZ"]
 
 
-_CACHE: dict = {}
-
-
 def _tiles(key: str):
     """Assembled plain tiles for a variant name, ``"21-snap"`` or ``"21-press"``."""
-    if key not in _CACHE:
-        if key == "21-press":
-            # Posts touching (no interference), so the closed die can be checked for overlap.
-            _CACHE[key] = assembled_tiles("plain", joint="press", post_interference=0.0)
-        elif key == "21-snap":
-            _CACHE[key] = assembled_tiles("plain", joint="snap")
-        else:
-            _CACHE[key] = assembled_tiles("plain", **fd.VARIANTS[key])
-    return _CACHE[key]
+    if key == "21-press":
+        # Posts touching (no interference), so the closed die can be checked for overlap.
+        return die_cache.tiles("plain", joint="press", post_interference=0.0)
+    if key == "21-snap":
+        return die_cache.tiles("plain", joint="snap")
+    return die_cache.tiles("plain", **fd.VARIANTS[key])
 
 
 @cad
@@ -100,24 +99,34 @@ def test_variants_are_the_19_and_14_mm_snap_dice():
 
 
 @cad
+@pytest.mark.parametrize("key", ["A-19mm", "B-14mm", "21-snap", "21-press"])
+def test_wall_is_at_least_2_mm(key):
+    # No variant sets its own wall: every tile is DEFAULT_WALL thick.
+    assert "wall" not in fd.VARIANTS.get(key, {})
+    assert fd.DEFAULT_WALL >= 2.0
+
+
+@cad
 def test_press_reference_matches_main():
-    net = action_die_net("inlay", edge=21, joint="press")
+    # The default net is the 21 mm press die (edge=21, joint="press").
+    assert fd.DEFAULT_SIZE == 21.0 and fd.DEFAULT_JOINT == "press"
+    net = die_cache.net("inlay")
     assert len(net.solids()) == 1
     size = net.bounding_box().size
     assert (size.X, size.Y, size.Z) == pytest.approx(MAIN_PRESS_NET_BOX, abs=1e-3)
-    assert len(assembled_tiles("plain", edge=21, joint="press")) == 6
-    # edge and size are one parameter
-    assert action_die_net("prototype", size=21.0).volume == pytest.approx(
-        action_die_net("prototype", edge=21.0).volume)
+    assert len(die_cache.tiles("plain", joint="press")) == 6
+    # edge and size are one parameter (the default prototype has size 21.0)
+    assert die_cache.net("prototype").volume == pytest.approx(
+        die_cache.net("prototype", edge=21.0).volume)
     with pytest.raises(ValueError, match="edge"):
         action_die_net("prototype", edge=19.0, size=20.0)
 
 
 @cad
-@pytest.mark.parametrize("key, edge", [("A-19mm", 19.0), ("B-14mm", 14.0), ("21-press", 21.0)])
+@pytest.mark.parametrize(
+    "key, edge", [("A-19mm", 19.0), ("B-14mm", 14.0), ("21-snap", 21.0), ("21-press", 21.0)])
 def test_folded_die_is_a_cube_of_its_edge(key, edge):
-    box = _union_box(_tiles(key))
-    for lo, hi in ((box.min.X, box.max.X), (box.min.Y, box.max.Y), (box.min.Z, box.max.Z)):
+    for lo, hi in _union_box(_tiles(key)):
         assert hi - lo == pytest.approx(edge, abs=0.05)
         assert (hi + lo) / 2 == pytest.approx(0, abs=0.05)
 
@@ -133,13 +142,16 @@ def test_folded_die_is_closed_with_no_overlap(key):
 
 
 @cad
-@pytest.mark.parametrize("name", ["A-19mm", "B-14mm"])
+@pytest.mark.parametrize("name", ["A-19mm", "B-14mm", "21-snap"])
 def test_center_of_mass_is_within_0_1_mm_with_the_real_icons(name):
-    # Tiles and their inlays as one material: the six icons differ.
+    # Tiles and their inlays as one material: the six icons differ. The 21 mm
+    # snap die is checked without icons (21-press: test_cad_fold_die.py).
     shapes = []
-    for tile, inlay in assembled_tiles("inlay", **fd.VARIANTS[name]).values():
+    tiles = _tiles(name) if name == "21-snap" else die_cache.tiles("inlay", **fd.VARIANTS[name])
+    for tile, inlay in tiles.values():
         shapes.append(tile)
-        shapes.extend(inlay.solids())
+        if inlay is not None:
+            shapes.extend(inlay.solids())
     com = _center_of_mass(shapes)
     assert all(abs(v) < 0.1 for v in com), com
 
@@ -248,11 +260,11 @@ def test_nets_have_bridges_balls_and_bosses(name, tmp_path):
 
     params = fd.VARIANTS[name]
     edge = params["edge"]
-    net = action_die_net("inlay", **params)
-    tiles = assembled_tiles("inlay", **params)
+    net = die_cache.net("inlay", **params)
+    tiles = die_cache.tiles("inlay", **params)
     assert len(net.solids()) == 1
     assert trimesh.load_mesh(export_stl(net, tmp_path / "net.stl")).is_watertight
-    inlays = fd.action_die_inlays(**params)
+    inlays = die_cache.inlays(**params)
     assert trimesh.load_mesh(export_stl(inlays, tmp_path / "inlays.stl")).is_watertight
     # Bridges: 5 fold lines, at most edge long, 0.4 mm thick, a few mm wide.
     extra = net.volume - sum(tile.volume for tile, _ in tiles.values())
@@ -310,6 +322,7 @@ def test_coupon_and_preview(tmp_path):
 # --- Folding (#284 QA): every ball goes straight into its clip ------------------------
 
 
+@functools.lru_cache(maxsize=None)
 def _designed_engage_overlap() -> float:
     """The most the pin overlaps the fingers when the ball goes straight into an
     unturned clip, in the slot's plane at 45 degrees (as on a fold line), mm^3."""
@@ -329,43 +342,81 @@ def _designed_engage_overlap() -> float:
     return peak
 
 
-def _fold_peaks(key: str, edge: float) -> dict[tuple[str, str], float]:
-    """(moving face, standing face) -> the most the two tiles overlap near their
-    snap pair while the moving one folds shut about its real fold line, in the
-    documented ``FOLD_ORDER`` (the other tile already stands), mm^3."""
+# One edge of each kind (#288). On main at #284 the sweep of all 12 edges gave
+# the same peak for every edge of a kind, in both variants.
+FOLD_EDGES = {
+    # +x folds up about its fold line with the bottom
+    "fold line": ((1, 0, 0), (0, 0, -1)),
+    # the top closes onto the -x tile, the edge across from its fold line
+    "top's far edge": ((0, 0, 1), (-1, 0, 0)),
+    # +y folds onto the standing +x tile, whose clip is turned to the ball's path
+    "turned clip": ((0, 1, 0), (1, 0, 0)),
+}
+
+
+def _edge_kind(moving, standing, edge: float) -> str:
+    """Which ``FOLD_EDGES`` kind the edge is, ``moving`` folding onto ``standing``."""
+    parents = {child: parent for parent, child in fd._HINGES}
+    if parents[moving] == standing:
+        return "fold line"
+    plan = fd._snap_plan(edge, fd.DEFAULT_WALL, fd.DEFAULT_EDGE_RADIUS, fd.snap_dims().depth)
+    role, angle = plan[standing][fd._neighbors()[standing].index(moving)]
+    if role == "clip" and angle:
+        return "turned clip"
+    assert moving == (0, 0, 1), (moving, standing)
+    return "top's far edge"
+
+
+def _fold_peak(key: str, edge: float, moving, standing) -> float:
+    """The most the two tiles overlap near their snap pair while ``moving``
+    folds shut about its real fold line, in the documented ``FOLD_ORDER``
+    (``standing`` already stands), mm^3."""
     from build123d import Axis, Pos, Sphere, Vector
 
     tiles = _tiles(key)
     dims = fd.snap_dims()
     c = edge / 2 - fd.DEFAULT_WALL
     faces = {n: face for n, face, _ in fd._LAYOUT}
-    peaks = {}
-    for a, b in combinations(faces, 2):
-        if any(x and x == -y for x, y in zip(a, b)):
-            continue
-        moving, origin, direction = fd.fold_motion(a, b, edge, fd.DEFAULT_EDGE_RADIUS)
-        standing = b if moving == a else a
-        center = (Vector(*a) + Vector(*b)) * (c - dims.depth)
-        near = tiles[faces[standing]][0] & (Pos(center) * Sphere(3.0))
-        peak = 0.0
-        for i in range(1, 9):  # 2 to 16 degrees open: every peak is in there
-            turned = tiles[faces[moving]][0].rotate(Axis(origin, direction), 2.0 * i)
-            common = turned & near
-            peak = max(peak, common.volume if common is not None else 0.0)
-        peaks[(faces[moving], faces[standing])] = peak
-    return peaks
+    mover, origin, direction = fd.fold_motion(moving, standing, edge, fd.DEFAULT_EDGE_RADIUS)
+    assert mover == moving, (moving, standing)
+    center = (Vector(*moving) + Vector(*standing)) * (c - dims.depth)
+    near = tiles[faces[standing]][0] & (Pos(center) * Sphere(3.0))
+    peak = 0.0
+    for i in range(1, 9):  # 2 to 16 degrees open: every peak is in there
+        turned = tiles[faces[moving]][0].rotate(Axis(origin, direction), 2.0 * i)
+        common = turned & near
+        peak = max(peak, common.volume if common is not None else 0.0)
+    return peak
 
 
 @cad
-@pytest.mark.parametrize("key, edge", [("A-19mm", 19.0), ("B-14mm", 14.0), ("21-snap", 21.0)])
-def test_every_ball_goes_straight_into_its_clip_while_folding(key, edge):
+@pytest.mark.parametrize("kind", list(FOLD_EDGES))
+@pytest.mark.parametrize("key, edge", [("A-19mm", 19.0), ("B-14mm", 14.0)])
+def test_every_ball_goes_straight_into_its_clip_while_folding(key, edge, kind):
+    # The 21 mm snap die is not swept (#288); its closed die is checked in
+    # test_folded_die_is_closed_with_no_overlap.
     designed = _designed_engage_overlap()
     assert 0.05 < designed < 0.2
-    peaks = _fold_peaks(key, edge)
-    assert len(peaks) == 12
-    for pair, peak in peaks.items():
-        assert peak <= 1.5 * designed, (key, pair, peak, designed)
-        assert peak > 0, (key, pair)  # the ball still snaps in on every edge
+    moving, standing = FOLD_EDGES[kind]
+    assert _edge_kind(moving, standing, edge) == kind
+    peak = _fold_peak(key, edge, moving, standing)
+    assert peak <= 1.5 * designed, (key, kind, peak, designed)
+    assert peak > 0, (key, kind)  # the ball still snaps in on this edge
+
+
+@cad
+@pytest.mark.parametrize("edge", [19.0, 14.0])
+def test_the_12_edges_are_of_the_3_swept_kinds(edge):
+    # Every edge is of a FOLD_EDGES kind: 5 fold lines, the top's far edge
+    # and 6 turned clips.
+    faces = [n for n, _, _ in fd._LAYOUT]
+    kinds = []
+    for a, b in combinations(faces, 2):
+        if any(x and x == -y for x, y in zip(a, b)):
+            continue
+        moving, _, _ = fd.fold_motion(a, b, edge, fd.DEFAULT_EDGE_RADIUS)
+        kinds.append(_edge_kind(moving, b if moving == a else a, edge))
+    assert sorted(kinds) == sorted(["fold line"] * 5 + ["top's far edge"] + ["turned clip"] * 6)
 
 
 @cad
