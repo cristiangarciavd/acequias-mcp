@@ -73,6 +73,13 @@ def _union_box(tiles):
             for axis in "XYZ"]
 
 
+def _disjoint(a, b) -> bool:
+    """Whether the bounding boxes of two solids are apart (they cannot overlap)."""
+    p, q = a.bounding_box(), b.bounding_box()
+    return any(getattr(p.max, x) < getattr(q.min, x) or getattr(q.max, x) < getattr(p.min, x)
+               for x in "XYZ")
+
+
 def _center_of_mass(shapes):
     total = sum(s.volume for s in shapes)
     return [sum(getattr(s.center(), axis) * s.volume for s in shapes) / total for axis in "XYZ"]
@@ -137,6 +144,8 @@ def test_folded_die_is_closed_with_no_overlap(key):
     tiles = _tiles(key)
     assert len(tiles) == 6
     for a, b in combinations(tiles, 2):
+        if _disjoint(tiles[a][0], tiles[b][0]):
+            continue  # opposite tiles: their boxes do not meet
         common = tiles[a][0] & tiles[b][0]
         assert common is None or common.volume < 0.001, (key, a, b)
 
@@ -381,9 +390,15 @@ def _fold_peak(key: str, edge: float, moving, standing) -> float:
     assert mover == moving, (moving, standing)
     center = (Vector(*moving) + Vector(*standing)) * (c - dims.depth)
     near = tiles[faces[standing]][0] & (Pos(center) * Sphere(3.0))
+    # Only the moving tile's part within reach of `near` can meet it: turning
+    # by at most 16 degrees moves a point at most 2 r sin(8 deg), r its
+    # distance from the fold line (at most the center's plus 3 mm).
+    r = (center - origin).cross(direction.normalized()).length + 3.0
+    reach = 3.0 + 2 * r * math.sin(math.radians(8)) + 0.5
+    mover = tiles[faces[moving]][0] & (Pos(center) * Sphere(reach))
     peak = 0.0
     for i in range(1, 9):  # 2 to 16 degrees open: every peak is in there
-        turned = tiles[faces[moving]][0].rotate(Axis(origin, direction), 2.0 * i)
+        turned = mover.rotate(Axis(origin, direction), 2.0 * i)
         common = turned & near
         peak = max(peak, common.volume if common is not None else 0.0)
     return peak
