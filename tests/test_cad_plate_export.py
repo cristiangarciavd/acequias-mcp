@@ -92,6 +92,16 @@ MIXED = {
 }
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _cached_builds():
+    # Each piece is built once per run, shared with the other piece test
+    # files (#288); the real builders are back after this module.
+    from build_cache import cached_builds, generator_targets
+
+    with cached_builds(generator_targets()):
+        yield
+
+
 @pytest.fixture(scope="module")
 def mixed(tmp_path_factory):
     """Every mixed piece laid out by layout_plates, each plate exported and reloaded."""

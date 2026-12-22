@@ -47,6 +47,20 @@ def test_default_out_is_box_b():
 # --- CAD ---------------------------------------------------------------------------
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _cached_builds():
+    # The parts and the plan the tests build are built once, also when the
+    # script builds them again (#288).
+    from build_cache import cached_builds_if
+
+    with cached_builds_if(CAD, lambda: [
+        ("acequias.cad.box_b", "box_b_base"), ("acequias.cad.box_b", "box_b_lid"),
+        ("acequias.cad.box_b", "packing_plan"), ("acequias.cad.box", "box_base"),
+        ("acequias.cad.box", "box_lid"), ("acequias.cad.qr_plate", "qr_plate_parts"),
+    ]):
+        yield
+
+
 @pytest.fixture(scope="module")
 def b():
     if not CAD:

@@ -108,6 +108,20 @@ cad = pytest.mark.skipif(
 )
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _cached_builds():
+    # Each cluster and token is built once per run, shared with the piece
+    # tool tests (#288); the real builders are back after this module.
+    from build_cache import cached_builds_if, generator_targets
+
+    has_cad = all(importlib.util.find_spec(m) for m in ("build123d", "trimesh"))
+    with cached_builds_if(has_cad, lambda: [
+        ("acequias.cad.markers", "vineyard_cluster"), ("acequias.cad.markers", "bodega_token"),
+        *generator_targets(),
+    ]):
+        yield
+
+
 @pytest.fixture(scope="module")
 def built(tmp_path_factory):
     """Solids and reloaded STL meshes, built once and cached by name."""

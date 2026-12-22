@@ -10,7 +10,7 @@ jobs:
   test:
     name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -44,4 +44,5 @@ jobs:
           test "$actual" = "${{ matrix.python-version }}"
 
       - name: Run tests
-        run: uv run pytest
+        # The heavy die geometry (marker slow_cad, #288) runs on Ubuntu only.
+        run: uv run pytest ${{ matrix.os == 'windows-latest' && '-m "not slow_cad"' || '' }}

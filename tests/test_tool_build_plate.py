@@ -29,6 +29,16 @@ CAD_REASON = "needs the optional 'cad' extra (build123d, trimesh): uv sync --ext
 HAS_CAD = all(importlib.util.find_spec(name) for name in ("build123d", "trimesh"))
 needs_cad = pytest.mark.skipif(not HAS_CAD, reason=CAD_REASON)
 
+
+@pytest.fixture(autouse=True, scope="module")
+def _cached_builds():
+    # Each piece is built once per run, shared with the other piece test
+    # files (#288); the real builders are back after this module.
+    from build_cache import cached_builds_if, generator_targets
+
+    with cached_builds_if(HAS_CAD, generator_targets):
+        yield
+
 TOOL = "build_plate"
 TYPES = [
     "terrain", "canal", "floodgate", "owner_token", "grape_cluster", "debt_token", "qr_plate",

@@ -1,6 +1,7 @@
 """The foldable action die (#202, posts #233, snap joint #284): `acequias.cad.fold_die`.
 
-The post tests name `joint="press"`: the snap joint is the default since #284."""
+The post tests name `joint="press"` (the default joint). Nets and tiles come from
+`die_cache` (#288): each is built once per run, shared with `test_die_variants.py`."""
 
 from __future__ import annotations
 
@@ -13,14 +14,13 @@ pytest.importorskip("build123d")
 from build123d import Face, offset  # noqa: E402
 trimesh = pytest.importorskip("trimesh")
 
-from acequias.cad import fold_die  # noqa: E402
+import die_cache  # noqa: E402
+from acequias.cad import fold_die, pieces  # noqa: E402
 from acequias.cad.fold_die import (  # noqa: E402
     FACES,
     ICONS,
     MIN_FEATURE,
-    action_die_inlays,
     action_die_net,
-    assembled_tiles,
 )
 from acequias.cad.footprints import piece_footprint  # noqa: E402
 from acequias.cad.hex_tile import export_stl  # noqa: E402
@@ -42,19 +42,27 @@ def _center_of_mass(shapes):
     return [m / total for m in moment]
 
 
+@pytest.fixture(autouse=True, scope="module")
+def _cached_build_steps():
+    with die_cache.steps_cached():
+        yield
+
+
 @pytest.fixture(scope="module")
 def tiles():
-    return assembled_tiles("inlay")
+    return die_cache.tiles("inlay")
 
 
 @pytest.fixture(scope="module")
 def net():
-    return action_die_net("inlay")
+    return die_cache.net("inlay")
 
 
 @pytest.fixture(scope="module")
 def prototype():
-    return action_die_net("prototype")
+    # The default joint is press: also the prototype with ``joint="press"``.
+    assert fold_die.DEFAULT_JOINT == "press"
+    return die_cache.net("prototype")
 
 
 def test_faces_are_the_v3_die_faces():
@@ -68,10 +76,12 @@ NORMALS = {face: normal for normal, face, _ in fold_die._LAYOUT}
 
 @pytest.fixture(scope="module")
 def press_tiles():
-    return assembled_tiles("plain", joint="press")
+    # The default joint is press: also the default ``assembled_tiles("plain")``.
+    assert fold_die.DEFAULT_JOINT == "press"
+    return die_cache.tiles("plain", joint="press")
 
 
-@pytest.mark.parametrize("interference", [None, 0.05])
+@pytest.mark.parametrize("interference", [None, pytest.param(0.05, marks=pytest.mark.slow_cad)])
 def test_posts_interleave_and_press_on_all_12_edges(press_tiles, interference):
     # Tiles meet only where two crossing posts press together: two contacts per
     # edge, each exactly `post_interference` deep along the edge.
@@ -79,7 +89,7 @@ def test_posts_interleave_and_press_on_all_12_edges(press_tiles, interference):
         interference = fold_die.DEFAULT_POST_INTERFERENCE
         tiles = press_tiles
     else:
-        tiles = assembled_tiles("plain", joint="press", post_interference=interference)
+        tiles = die_cache.tiles("plain", joint="press", post_interference=interference)
     edges = 0
     for a, b in combinations(FACES, 2):
         common = tiles[a][0] & tiles[b][0]
@@ -105,29 +115,31 @@ def test_nothing_pokes_through_the_outer_faces(tiles):
 
 def test_assembled_tiles_close_the_cube(tiles):
     assert set(tiles) == set(FACES)
-    bodies = [tile for tile, _ in tiles.values()]
-    # The folded die is a cube of `size` centered on the origin.
-    box = (bodies[0] + bodies[1] + bodies[2] + bodies[3] + bodies[4] + bodies[5]).bounding_box()
-    for lo, hi in ((box.min.X, box.max.X), (box.min.Y, box.max.Y), (box.min.Z, box.max.Z)):
+    # The folded die is a cube of `size` centered on the origin. The bounding
+    # box of the union is the box around the tiles' boxes.
+    boxes = [tile.bounding_box() for tile, _ in tiles.values()]
+    for axis in "XYZ":
+        lo = min(getattr(b.min, axis) for b in boxes)
+        hi = max(getattr(b.max, axis) for b in boxes)
         assert lo == pytest.approx(-10.5, abs=1e-3)
         assert hi == pytest.approx(10.5, abs=1e-3)
 
 
-def test_tiles_are_identical_except_the_icon(tiles):
+def test_tiles_are_identical_except_the_icon(tiles, press_tiles):
     # Tile plus inlay is the same solid on every face.
     volumes = [tile.volume + inlay.volume for tile, inlay in tiles.values()]
     assert max(volumes) - min(volumes) < 0.01
-    plain = assembled_tiles("plain")
+    plain = press_tiles
     for face, (tile, inlay) in tiles.items():
         assert tile.volume + inlay.volume == pytest.approx(plain[face][0].volume, abs=0.01)
         assert (tile & inlay) is None or (tile & inlay).volume < 1e-6
 
 
-@pytest.mark.parametrize("part", ["inlay", "debossed"])
+@pytest.mark.parametrize("part", ["inlay", pytest.param("debossed", marks=pytest.mark.slow_cad)])
 def test_center_of_mass_is_within_0_2_mm_of_the_center(part):
     # Single material (inlays at the same density, or no inlays at all).
     shapes = []
-    for tile, inlay in assembled_tiles(part).values():
+    for tile, inlay in die_cache.tiles(part).values():
         shapes.append(tile)
         if inlay is not None:
             shapes.extend(inlay.solids())
@@ -175,7 +187,7 @@ def test_net_is_the_tiles_plus_thin_bridges(net, tiles):
 
 
 def test_inlays_fill_the_pockets(net):
-    inlays = action_die_inlays()
+    inlays = die_cache.inlays()
     assert len(inlays.solids()) >= 6
     common = net & inlays
     assert common is None or common.volume < 1e-6
@@ -183,7 +195,7 @@ def test_inlays_fill_the_pockets(net):
     # Flush with the outer faces on the bed, inlay_depth deep.
     assert box.min.Z == pytest.approx(0, abs=1e-3)
     assert box.max.Z == pytest.approx(fold_die.DEFAULT_INLAY_DEPTH, abs=1e-3)
-    debossed = action_die_net("debossed")
+    debossed = die_cache.net("debossed")
     assert debossed.volume < net.volume
 
 
@@ -199,9 +211,9 @@ def test_icons_fit_the_flat_face_and_have_no_thin_strokes():
             assert shrunk.area > 0, face
 
 
-def test_prototype_is_two_tiles_and_one_bridge(prototype, tiles, tmp_path):
+def test_prototype_is_two_tiles_and_one_bridge(prototype, press_tiles, tmp_path):
     assert len(prototype.solids()) == 1
-    plain = assembled_tiles("plain")
+    plain = press_tiles
     two = plain["floodgate"][0].volume + plain["good_season"][0].volume
     assert 0 < prototype.volume - two < 21 * 0.4 * 3
     box = prototype.bounding_box()
@@ -213,25 +225,28 @@ def test_prototype_is_two_tiles_and_one_bridge(prototype, tiles, tmp_path):
 
 @pytest.mark.parametrize("thickness", [0.3, 0.5])
 def test_bridge_thickness_is_tunable(prototype, thickness):
-    other = action_die_net("prototype", bridge_thickness=thickness)
+    other = die_cache.net("prototype", bridge_thickness=thickness)
     assert (other.volume > prototype.volume) == (thickness > 0.4)
 
 
 def test_snap_clearance_widens_the_sockets(prototype):
-    loose = action_die_net("prototype", snap_clearance=0.2)
+    loose = die_cache.net("prototype", snap_clearance=0.2)
     assert loose.volume < prototype.volume
 
 
-def test_prototype_posts_cross_on_its_edge(press_tiles):
+def test_prototype_posts_cross_on_its_edge(press_tiles, prototype):
     # The prototype is the two tiles unfolded: their 4 edge posts stand side by
     # side along the fold line, ready to cross when folded.
     common = press_tiles["floodgate"][0] & press_tiles["good_season"][0]
     assert len(common.solids()) == 2
-    press = action_die_net("prototype", joint="press")
-    assert action_die_net("prototype", joint="press", post_diameter=2.2).volume > press.volume
+    press = prototype  # joint="press", the default
+    assert die_cache.net("prototype", joint="press", post_diameter=2.2).volume > press.volume
 
 
-def test_build_piece_dispatches_the_die():
+def test_build_piece_dispatches_the_die(monkeypatch):
+    # The die's generator is action_die_net; the built net comes from the cache.
+    assert pieces.GENERATORS["action_die_net"] == (action_die_net, True)
+    monkeypatch.setitem(pieces.GENERATORS, "action_die_net", (die_cache.net, True))
     piece = build_piece("action_die_net", "prototype")
     assert len(piece.solids()) == 1
     with pytest.raises(ValueError, match="needs its variant"):
