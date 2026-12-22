@@ -16,6 +16,14 @@ import pytest
 from acequias import config
 
 
+def pytest_configure(config):
+    # Heavy CAD geometry (#288): every run takes them unless deselected; the
+    # Windows CI jobs run ``-m "not slow_cad"``.
+    config.addinivalue_line(
+        "markers", "slow_cad: heavy CAD geometry checks, run on the Ubuntu CI jobs only"
+    )
+
+
 @pytest.fixture(autouse=True, scope="module")
 def _pin_rules_v1(request):
     if not getattr(request.module, "PIN_RULES_V1", False):

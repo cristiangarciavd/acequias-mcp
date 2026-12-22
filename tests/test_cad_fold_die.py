@@ -81,7 +81,7 @@ def press_tiles():
     return die_cache.tiles("plain", joint="press")
 
 
-@pytest.mark.parametrize("interference", [None, 0.05])
+@pytest.mark.parametrize("interference", [None, pytest.param(0.05, marks=pytest.mark.slow_cad)])
 def test_posts_interleave_and_press_on_all_12_edges(press_tiles, interference):
     # Tiles meet only where two crossing posts press together: two contacts per
     # edge, each exactly `post_interference` deep along the edge.
@@ -135,7 +135,7 @@ def test_tiles_are_identical_except_the_icon(tiles, press_tiles):
         assert (tile & inlay) is None or (tile & inlay).volume < 1e-6
 
 
-@pytest.mark.parametrize("part", ["inlay", "debossed"])
+@pytest.mark.parametrize("part", ["inlay", pytest.param("debossed", marks=pytest.mark.slow_cad)])
 def test_center_of_mass_is_within_0_2_mm_of_the_center(part):
     # Single material (inlays at the same density, or no inlays at all).
     shapes = []

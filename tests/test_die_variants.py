@@ -19,6 +19,8 @@ CAD = all(importlib.util.find_spec(name) for name in ("build123d", "trimesh"))
 cad = pytest.mark.skipif(
     not CAD, reason="needs the optional 'cad' extra (build123d, trimesh): uv sync --extra cad"
 )
+slow_cad = pytest.mark.slow_cad
+"""Heavy die geometry: run on the Ubuntu CI jobs, skipped on Windows (#288)."""
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 dv = importlib.import_module("die_variants")
@@ -139,6 +141,7 @@ def test_press_reference_matches_main():
 
 
 @cad
+@slow_cad
 @pytest.mark.parametrize(
     "key, edge", [("A-19mm", 19.0), ("B-14mm", 14.0), ("21-snap", 21.0), ("21-press", 21.0)])
 def test_folded_die_is_a_cube_of_its_edge(key, edge):
@@ -148,6 +151,7 @@ def test_folded_die_is_a_cube_of_its_edge(key, edge):
 
 
 @cad
+@slow_cad
 @pytest.mark.parametrize("key", ["A-19mm", "B-14mm", "21-snap", "21-press"])
 def test_folded_die_is_closed_with_no_overlap(key):
     tiles = _tiles(key)
@@ -160,6 +164,7 @@ def test_folded_die_is_closed_with_no_overlap(key):
 
 
 @cad
+@slow_cad
 @pytest.mark.parametrize("name", ["A-19mm", "B-14mm", "21-snap"])
 def test_center_of_mass_is_within_0_1_mm_with_the_real_icons(name):
     # Tiles and their inlays as one material: the six icons differ. The 21 mm
@@ -175,6 +180,7 @@ def test_center_of_mass_is_within_0_1_mm_with_the_real_icons(name):
 
 
 @cad
+@slow_cad
 @pytest.mark.parametrize("name", ["A-19mm", "B-14mm"])
 def test_each_edge_has_one_pin_and_one_clip(name):
     from build123d import Box, Pos
@@ -270,6 +276,7 @@ def test_walls_below_0_8_mm_and_dice_too_small_for_their_joint_raise():
 
 
 @cad
+@slow_cad
 @pytest.mark.parametrize("name", ["A-19mm", "B-14mm"])
 def test_nets_have_bridges_balls_and_bosses(name, tmp_path):
     import trimesh
@@ -414,6 +421,7 @@ def _fold_peak(key: str, edge: float, moving, standing) -> float:
 
 
 @cad
+@slow_cad
 @pytest.mark.parametrize("kind", list(FOLD_EDGES))
 @pytest.mark.parametrize("key, edge", [("A-19mm", 19.0), ("B-14mm", 14.0)])
 def test_every_ball_goes_straight_into_its_clip_while_folding(key, edge, kind):
